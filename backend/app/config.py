@@ -1,0 +1,16 @@
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PUERTO = int(os.getenv("DB_PUERTO", "3306"))
+DB_USUARIO = os.getenv("DB_USUARIO", "root")
+DB_CONTRASENIA = os.getenv("DB_CONTRASENIA", "")
+DB_NOMBRE = os.getenv("DB_NOMBRE", "voyage")
+OPENTRIPMAP_KEY = os.getenv("OPENTRIPMAP_KEY", "")
+VOYAGE_CONTACTO = os.getenv("VOYAGE_CONTACTO", "sin contacto")
+GEOAPIFY_KEY = os.getenv("GEOAPIFY_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")

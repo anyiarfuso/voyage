@@ -1,0 +1,200 @@
+import { useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+
+import { diaCorto, distancia, rangoCorto } from "../formato";
+import { colores, fuentes } from "../tema";
+
+export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar }) {
+  const [indiceDia, setIndiceDia] = useState(0);
+  const dia = propuesta.dias[indiceDia];
+  const primerDia = propuesta.dias[0];
+  const ultimoDia = propuesta.dias[propuesta.dias.length - 1];
+
+  return (
+    <View style={estilos.pantalla}>
+      <ScrollView contentContainerStyle={estilos.contenido}>
+
+        <View style={estilos.encabezado}>
+          <Pressable style={estilos.botonRedondo} onPress={confirmado ? onTerminar : onEditar}>
+            <Feather name="chevron-left" size={22} color={colores.texto} />
+          </Pressable>
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <Text style={estilos.titulo}>{viaje.ciudad}</Text>
+            <Text style={estilos.subtitulo}>{rangoCorto(primerDia.fecha, ultimoDia.fecha)} · Individual</Text>
+          </View>
+        </View>
+
+        {propuesta.mensaje_error && (
+          <View style={estilos.aviso}>
+            <Feather name="wifi-off" size={16} color="#8a5a22" />
+            <Text style={estilos.textoAviso}>{propuesta.mensaje_error}. Los tiempos de traslado son estimados.</Text>
+          </View>
+        )}
+
+        {confirmado && (
+          <View style={estilos.exito}>
+            <Feather name="check-circle" size={18} color={colores.sobreBordo} />
+            <Text style={estilos.textoExito}>Itinerario confirmado y guardado</Text>
+          </View>
+        )}
+
+        <View style={estilos.resumen}>
+          <Dato icono="wallet-outline" valor={viaje.presupuesto} detalle="presupuesto" />
+          <Dato icono="walk" valor={distancia(dia.distancia_total_recorrida)} detalle={`Día ${dia.dia}`} />
+          <Dato icono="clock-outline" valor={`${dia.tiempo_total_traslado} min`} detalle="traslados" />
+        </View>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.dias}>
+          {propuesta.dias.map((d, i) => {
+            const activo = i === indiceDia;
+            return (
+              <Pressable
+                key={d.fecha}
+                onPress={() => setIndiceDia(i)}
+                style={[estilos.pestana, propuesta.dias.length <= 3 && { flex: 1 }, activo && estilos.pestanaActiva]}
+              >
+                <Text style={[estilos.textoPestana, activo && { color: colores.sobreBordo }]}>Día {d.dia}</Text>
+                <Text style={[estilos.fechaPestana, activo && { color: "#d8c3aa" }]}>{diaCorto(d.fecha)}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        <Text style={estilos.tituloDia}>{dia.titulo}</Text>
+
+        {dia.actividades.map((a, i) => (
+          <View key={a.orden}>
+            {a.traslado && <Traslado traslado={a.traslado} />}
+            <View style={estilos.filaActividad}>
+              <View style={estilos.riel}>
+                {i < dia.actividades.length - 1 && <View style={estilos.linea} />}
+                <View style={estilos.punto} />
+              </View>
+              <View style={estilos.tarjeta}>
+                <Text style={estilos.horario}>{a.hora_inicio_prevista} – {a.hora_fin_prevista}</Text>
+                <Text style={estilos.nombre}>{a.nombre}</Text>
+                {!!a.descripcion && <Text style={estilos.descripcion}>{a.descripcion}</Text>}
+              </View>
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+
+      <View style={estilos.pie}>
+        {confirmado ? (
+          <Pressable style={[estilos.botonPrimario, { flex: 1 }]} onPress={onTerminar}>
+            <Text style={estilos.textoBotonPrimario}>Planificar otro viaje</Text>
+          </Pressable>
+        ) : (
+          <>
+            <Pressable style={estilos.botonContorno} onPress={onEditar} disabled={confirmando}>
+              <Text style={estilos.textoBotonContorno}>Editar</Text>
+            </Pressable>
+            <Pressable style={[estilos.botonPrimario, { flex: 1 }]} onPress={onConfirmar} disabled={confirmando}>
+              {confirmando
+                ? <ActivityIndicator color={colores.sobreBordo} />
+                : <Text style={estilos.textoBotonPrimario}>Confirmar itinerario</Text>}
+            </Pressable>
+          </>
+        )}
+      </View>
+    </View>
+  );
+}
+
+function Dato({ icono, valor, detalle }) {
+  return (
+    <View style={estilos.dato}>
+      <View style={estilos.filaDato}>
+        <MaterialCommunityIcons name={icono} size={18} color={colores.texto} />
+        <Text style={estilos.valorDato}>{valor}</Text>
+      </View>
+      <Text style={estilos.detalleDato}>{detalle}</Text>
+    </View>
+  );
+}
+
+function Traslado({ traslado }) {
+  const aPie = traslado.modo === "A pie";
+  return (
+    <View style={estilos.traslado}>
+      <MaterialCommunityIcons name={aPie ? "walk" : "car"} size={14} color={colores.textoClaro} />
+      <Text style={estilos.textoTraslado}>
+        {traslado.minutos} min · {distancia(traslado.km)}{aPie ? "" : ` · ${traslado.modo.toLowerCase()}`}
+      </Text>
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  pantalla: { flex: 1, backgroundColor: colores.fondo },
+  contenido: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24 },
+  encabezado: { flexDirection: "row", alignItems: "center", marginBottom: 18 },
+  botonRedondo: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: colores.tarjeta,
+    borderWidth: 1, borderColor: colores.borde, alignItems: "center", justifyContent: "center",
+  },
+  titulo: { fontFamily: fuentes.titulo, fontSize: 20, color: colores.texto },
+  subtitulo: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 2 },
+
+  aviso: {
+    flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderRadius: 14, marginBottom: 14,
+    backgroundColor: "#f1dfb9", borderWidth: 1, borderColor: "#d9bb85",
+  },
+  textoAviso: { flex: 1, fontFamily: fuentes.normal, fontSize: 13, color: "#6b4a1c" },
+  exito: {
+    flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderRadius: 14, marginBottom: 14,
+    backgroundColor: colores.bordo,
+  },
+  textoExito: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.sobreBordo },
+
+  resumen: { flexDirection: "row", gap: 8 },
+  dato: {
+    flex: 1, borderRadius: 14, backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
+    paddingHorizontal: 12, paddingVertical: 10,
+  },
+  filaDato: { flexDirection: "row", alignItems: "center", gap: 6 },
+  valorDato: { fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.texto },
+  detalleDato: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 6 },
+
+  dias: { gap: 8, marginTop: 12, flexGrow: 1 },
+  pestana: {
+    minWidth: 100, height: 48, borderRadius: 14, alignItems: "center", justifyContent: "center",
+    backgroundColor: colores.segmento, borderWidth: 1, borderColor: colores.borde,
+  },
+  pestanaActiva: { backgroundColor: colores.bordo, borderColor: colores.bordo },
+  textoPestana: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto },
+  fechaPestana: { fontFamily: fuentes.normal, fontSize: 11.5, color: colores.textoSuave, marginTop: 2 },
+
+  tituloDia: { fontFamily: fuentes.titulo, fontSize: 17, color: colores.texto, marginTop: 20, marginBottom: 12 },
+
+  filaActividad: { flexDirection: "row" },
+  riel: { width: 24, alignItems: "flex-start" },
+  linea: { position: "absolute", left: 4, top: 22, bottom: -40, width: 1.5, backgroundColor: colores.pista },
+  punto: { width: 10, height: 10, borderRadius: 5, backgroundColor: colores.bordo, marginTop: 18 },
+  tarjeta: {
+    flex: 1, borderRadius: 14, backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
+    paddingHorizontal: 14, paddingVertical: 10,
+  },
+  horario: { fontFamily: fuentes.negrita, fontSize: 12, color: colores.textoSuave },
+  nombre: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.texto, marginTop: 3 },
+  descripcion: { fontFamily: fuentes.normal, fontSize: 12.5, lineHeight: 18, color: colores.textoSuave, marginTop: 3 },
+
+  traslado: { flexDirection: "row", alignItems: "center", gap: 5, marginLeft: 30, marginVertical: 8 },
+  textoTraslado: { fontFamily: fuentes.normal, fontSize: 11.5, color: colores.textoClaro },
+
+  pie: {
+    flexDirection: "row", gap: 12, paddingHorizontal: 24, paddingTop: 14, paddingBottom: 28,
+    borderTopWidth: 1, borderTopColor: colores.borde,
+  },
+  botonContorno: {
+    height: 52, paddingHorizontal: 34, borderRadius: 26, borderWidth: 1.5, borderColor: colores.bordo,
+    alignItems: "center", justifyContent: "center",
+  },
+  textoBotonContorno: { fontFamily: fuentes.negrita, fontSize: 15.5, color: colores.bordo },
+  botonPrimario: {
+    height: 52, borderRadius: 26, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center",
+  },
+  textoBotonPrimario: { fontFamily: fuentes.negrita, fontSize: 15.5, color: colores.sobreBordo },
+});

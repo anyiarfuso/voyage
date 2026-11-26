@@ -1,0 +1,71 @@
+
+export const API_URL = "http://localhost:8000";
+
+async function pedir(url, opciones) {
+  try {
+    return await fetch(url, opciones);
+  } catch {
+    throw {
+      codigo: "conexion",
+      mensaje: "No se pudo conectar con el servidor. Revisá la IP de API_URL en src/api.js",
+      opciones: null,
+    };
+  }
+}
+
+// GET /ciudades/buscar?texto=...  ->  ciudades de cualquier lugar del mundo
+export async function buscarCiudades(texto) {
+  const respuesta = await pedir(`${API_URL}/ciudades/buscar?texto=${encodeURIComponent(texto)}`);
+  if (!respuesta.ok) {
+    throw { codigo: "busqueda", mensaje: "No se pudo buscar la ciudad", opciones: null };
+  }
+  return respuesta.json();
+}
+
+// POST /ciudades  ->  la guarda si es nueva y devuelve su id_ciudad
+export async function seleccionarCiudad(ciudad) {
+  const respuesta = await pedir(`${API_URL}/ciudades`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(ciudad),
+  });
+  if (!respuesta.ok) {
+    throw { codigo: "ciudad", mensaje: "No se pudo elegir la ciudad", opciones: null };
+  }
+  return respuesta.json();
+}
+
+// POST /itinerarios/propuesta  ->  propuesta-itinerario (o un error del caso de uso)
+export async function generarPropuesta(solicitud) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/propuesta`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(solicitud),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+// POST /itinerarios/propuesta/{id}/confirmar  ->  {id_itinerario, estado, mensaje}
+export async function confirmarPropuesta(idPropuesta) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/propuesta/${idPropuesta}/confirmar`, {
+    method: "POST",
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+// Los errores del caso de uso vienen como {codigo, mensaje, opciones}.
+// Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
+function errorDelBackend(datos) {
+  if (datos.detail && !Array.isArray(datos.detail)) {
+    return datos.detail;
+  }
+  return { codigo: "datos", mensaje: "Revisá los datos ingresados", opciones: null };
+}

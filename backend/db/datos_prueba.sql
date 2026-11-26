@@ -1,0 +1,55 @@
+-- =====================================================================
+-- Voyage - Datos de prueba para el CUU01 (ejecutar DESPUÉS de schema.sql)
+-- Las categorías y los planes son los del informe.
+-- Los usuarios y la ciudad son solo para probar el caso de uso.
+-- =====================================================================
+USE voyage;
+
+-- Categorías de interés nombradas en el CUU04
+INSERT INTO CATEGORIAS (nombre_categoria, activa) VALUES
+    ('Cultura', 'Sí'),
+    ('Gastronomía', 'Sí'),
+    ('Vida nocturna', 'Sí'),
+    ('Naturaleza', 'Sí');
+
+-- Planes para viajeros (punto 6 del informe; precios en USD, duración en días)
+INSERT INTO PLANES (nombre, precio, duracion, destinatario) VALUES
+    ('Pase Viaje único', 4.99, 15, 'Viajero'),
+    ('Suscripción mensual', 6.99, 30, 'Viajero'),
+    ('Suscripción anual', 39.99, 365, 'Viajero'),
+    ('Prueba gratuita', 0.00, 7, 'Viajero');
+
+-- Destino habilitado. fecha_actualizacion_pois queda vacía: la primera vez
+-- que se genere un itinerario, el sistema trae los lugares de las APIs.
+INSERT INTO CIUDADES (nombre_ciudad, pais, latitud_centro, longitud_centro, timezone) VALUES
+    ('Rosario', 'Argentina', -32.9468200, -60.6393200, 'America/Argentina/Cordoba');
+
+-- Usuarios de prueba (contraseña de ejemplo, sin uso real)
+INSERT INTO USUARIOS (nombre_completo, contrasenia, mail, estado_usuario, rol) VALUES
+    ('Ana Básica', 'prueba', 'ana@voyage.test', 'Activo', 'Viajero'),        -- plan Básico
+    ('Pedro Premium', 'prueba', 'pedro@voyage.test', 'Activo', 'Viajero'),   -- plan Premium
+    ('Sofía Prueba', 'prueba', 'sofia@voyage.test', 'Activo', 'Viajero');    -- no cumple RN1
+
+-- Pedro tiene una suscripción mensual activa (vence dentro de 30 días)
+INSERT INTO SUSCRIPCIONES (fecha_vencimiento, fecha_inicio, estado_suscripcion, id_usuario, id_plan)
+SELECT DATE_ADD(CURDATE(), INTERVAL 30 DAY), CURDATE(), 'Activa', u.id_usuario, p.id_plan
+FROM USUARIOS u, PLANES p
+WHERE u.mail = 'pedro@voyage.test' AND p.nombre = 'Suscripción mensual';
+
+-- Preferencias de categoría (valor = nivel de importancia del CUU04:
+-- Bajo | Medio | Alto | Muy alto). Ana y Pedro tienen 3 o más (RN1), Sofía 2.
+INSERT INTO PREFERENCIAS_USUARIO (id_usuario, id_preferencia, preferencia, tipo_preferencia, valor, id_categoria)
+SELECT u.id_usuario, x.nro, c.nombre_categoria, 'Categoría de interés', x.valor, c.id_categoria
+FROM (
+              SELECT 'ana@voyage.test' AS mail, 1 AS nro, 'Cultura' AS cat, 'Alto' AS valor
+    UNION ALL SELECT 'ana@voyage.test', 2, 'Naturaleza', 'Medio'
+    UNION ALL SELECT 'ana@voyage.test', 3, 'Gastronomía', 'Medio'
+    UNION ALL SELECT 'pedro@voyage.test', 1, 'Cultura', 'Muy alto'
+    UNION ALL SELECT 'pedro@voyage.test', 2, 'Gastronomía', 'Alto'
+    UNION ALL SELECT 'pedro@voyage.test', 3, 'Vida nocturna', 'Medio'
+    UNION ALL SELECT 'pedro@voyage.test', 4, 'Naturaleza', 'Bajo'
+    UNION ALL SELECT 'sofia@voyage.test', 1, 'Cultura', 'Alto'
+    UNION ALL SELECT 'sofia@voyage.test', 2, 'Naturaleza', 'Alto'
+) x
+JOIN USUARIOS u ON u.mail = x.mail
+JOIN CATEGORIAS c ON c.nombre_categoria = x.cat;
