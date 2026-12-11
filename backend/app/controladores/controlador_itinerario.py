@@ -121,9 +121,9 @@ class ControladorItinerario:
             ],
         }
 
-    def confirmar_itinerario(self, id_propuesta):
+    def confirmar_itinerario(self, id_propuesta, id_usuario):
         itinerario = self.propuestas_pendientes.get(id_propuesta)
-        if itinerario is None:
+        if itinerario is None or itinerario.id_usuario_creador != id_usuario:
             raise ErrorCasoDeUso("propuesta", "La propuesta no existe o ya fue confirmada")
         itinerario.set_estado("Confirmado")
         self.itinerario_dao.save(itinerario)

@@ -36,10 +36,10 @@ export async function seleccionarCiudad(ciudad) {
 }
 
 // POST /itinerarios/propuesta  ->  propuesta-itinerario (o un error del caso de uso)
-export async function generarPropuesta(solicitud) {
+export async function generarPropuesta(solicitud, token) {
   const respuesta = await pedir(`${API_URL}/itinerarios/propuesta`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify(solicitud),
   });
   const datos = await respuesta.json();
@@ -50,9 +50,10 @@ export async function generarPropuesta(solicitud) {
 }
 
 // POST /itinerarios/propuesta/{id}/confirmar  ->  {id_itinerario, estado, mensaje}
-export async function confirmarPropuesta(idPropuesta) {
+export async function confirmarPropuesta(idPropuesta, token) {
   const respuesta = await pedir(`${API_URL}/itinerarios/propuesta/${idPropuesta}/confirmar`, {
     method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
   });
   const datos = await respuesta.json();
   if (!respuesta.ok) {
@@ -61,7 +62,18 @@ export async function confirmarPropuesta(idPropuesta) {
   return datos;
 }
 
-// Los errores del caso de uso vienen como {codigo, mensaje, opciones}.
+export async function iniciarSesion(mail, contrasenia) {
+  const respuesta = await pedir(`${API_URL}/sesion`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mail, contrasenia }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 function errorDelBackend(datos) {
   if (datos.detail && !Array.isArray(datos.detail)) {

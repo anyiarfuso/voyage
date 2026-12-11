@@ -11,14 +11,8 @@ import { colores, fuentes } from "../tema";
 
 const PRESUPUESTOS = ["Bajo", "Medio", "Alto"];
 
-// Provisorio: hasta que exista el inicio de sesión (CUU09), se elige con qué usuario probar.
-const USUARIOS_PRUEBA = [
-  { id: 1, nombre: "Ana · Básico", premium: false },
-  { id: 2, nombre: "Pedro · Premium", premium: true },
-];
 
 export default function NuevoViaje({ onGenerar, errorCasoDeUso, onCerrarError }) {
-  const [usuario, setUsuario] = useState(USUARIOS_PRUEBA[0]);
   const [ciudad, setCiudad] = useState(null);
   const [fechaInicio, setFechaInicio] = useState(null);
   const [fechaFin, setFechaFin] = useState(null);
@@ -27,11 +21,7 @@ export default function NuevoViaje({ onGenerar, errorCasoDeUso, onCerrarError })
   const [avisoGrupal, setAvisoGrupal] = useState(false);
 
   function tocarGrupal() {
-    if (usuario.premium) {
-      avisar("Viaje grupal", "El viaje grupal es otro caso de uso (CUU07) y todavía no está programado.");
-    } else {
-      setAvisoGrupal(true);
-    }
+    avisar("Viaje grupal", "El viaje grupal es otro caso de uso (CUU07) y todavía no está programado.");
   }
 
   function generar() {
@@ -42,7 +32,6 @@ export default function NuevoViaje({ onGenerar, errorCasoDeUso, onCerrarError })
     setError(null);
     // solicitud-itinerario (diccionario de datos del CUU01, paso 1)
     onGenerar({
-      id_usuario: usuario.id,
       id_ciudad: ciudad.id_ciudad,
       fecha_inicio: aFormatoIso(fechaInicio),
       fecha_fin: aFormatoIso(fechaFin),
@@ -107,20 +96,6 @@ export default function NuevoViaje({ onGenerar, errorCasoDeUso, onCerrarError })
         <View style={estilos.nota}>
           <MaterialCommunityIcons name="star-four-points-outline" size={16} color="#b0874a" />
           <Text style={estilos.textoNota}>La IA ordena las paradas para que camines y gastes menos.</Text>
-        </View>
-
-        {/* provisorio, hasta el CUU09 */}
-        <Text style={estilos.etiqueta}>Probar como (provisorio, hasta el inicio de sesión)</Text>
-        <View style={estilos.fila}>
-          {USUARIOS_PRUEBA.map((u) => (
-            <Pressable
-              key={u.id}
-              onPress={() => setUsuario(u)}
-              style={[estilos.chip, usuario.id === u.id && estilos.chipActivo]}
-            >
-              <Text style={[estilos.textoChip, usuario.id === u.id && estilos.textoChipActivo]}>{u.nombre}</Text>
-            </Pressable>
-          ))}
         </View>
 
         {error && <Text style={estilos.error}>{error}</Text>}

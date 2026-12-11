@@ -1,10 +1,16 @@
 class Usuario:
 
-    def __init__(self, id_usuario, nombre_completo):
+    def __init__(self, id_usuario, nombre_completo, rol=None, estado_usuario=None):
         self.id_usuario = id_usuario
         self.nombre_completo = nombre_completo
+        self.rol = rol
+        self.estado_usuario = estado_usuario
         self.suscripciones = []
+    def get_estado(self):
+        return self.estado_usuario
 
+    def get_rol(self):
+        return self.rol
     def agregar_suscripcion(self, suscripcion):
         self.suscripciones.append(suscripcion)
 

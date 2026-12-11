@@ -1,17 +1,19 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.controladores.controlador_itinerario import ControladorItinerario, ErrorCasoDeUso
 from app.esquemas.itinerario import SolicitudItinerario
+from app.dominio.sesion import Sesion
+from app.rutas.sesion import sesion_viajero
 
 router = APIRouter(prefix="/itinerarios", tags=["Itinerarios"])
 controlador = ControladorItinerario()
 
 
 @router.post("/propuesta")
-def generar_propuesta(solicitud: SolicitudItinerario):
+def generar_propuesta(solicitud: SolicitudItinerario, ses: Sesion = Depends(sesion_viajero)):
     try:
         return controlador.generar_propuesta(
-            solicitud.id_usuario,
+            ses.id_usuario,
             solicitud.id_ciudad,
             solicitud.fecha_inicio,
             solicitud.fecha_fin,
@@ -23,9 +25,9 @@ def generar_propuesta(solicitud: SolicitudItinerario):
 
 
 @router.post("/propuesta/{id_propuesta}/confirmar")
-def confirmar_propuesta(id_propuesta: str):
+def confirmar_propuesta(id_propuesta: str, ses: Sesion = Depends(sesion_viajero)):
     try:
-        return controlador.confirmar_itinerario(id_propuesta)
+        return controlador.confirmar_itinerario(id_propuesta, ses.id_usuario)
     except ErrorCasoDeUso as e:
         raise HTTPException(status_code=404,
                             detail={"codigo": e.codigo, "mensaje": e.mensaje, "opciones": e.opciones})

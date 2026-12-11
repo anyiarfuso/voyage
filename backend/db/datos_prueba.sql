@@ -26,10 +26,15 @@ INSERT INTO CIUDADES (nombre_ciudad, pais, latitud_centro, longitud_centro, time
 
 -- Usuarios de prueba (contraseña de ejemplo, sin uso real)
 INSERT INTO USUARIOS (nombre_completo, contrasenia, mail, estado_usuario, rol) VALUES
-    ('Ana Básica', 'prueba', 'ana@voyage.test', 'Activo', 'Viajero'),        -- plan Básico
-    ('Pedro Premium', 'prueba', 'pedro@voyage.test', 'Activo', 'Viajero'),   -- plan Premium
-    ('Sofía Prueba', 'prueba', 'sofia@voyage.test', 'Activo', 'Viajero');    -- no cumple RN1
-
+    ('Ana Básica', '$2b$12$K7ACvmctkdfLeQwq4sExzOa837ytz.369UOO9wyjmO6QHedlns25a', 'ana@voyage.test', 'Activo', 'Viajero'),
+    ('Pedro Premium', '$2b$12$K7ACvmctkdfLeQwq4sExzOa837ytz.369UOO9wyjmO6QHedlns25a', 'pedro@voyage.test', 'Activo', 'Viajero'),
+    ('Sofía Prueba', '$2b$12$K7ACvmctkdfLeQwq4sExzOa837ytz.369UOO9wyjmO6QHedlns25a', 'sofia@voyage.test', 'Activo', 'Viajero'),
+    ('Paula Pendiente', '$2b$12$K7ACvmctkdfLeQwq4sExzOa837ytz.369UOO9wyjmO6QHedlns25a', 'paula@voyage.test', 'Pendiente de verificación', 'Viajero'),
+    ('Sergio Suspendido', '$2b$12$K7ACvmctkdfLeQwq4sExzOa837ytz.369UOO9wyjmO6QHedlns25a', 'sergio@voyage.test', 'Suspendido', 'Viajero'),
+    ('Elena Eliminada', '$2b$12$K7ACvmctkdfLeQwq4sExzOa837ytz.369UOO9wyjmO6QHedlns25a', 'elena@voyage.test', 'Eliminado', 'Viajero'),
+    ('Víctor Sin Preferencias', '$2b$12$K7ACvmctkdfLeQwq4sExzOa837ytz.369UOO9wyjmO6QHedlns25a', 'victor@voyage.test', 'Activo', 'Viajero'),
+    ('Carla Comercio', '$2b$12$K7ACvmctkdfLeQwq4sExzOa837ytz.369UOO9wyjmO6QHedlns25a', 'carla@voyage.test', 'Activo', 'Comercio'),
+    ('Andrés Administrador', '$2b$12$K7ACvmctkdfLeQwq4sExzOa837ytz.369UOO9wyjmO6QHedlns25a', 'andres@voyage.test', 'Activo', 'Administrador');
 -- Pedro tiene una suscripción mensual activa (vence dentro de 30 días)
 INSERT INTO SUSCRIPCIONES (fecha_vencimiento, fecha_inicio, estado_suscripcion, id_usuario, id_plan)
 SELECT DATE_ADD(CURDATE(), INTERVAL 30 DAY), CURDATE(), 'Activa', u.id_usuario, p.id_plan

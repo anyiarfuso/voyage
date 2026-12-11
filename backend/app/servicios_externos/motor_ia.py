@@ -136,6 +136,13 @@ Respondé solo con JSON con esta forma (los números son ids de la lista):
 
     def _convertir(self, respuesta, pois, cant_dias, reparto):
         por_id = {p.id_poi: p for p in pois}
+        if isinstance(respuesta, list):
+            if len(respuesta) == 1 and isinstance(respuesta[0], dict) and "dias" in respuesta[0]:
+                respuesta = respuesta[0]
+            else:
+                respuesta = {"dias": respuesta}
+        if not isinstance(respuesta, dict):
+            raise ErrorMotorIA("la IA devolvió un formato inesperado")
         dias = respuesta.get("dias", [])
         if len(dias) != cant_dias:
             raise ErrorMotorIA(f"la IA devolvió {len(dias)} días en lugar de {cant_dias}")

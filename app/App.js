@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts, Lora_700Bold } from "@expo-google-fonts/lora";
 import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
 
+import IniciarSesion from "./src/pantallas/IniciarSesion";
 import NuevoViaje from "./src/pantallas/NuevoViaje";
 import Generando from "./src/pantallas/Generando";
 import Itinerario from "./src/pantallas/Itinerario";
@@ -16,13 +17,34 @@ import { avisar } from "./src/avisar";
 // IUGeneracion del DSD: las pantallas del CUU01 y el paso de una a otra
 export default function App() {
   const [fuentesListas] = useFonts({ Lora_700Bold, Inter_400Regular, Inter_700Bold });
-  const [pantalla, setPantalla] = useState("nuevo");   // "nuevo" | "generando" | "itinerario"
+  const [pantalla, setPantalla] = useState("login");   // "nuevo" | "generando" | "itinerario"
+  const [sesion, setSesion] = useState(null);
   const [viaje, setViaje] = useState(null);            // ciudad, fechas y presupuesto elegidos
   const [propuesta, setPropuesta] = useState(null);    // propuesta-itinerario que devuelve el backend
   const [errorCU, setErrorCU] = useState(null);        // {codigo, mensaje, opciones} de un flujo alternativo
   const [confirmando, setConfirmando] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
 
+    function volverAlLogin(mensaje) {
+    setSesion(null);
+    setPantalla("login");
+    avisar("Sesión", mensaje);
+  }
+
+  function alIniciarSesion(datos) {
+    if (datos.pantalla === "planificacion") {
+      setSesion(datos);
+      setPantalla("nuevo");
+      return;
+    }
+    const pendientes = {
+      preferencias: "La carga de preferencias",
+      registrar_comercio: "El registro del comercio",
+      validacion_codigos: "La validación de códigos",
+      panel_administracion: "El panel de administración",
+    };
+    avisar("Sesión iniciada", `${pendientes[datos.pantalla]} es otro caso de uso y todavía no está programado.`);
+  }
   // pasos 1 y 2: ingresarDatosViaje -> generarPropuesta
   async function alGenerar(solicitud, nombreCiudad) {
     setViaje({
@@ -33,11 +55,15 @@ export default function App() {
     setErrorCU(null);
     setPantalla("generando");
     try {
-      setPropuesta(await generarPropuesta(solicitud));
+      setPropuesta(await generarPropuesta(solicitud, sesion.token_sesion));
       setConfirmado(false);
       setPantalla("itinerario");
-    } catch (error) {
-      setErrorCU(error);          // 1.a, 1.b, 1.c, 2.a.2...: se muestra en el formulario
+        } catch (error) {
+      if (error.codigo === "sesion") {
+        volverAlLogin(error.mensaje);
+        return;
+      }
+      setErrorCU(error);
       setPantalla("nuevo");
     }
   }
@@ -46,10 +72,14 @@ export default function App() {
   async function alConfirmar() {
     setConfirmando(true);
     try {
-      await confirmarPropuesta(propuesta.id_propuesta);
+      await confirmarPropuesta(propuesta.id_propuesta, sesion.token_sesion);
       setConfirmado(true);
-    } catch (error) {
-      avisar("No se pudo confirmar", error.mensaje || String(error));
+        } catch (error) {
+      if (error.codigo === "sesion") {
+        volverAlLogin(error.mensaje);
+      } else {
+        avisar("No se pudo confirmar", error.mensaje || String(error));
+      }
     }
     setConfirmando(false);
   }
@@ -68,7 +98,7 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: fondo }}>
         <StatusBar style={pantalla === "generando" ? "light" : "dark"} />
-
+        {pantalla === "login" && <IniciarSesion onIngresar={alIniciarSesion} />}
         {/* el formulario queda siempre montado (oculto) para no perder lo que se cargó */}
         <View style={{ flex: 1, display: pantalla === "nuevo" ? "flex" : "none" }}>
           <NuevoViaje onGenerar={alGenerar} errorCasoDeUso={errorCU} onCerrarError={() => setErrorCU(null)} />
