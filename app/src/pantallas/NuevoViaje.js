@@ -231,10 +231,10 @@ function CampoFecha({ etiqueta, valor, onCambiar, sugerida }) {
           <Feather name="calendar" size={17} color={colores.textoSuave} />
           <input
             type="date"
-            value={valor ? aFormatoIso(valor) : ""}
+            defaultValue={valor ? aFormatoIso(valor) : ""}
             onChange={(e) => {
               const [anio, mes, dia] = e.target.value.split("-").map(Number);
-              if (anio) onCambiar(new Date(anio, mes - 1, dia));
+              if (anio >= 1000) onCambiar(new Date(anio, mes - 1, dia));
             }}
             style={{
               flex: 1, marginLeft: 10, border: "none", outline: "none", background: "transparent",
