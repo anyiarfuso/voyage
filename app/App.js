@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useFonts, Lora_700Bold } from "@expo-google-fonts/lora";
@@ -7,9 +7,10 @@ import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
 
 import IniciarSesion from "./src/pantallas/IniciarSesion";
 import NuevoViaje from "./src/pantallas/NuevoViaje";
+import RegistrarUsuario from "./src/pantallas/RegistrarUsuario";
 import Generando from "./src/pantallas/Generando";
 import Itinerario from "./src/pantallas/Itinerario";
-import { confirmarPropuesta, generarPropuesta } from "./src/api";
+import { confirmarPropuesta, generarPropuesta, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
 import { avisar } from "./src/avisar";
@@ -25,7 +26,26 @@ export default function App() {
   const [confirmando, setConfirmando] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
 
-    function volverAlLogin(mensaje) {
+      useEffect(() => {
+    if (Platform.OS !== "web") {
+      return;
+    }
+    const token = new URLSearchParams(window.location.search).get("verificar");
+    if (!token) {
+      return;
+    }
+    window.history.replaceState(null, "", "/");
+    verificarCuenta(token)
+      .then((respuesta) => {
+        const siguiente = respuesta.pantalla === "registrar_comercio"
+          ? "El registro del comercio"
+          : "La carga de preferencias";
+        avisar(respuesta.mensaje, `Ya podés iniciar sesión. ${siguiente} es otro caso de uso y todavía no está programado.`);
+      })
+      .catch((error) => avisar("Verificación de cuenta", error.mensaje));
+  }, []);
+
+  function volverAlLogin(mensaje) {
     setSesion(null);
     setPantalla("login");
     avisar("Sesión", mensaje);
@@ -98,7 +118,11 @@ export default function App() {
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: fondo }}>
         <StatusBar style={pantalla === "generando" ? "light" : "dark"} />
-        {pantalla === "login" && <IniciarSesion onIngresar={alIniciarSesion} />}
+                {pantalla === "login" && (
+          <IniciarSesion onIngresar={alIniciarSesion} onRegistrarse={() => setPantalla("registro")} />
+        )}
+
+        {pantalla === "registro" && <RegistrarUsuario onVolver={() => setPantalla("login")} />}
         {/* el formulario queda siempre montado (oculto) para no perder lo que se cargó */}
         <View style={{ flex: 1, display: pantalla === "nuevo" ? "flex" : "none" }}>
           <NuevoViaje onGenerar={alGenerar} errorCasoDeUso={errorCU} onCerrarError={() => setErrorCU(null)} />

@@ -1,0 +1,37 @@
+import smtplib
+from email.message import EmailMessage
+
+from app import config
+
+
+class ErrorCorreo(Exception):
+    pass
+
+
+class ServicioCorreo:
+
+    def enviar_verificacion(self, mail, nombre, enlace):
+        cuerpo = (
+            f"Hola {nombre}:\n\n"
+            "Para activar tu cuenta de Voyage, abrí este enlace:\n"
+            f"{enlace}\n\n"
+            "El enlace vence en 24 horas.\n"
+        )
+        self.enviar(mail, "Verificá tu cuenta de Voyage", cuerpo)
+
+    def enviar(self, mail, asunto, cuerpo):
+        if not config.SMTP_USUARIO:
+            print(f"\n[CORREO SIMULADO] Para: {mail}\nAsunto: {asunto}\n{cuerpo}", flush=True)
+            return
+        mensaje = EmailMessage()
+        mensaje["Subject"] = asunto
+        mensaje["From"] = f"Voyage <{config.MAIL_REMITENTE}>"
+        mensaje["To"] = mail
+        mensaje.set_content(cuerpo)
+        try:
+            with smtplib.SMTP(config.SMTP_SERVIDOR, config.SMTP_PUERTO, timeout=20) as servidor:
+                servidor.starttls()
+                servidor.login(config.SMTP_USUARIO, config.SMTP_CONTRASENIA)
+                servidor.send_message(mensaje)
+        except (smtplib.SMTPException, OSError) as e:
+            raise ErrorCorreo(str(e))

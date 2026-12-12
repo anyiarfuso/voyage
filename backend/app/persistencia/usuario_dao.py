@@ -97,3 +97,66 @@ class UsuarioDao:
                 return cursor.fetchone() is not None
         finally:
             conexion.close()
+    def existe_mail(self, mail):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute("SELECT id_usuario FROM USUARIOS WHERE mail = %s", (mail,))
+                return cursor.fetchone() is not None
+        finally:
+            conexion.close()
+
+    def save(self, nombre_completo, mail, contrasenia, rol, telefono, token, vencimiento, fecha_terminos):
+        hash_contrasenia = bcrypt.hashpw(contrasenia.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO USUARIOS (nombre_completo, mail, contrasenia, rol, estado_usuario, telefono, "
+                    "token_verificacion, vencimiento_token, fecha_aceptacion_terminos) "
+                    "VALUES (%s, %s, %s, %s, 'Pendiente de verificación', %s, %s, %s, %s)",
+                    (nombre_completo, mail, hash_contrasenia, rol, telefono, token, vencimiento, fecha_terminos),
+                )
+                id_usuario = cursor.lastrowid
+            conexion.commit()
+            return id_usuario
+        finally:
+            conexion.close()
+
+    def get_by_token(self, token):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT id_usuario, nombre_completo, mail, rol, estado_usuario, vencimiento_token "
+                    "FROM USUARIOS WHERE token_verificacion = %s",
+                    (token,),
+                )
+                return cursor.fetchone()
+        finally:
+            conexion.close()
+
+    def activar(self, id_usuario):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE USUARIOS SET estado_usuario = 'Activo', token_verificacion = NULL, "
+                    "vencimiento_token = NULL WHERE id_usuario = %s",
+                    (id_usuario,),
+                )
+            conexion.commit()
+        finally:
+            conexion.close()
+
+    def renovar_token(self, id_usuario, token, vencimiento):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE USUARIOS SET token_verificacion = %s, vencimiento_token = %s WHERE id_usuario = %s",
+                    (token, vencimiento, id_usuario),
+                )
+            conexion.commit()
+        finally:
+            conexion.close()

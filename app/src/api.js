@@ -74,7 +74,35 @@ export async function iniciarSesion(mail, contrasenia) {
   }
   return datos;
 }
+
+export async function registrarUsuario(datos, esComercio) {
+  const ruta = esComercio ? "/registro/comercio" : "/registro";
+  const respuesta = await pedir(`${API_URL}${ruta}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  });
+  const datosRespuesta = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datosRespuesta);
+  }
+  return datosRespuesta;
+}
+
+export async function verificarCuenta(token) {
+  const respuesta = await pedir(`${API_URL}/registro/verificar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
+
 function errorDelBackend(datos) {
   if (datos.detail && !Array.isArray(datos.detail)) {
     return datos.detail;

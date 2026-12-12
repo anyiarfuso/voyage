@@ -6,7 +6,7 @@ import { iniciarSesion } from "../api";
 import { avisar } from "../avisar";
 import { colores, fuentes } from "../tema";
 
-export default function IniciarSesion({ onIngresar }) {
+export default function IniciarSesion({ onIngresar, onRegistrarse }) {
   const [mail, setMail] = useState("");
   const [contrasenia, setContrasenia] = useState("");
   const [verContrasenia, setVerContrasenia] = useState(false);
@@ -112,7 +112,7 @@ export default function IniciarSesion({ onIngresar }) {
 
       <View style={estilos.pie}>
         <Text style={estilos.textoPie}>¿No tenés cuenta?</Text>
-        <Pressable onPress={() => noProgramado("Registrarse")}>
+        <Pressable onPress={onRegistrarse}>
           <Text style={estilos.enlacePie}>Registrate</Text>
         </Pressable>
       </View>
