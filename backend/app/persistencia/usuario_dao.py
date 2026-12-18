@@ -160,3 +160,28 @@ class UsuarioDao:
             conexion.commit()
         finally:
             conexion.close()
+    def get_by_mail(self, mail):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT id_usuario, nombre_completo, estado_usuario FROM USUARIOS WHERE mail = %s",
+                    (mail,),
+                )
+                return cursor.fetchone()
+        finally:
+            conexion.close()
+
+    def actualizar_contrasenia(self, id_usuario, contrasenia):
+        hash_contrasenia = bcrypt.hashpw(contrasenia.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE USUARIOS SET contrasenia = %s, token_verificacion = NULL, vencimiento_token = NULL "
+                    "WHERE id_usuario = %s",
+                    (hash_contrasenia, id_usuario),
+                )
+            conexion.commit()
+        finally:
+            conexion.close()

@@ -12,6 +12,8 @@ import RegistrarUsuario from "./src/pantallas/RegistrarUsuario";
 import Generando from "./src/pantallas/Generando";
 import Itinerario from "./src/pantallas/Itinerario";
 import Preferencias from "./src/pantallas/Preferencias";
+import RecuperarContrasenia from "./src/pantallas/RecuperarContrasenia";
+import NuevaContrasenia from "./src/pantallas/NuevaContrasenia";
 import { confirmarPropuesta, generarPropuesta, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
@@ -28,12 +30,21 @@ export default function App() {
   const [errorCU, setErrorCU] = useState(null);        // {codigo, mensaje, opciones} de un flujo alternativo
   const [confirmando, setConfirmando] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
+  const [tokenRecuperacion, setTokenRecuperacion] = useState(null);
 
       useEffect(() => {
     if (Platform.OS !== "web") {
       return;
     }
-    const token = new URLSearchParams(window.location.search).get("verificar");
+        const parametros = new URLSearchParams(window.location.search);
+    const recuperar = parametros.get("recuperar");
+    if (recuperar) {
+      window.history.replaceState(null, "", "/");
+      setTokenRecuperacion(recuperar);
+      setPantalla("nuevaContrasenia");
+      return;
+    }
+    const token = parametros.get("verificar");
     if (!token) {
       return;
     }
@@ -127,10 +138,24 @@ export default function App() {
       <SafeAreaView style={{ flex: 1, backgroundColor: fondo }}>
         <StatusBar style={pantalla === "generando" ? "light" : "dark"} />
                 {pantalla === "login" && (
-          <IniciarSesion onIngresar={alIniciarSesion} onRegistrarse={() => setPantalla("registro")} />
+          <IniciarSesion
+            onIngresar={alIniciarSesion}
+            onRegistrarse={() => setPantalla("registro")}
+            onOlvide={() => setPantalla("recuperar")}
+          />
+
         )}
 
         {pantalla === "registro" && <RegistrarUsuario onVolver={() => setPantalla("login")} />}
+        {pantalla === "recuperar" && <RecuperarContrasenia onVolver={() => setPantalla("login")} />}
+
+        {pantalla === "nuevaContrasenia" && (
+          <NuevaContrasenia
+            token={tokenRecuperacion}
+            onListo={() => setPantalla("login")}
+            onPedirOtro={() => setPantalla("recuperar")}
+          />
+        )}
         {pantalla === "preferencias" && (
           <Preferencias
             token={sesion.token_sesion}

@@ -6,7 +6,7 @@ import { iniciarSesion } from "../api";
 import { avisar } from "../avisar";
 import { colores, fuentes } from "../tema";
 
-export default function IniciarSesion({ onIngresar, onRegistrarse }) {
+export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
   const [mail, setMail] = useState("");
   const [contrasenia, setContrasenia] = useState("");
   const [verContrasenia, setVerContrasenia] = useState(false);
@@ -71,7 +71,7 @@ export default function IniciarSesion({ onIngresar, onRegistrarse }) {
         </Pressable>
       </View>
 
-      <Pressable style={estilos.olvide} onPress={() => noProgramado("Recuperar contraseña")}>
+      <Pressable style={estilos.olvide} onPress={onOlvide}>
         <Text style={estilos.enlace}>¿Olvidaste tu contraseña?</Text>
       </Pressable>
 

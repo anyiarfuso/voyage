@@ -18,7 +18,15 @@ class ServicioCorreo:
             "El enlace vence en 24 horas.\n"
         )
         self.enviar(mail, "Verificá tu cuenta de Voyage", cuerpo)
-
+    def enviar_recuperacion(self, mail, nombre, enlace):
+        cuerpo = (
+            f"Hola {nombre}:\n\n"
+            "Para crear una contraseña nueva, abrí este enlace:\n"
+            f"{enlace}\n\n"
+            "El enlace vence en 30 minutos y se puede usar una sola vez.\n"
+            "Si no pediste cambiar tu contraseña, ignorá este correo.\n"
+        )
+        self.enviar(mail, "Creá una contraseña nueva en Voyage", cuerpo)
     def enviar(self, mail, asunto, cuerpo):
         if not config.SMTP_USUARIO:
             print(f"\n[CORREO SIMULADO] Para: {mail}\nAsunto: {asunto}\n{cuerpo}", flush=True)

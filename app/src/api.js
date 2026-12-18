@@ -124,6 +124,44 @@ export async function registrarPreferencias(preferencias, token) {
   }
   return datos;
 }
+export async function solicitarRecuperacion(mail) {
+  const respuesta = await pedir(`${API_URL}/recuperacion`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mail }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function verificarRecuperacion(token) {
+  const respuesta = await pedir(`${API_URL}/recuperacion/verificar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function crearContrasenia(token, contrasenia, repeticion) {
+  const respuesta = await pedir(`${API_URL}/recuperacion/nueva`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, contrasenia, repeticion_contrasenia: repeticion }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {
