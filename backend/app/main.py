@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.rutas import ciudades, itinerarios,registro, sesion
+from app.rutas import ciudades, itinerarios,preferencias ,registro , sesion
 
 app = FastAPI(title="Voyage")
 
@@ -17,7 +17,7 @@ app.include_router(itinerarios.router)
 app.include_router(ciudades.router)
 app.include_router(sesion.router)
 app.include_router(registro.router)
-
+app.include_router(preferencias.router)
 
 @app.get("/hola")
 def hola():

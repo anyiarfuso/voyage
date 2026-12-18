@@ -101,6 +101,29 @@ export async function verificarCuenta(token) {
   }
   return datos;
 }
+export async function obtenerPreferencias(token) {
+  const respuesta = await pedir(`${API_URL}/preferencias`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function registrarPreferencias(preferencias, token) {
+  const respuesta = await pedir(`${API_URL}/preferencias`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(preferencias),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

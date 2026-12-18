@@ -17,6 +17,7 @@ class PoiDao:
                     "WHERE p.id_ciudad = %s "
                     "  AND pu.id_usuario = %s "
                     "  AND pu.tipo_preferencia = 'Categoría de interés' "
+                    "  AND pu.valor IS NOT NULL "
                     "ORDER BY p.popularidad_score DESC, p.descripcion IS NULL ",
                     (id_ciudad, id_usuario),
                 )

@@ -5,15 +5,18 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts, Lora_700Bold } from "@expo-google-fonts/lora";
 import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
 
+
 import IniciarSesion from "./src/pantallas/IniciarSesion";
 import NuevoViaje from "./src/pantallas/NuevoViaje";
 import RegistrarUsuario from "./src/pantallas/RegistrarUsuario";
 import Generando from "./src/pantallas/Generando";
 import Itinerario from "./src/pantallas/Itinerario";
+import Preferencias from "./src/pantallas/Preferencias";
 import { confirmarPropuesta, generarPropuesta, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
 import { avisar } from "./src/avisar";
+
 
 // IUGeneracion del DSD: las pantallas del CUU01 y el paso de una a otra
 export default function App() {
@@ -38,9 +41,9 @@ export default function App() {
     verificarCuenta(token)
       .then((respuesta) => {
         const siguiente = respuesta.pantalla === "registrar_comercio"
-          ? "El registro del comercio"
-          : "La carga de preferencias";
-        avisar(respuesta.mensaje, `Ya podés iniciar sesión. ${siguiente} es otro caso de uso y todavía no está programado.`);
+          ? " El registro del comercio es otro caso de uso y todavía no está programado."
+          : "";
+        avisar(respuesta.mensaje, `Ya podés iniciar sesión.${siguiente}`);
       })
       .catch((error) => avisar("Verificación de cuenta", error.mensaje));
   }, []);
@@ -55,6 +58,11 @@ export default function App() {
     if (datos.pantalla === "planificacion") {
       setSesion(datos);
       setPantalla("nuevo");
+      return;
+    }
+    if (datos.pantalla === "preferencias") {
+      setSesion(datos);
+      setPantalla("preferencias");
       return;
     }
     const pendientes = {
@@ -123,6 +131,13 @@ export default function App() {
         )}
 
         {pantalla === "registro" && <RegistrarUsuario onVolver={() => setPantalla("login")} />}
+        {pantalla === "preferencias" && (
+          <Preferencias
+            token={sesion.token_sesion}
+            onListo={() => setPantalla("nuevo")}
+            onVolver={() => { setSesion(null); setPantalla("login"); }}
+          />
+        )}
         {/* el formulario queda siempre montado (oculto) para no perder lo que se cargó */}
         <View style={{ flex: 1, display: pantalla === "nuevo" ? "flex" : "none" }}>
           <NuevoViaje onGenerar={alGenerar} errorCasoDeUso={errorCU} onCerrarError={() => setErrorCU(null)} />

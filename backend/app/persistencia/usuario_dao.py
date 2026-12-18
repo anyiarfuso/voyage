@@ -59,7 +59,7 @@ class UsuarioDao:
             with conexion.cursor() as cursor:
                 cursor.execute(
                     "SELECT tipo_preferencia, preferencia, valor "
-                    "FROM PREFERENCIAS_USUARIO WHERE id_usuario = %s "
+                    "FROM PREFERENCIAS_USUARIO WHERE id_usuario = %s AND valor IS NOT NULL  "
                     "ORDER BY tipo_preferencia, id_preferencia",
                     (id_usuario,),
                 )
