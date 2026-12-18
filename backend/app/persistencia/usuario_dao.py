@@ -185,3 +185,51 @@ class UsuarioDao:
             conexion.commit()
         finally:
             conexion.close()
+    def get_datos_personales(self, id_usuario):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT nombre_completo, mail, dni, telefono, telefono_emergencia, foto_perfil "
+                    "FROM USUARIOS WHERE id_usuario = %s",
+                    (id_usuario,),
+                )
+                return cursor.fetchone()
+        finally:
+            conexion.close()
+
+    def mail_de_otra_cuenta(self, mail, id_usuario):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT id_usuario FROM USUARIOS WHERE mail = %s AND id_usuario <> %s",
+                    (mail, id_usuario),
+                )
+                return cursor.fetchone() is not None
+        finally:
+            conexion.close()
+
+    def actualizar_datos_personales(self, id_usuario, datos):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE USUARIOS SET nombre_completo = %s, mail = %s, dni = %s, telefono = %s, "
+                    "telefono_emergencia = %s WHERE id_usuario = %s",
+                    (datos["nombre_completo"], datos["mail"], datos["dni"], datos["telefono"],
+                     datos["telefono_emergencia"], id_usuario),
+                )
+            conexion.commit()
+        finally:
+            conexion.close()
+
+    def contrasenia_correcta(self, id_usuario, contrasenia):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute("SELECT contrasenia FROM USUARIOS WHERE id_usuario = %s", (id_usuario,))
+                fila = cursor.fetchone()
+        finally:
+            conexion.close()
+        return fila is not None and self._contrasenia_correcta(contrasenia, fila["contrasenia"])

@@ -162,6 +162,42 @@ export async function crearContrasenia(token, contrasenia, repeticion) {
   }
   return datos;
 }
+export async function obtenerDatosPersonales(token) {
+  const respuesta = await pedir(`${API_URL}/cuenta/datos-personales`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function modificarDatosPersonales(cambios, token) {
+  const respuesta = await pedir(`${API_URL}/cuenta/datos-personales`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(cambios),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function cambiarContrasenia(cambio, token) {
+  const respuesta = await pedir(`${API_URL}/cuenta/contrasenia`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(cambio),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

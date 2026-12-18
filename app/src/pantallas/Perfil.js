@@ -1,0 +1,127 @@
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+
+import { obtenerDatosPersonales, obtenerPreferencias } from "../api";
+import { avisar } from "../avisar";
+import { colores, fuentes } from "../tema";
+
+export function iniciales(nombre) {
+  return (nombre || "")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join("");
+}
+
+function Opcion({ icono, titulo, detalle, onPress, ultima }) {
+  return (
+    <Pressable style={[estilos.opcion, !ultima && estilos.separador]} onPress={onPress}>
+      <View style={estilos.iconoOpcion}>
+        <Feather name={icono} size={18} color={colores.bordo} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={estilos.tituloOpcion}>{titulo}</Text>
+        {detalle ? <Text style={estilos.detalleOpcion} numberOfLines={1}>{detalle}</Text> : null}
+      </View>
+      <Feather name="chevron-right" size={20} color={colores.textoSuave} />
+    </Pressable>
+  );
+}
+
+export default function Perfil({ token, onVolver, onPreferencias, onDatosPersonales, onCerrarSesion }) {
+  const [datos, setDatos] = useState(null);
+  const [intereses, setIntereses] = useState("");
+
+  useEffect(() => {
+    obtenerDatosPersonales(token)
+      .then(setDatos)
+      .catch((e) => avisar("Perfil", e.mensaje));
+    obtenerPreferencias(token)
+      .then((r) => setIntereses(
+        r.preferencias
+          .filter((p) => p.tipo_preferencia === "Categoría de interés")
+          .map((p) => p.preferencia)
+          .join(", ")
+      ))
+      .catch(() => setIntereses(""));
+  }, [token]);
+
+  if (!datos) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center" }}>
+        <ActivityIndicator color={colores.bordo} />
+      </View>
+    );
+  }
+
+  function noProgramado(nombre) {
+    avisar(nombre, "Es otro caso de uso y todavía no está programado.");
+  }
+
+  return (
+    <ScrollView contentContainerStyle={estilos.contenido}>
+      <View style={estilos.encabezado}>
+        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+          <Feather name="chevron-left" size={22} color={colores.texto} />
+        </Pressable>
+        <Text style={estilos.titulo}>Perfil</Text>
+      </View>
+
+      <View style={estilos.usuario}>
+        <View style={estilos.avatar}>
+          <Text style={estilos.textoAvatar}>{iniciales(datos.nombre_completo)}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={estilos.nombre}>{datos.nombre_completo}</Text>
+          <Text style={estilos.mail}>{datos.mail}</Text>
+        </View>
+      </View>
+
+      <View style={estilos.tarjeta}>
+        <Opcion icono="star" titulo="Mis preferencias" detalle={intereses} onPress={onPreferencias} />
+        <Opcion icono="user" titulo="Datos personales" onPress={onDatosPersonales} />
+        <Opcion icono="bell" titulo="Notificaciones" onPress={() => noProgramado("Notificaciones")} />
+        <Opcion icono="info" titulo="Ayuda y preguntas frecuentes" onPress={() => noProgramado("Ayuda")} ultima />
+      </View>
+
+      <Pressable style={[estilos.tarjeta, estilos.opcion]} onPress={onCerrarSesion}>
+        <View style={estilos.iconoOpcion}>
+          <Feather name="chevron-left" size={18} color={colores.error} />
+        </View>
+        <Text style={[estilos.tituloOpcion, { color: colores.error, fontFamily: fuentes.normal }]}>Cerrar sesión</Text>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+const estilos = StyleSheet.create({
+  contenido: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 32 },
+  encabezado: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 24 },
+  botonRedondo: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: colores.tarjeta,
+    borderWidth: 1, borderColor: colores.borde, alignItems: "center", justifyContent: "center",
+  },
+  titulo: { fontFamily: fuentes.titulo, fontSize: 26, color: colores.texto },
+  usuario: { flexDirection: "row", alignItems: "center", gap: 16, marginBottom: 24 },
+  avatar: {
+    width: 64, height: 64, borderRadius: 32, backgroundColor: colores.tarjeta,
+    borderWidth: 2, borderColor: colores.borde, alignItems: "center", justifyContent: "center",
+  },
+  textoAvatar: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.texto },
+  nombre: { fontFamily: fuentes.titulo, fontSize: 18, color: colores.texto },
+  mail: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 2 },
+  tarjeta: {
+    backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
+    borderRadius: 18, paddingHorizontal: 14, marginBottom: 16,
+  },
+  opcion: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14 },
+  separador: { borderBottomWidth: 1, borderBottomColor: colores.borde },
+  iconoOpcion: {
+    width: 36, height: 36, borderRadius: 10, backgroundColor: colores.segmento,
+    alignItems: "center", justifyContent: "center",
+  },
+  tituloOpcion: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.texto },
+  detalleOpcion: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 2 },
+});

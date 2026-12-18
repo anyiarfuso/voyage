@@ -5,7 +5,9 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts, Lora_700Bold } from "@expo-google-fonts/lora";
 import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
 
-
+import Perfil from "./src/pantallas/Perfil";
+import DatosPersonales from "./src/pantallas/DatosPersonales";
+import CambiarContrasenia from "./src/pantallas/CambiarContrasenia";
 import IniciarSesion from "./src/pantallas/IniciarSesion";
 import NuevoViaje from "./src/pantallas/NuevoViaje";
 import RegistrarUsuario from "./src/pantallas/RegistrarUsuario";
@@ -31,6 +33,7 @@ export default function App() {
   const [confirmando, setConfirmando] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
   const [tokenRecuperacion, setTokenRecuperacion] = useState(null);
+  const [volverDePreferencias, setVolverDePreferencias] = useState("nuevo");
 
       useEffect(() => {
     if (Platform.OS !== "web") {
@@ -72,6 +75,7 @@ export default function App() {
       return;
     }
     if (datos.pantalla === "preferencias") {
+      setVolverDePreferencias("nuevo");
       setSesion(datos);
       setPantalla("preferencias");
       return;
@@ -159,13 +163,47 @@ export default function App() {
         {pantalla === "preferencias" && (
           <Preferencias
             token={sesion.token_sesion}
-            onListo={() => setPantalla("nuevo")}
-            onVolver={() => { setSesion(null); setPantalla("login"); }}
+                        onListo={() => setPantalla(volverDePreferencias)}
+            onVolver={() => {
+              if (volverDePreferencias === "perfil") {
+                setPantalla("perfil");
+              } else {
+                setSesion(null);
+                setPantalla("login");
+              }
+            }}
           />
+        )}
+
+        {pantalla === "perfil" && (
+          <Perfil
+            token={sesion.token_sesion}
+            onVolver={() => setPantalla("nuevo")}
+            onPreferencias={() => { setVolverDePreferencias("perfil"); setPantalla("preferencias"); }}
+            onDatosPersonales={() => setPantalla("datosPersonales")}
+            onCerrarSesion={() => { setSesion(null); setPantalla("login"); }}
+          />
+        )}
+
+        {pantalla === "datosPersonales" && (
+          <DatosPersonales
+            token={sesion.token_sesion}
+            onVolver={() => setPantalla("perfil")}
+            onCambiarContrasenia={() => setPantalla("cambiarContrasenia")}
+          />
+        )}
+
+        {pantalla === "cambiarContrasenia" && (
+          <CambiarContrasenia token={sesion.token_sesion} onVolver={() => setPantalla("datosPersonales")} />
         )}
         {/* el formulario queda siempre montado (oculto) para no perder lo que se cargó */}
         <View style={{ flex: 1, display: pantalla === "nuevo" ? "flex" : "none" }}>
-          <NuevoViaje onGenerar={alGenerar} errorCasoDeUso={errorCU} onCerrarError={() => setErrorCU(null)} />
+          <NuevoViaje
+            onGenerar={alGenerar}
+            errorCasoDeUso={errorCU}
+            onCerrarError={() => setErrorCU(null)}
+            onPerfil={() => setPantalla("perfil")}
+          />
         </View>
 
         {pantalla === "generando" && <Generando ciudad={viaje.ciudad} fechas={viaje.fechas} />}

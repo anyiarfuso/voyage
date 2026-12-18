@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Header, HTTPException
-
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.controladores.controlador_iniciar_sesion import ControladorIniciarSesion, ErrorCasoDeUso
 from app.dominio.sesion import Sesion
 from app.esquemas.sesion import CredencialesAcceso
@@ -22,9 +22,11 @@ def iniciar_sesion(credenciales: CredencialesAcceso):
 
 
 
-def sesion_actual(authorization: str = Header(default="")):
-    token = authorization.removeprefix("Bearer ").strip()
-    ses = Sesion.desde_token(token) if token else None
+esquema_token = HTTPBearer(auto_error=False)
+
+
+def sesion_actual(credenciales: HTTPAuthorizationCredentials = Depends(esquema_token)):
+    ses = Sesion.desde_token(credenciales.credentials) if credenciales else None
     if ses is None:
         raise HTTPException(
             status_code=401,

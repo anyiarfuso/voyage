@@ -27,6 +27,14 @@ class ServicioCorreo:
             "Si no pediste cambiar tu contraseña, ignorá este correo.\n"
         )
         self.enviar(mail, "Creá una contraseña nueva en Voyage", cuerpo)
+    def enviar_aviso_cambio_correo(self, mail_anterior, nombre, mail_nuevo):
+        cuerpo = (
+            f"Hola {nombre}:\n\n"
+            "El correo de tu cuenta fue modificado.\n"
+            f"A partir de ahora vas a iniciar sesión con {mail_nuevo}.\n\n"
+            "Si no hiciste este cambio, escribinos a soporte.\n"
+        )
+        self.enviar(mail_anterior, "El correo de tu cuenta fue modificado", cuerpo)
     def enviar(self, mail, asunto, cuerpo):
         if not config.SMTP_USUARIO:
             print(f"\n[CORREO SIMULADO] Para: {mail}\nAsunto: {asunto}\n{cuerpo}", flush=True)
