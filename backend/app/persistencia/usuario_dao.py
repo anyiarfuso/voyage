@@ -233,3 +233,14 @@ class UsuarioDao:
         finally:
             conexion.close()
         return fila is not None and self._contrasenia_correcta(contrasenia, fila["contrasenia"])
+    def actualizar_foto(self, id_usuario, foto_perfil):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE USUARIOS SET foto_perfil = %s WHERE id_usuario = %s",
+                    (foto_perfil, id_usuario),
+                )
+            conexion.commit()
+        finally:
+            conexion.close()

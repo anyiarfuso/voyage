@@ -1,4 +1,8 @@
+import os
 import re
+import uuid
+
+from app import config
 
 from app.persistencia.usuario_dao import UsuarioDao
 from app.servicios_externos.servicio_correo import ErrorCorreo, ServicioCorreo
@@ -6,7 +10,8 @@ from app.servicios_externos.servicio_correo import ErrorCorreo, ServicioCorreo
 FORMATO_MAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 FORMATO_DNI = re.compile(r"^\d{7,8}$")
 FORMATO_TELEFONO = re.compile(r"^\+?[\d\s-]{6,30}$")
-
+TIPOS_FOTO = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+TAMANIO_MAXIMO_FOTO = 5 * 1024 * 1024
 
 class ErrorCasoDeUso(Exception):
     def __init__(self, codigo, mensaje, opciones=None):
@@ -82,6 +87,18 @@ class ControladorCuenta:
         self.usuario_dao.actualizar_contrasenia(id_usuario, nueva)
         return {"mensaje": "Tu contraseña fue actualizada"}
 
+    def cambiar_foto(self, id_usuario, tipo, contenido):
+        if tipo not in TIPOS_FOTO or not contenido or len(contenido) > TAMANIO_MAXIMO_FOTO:
+            raise ErrorCasoDeUso("2.c", "Formato inválido", ["Foto de perfil"])
+        nombre = f"{uuid.uuid4().hex}.{TIPOS_FOTO[tipo]}"
+        with open(os.path.join(config.CARPETA_FOTOS, nombre), "wb") as archivo:
+            archivo.write(contenido)
+        self.usuario_dao.actualizar_foto(id_usuario, f"fotos/{nombre}")
+        return {"foto_perfil": f"fotos/{nombre}"}
+
+    def eliminar_foto(self, id_usuario):
+        self.usuario_dao.actualizar_foto(id_usuario, None)
+        return {"foto_perfil": None}
     def opcional(self, valor):
         valor = (valor or "").strip()
         return valor or None

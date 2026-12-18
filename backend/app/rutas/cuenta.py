@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from app.controladores.controlador_cuenta import ControladorCuenta, ErrorCasoDeUso
 from app.dominio.sesion import Sesion
@@ -39,3 +39,17 @@ def cambiar_contrasenia(datos: CambioContrasenia, ses: Sesion = Depends(sesion_a
         )
     except ErrorCasoDeUso as e:
         raise error_http(e)
+
+
+@router.put("/foto")
+async def cambiar_foto(foto: UploadFile = File(...), ses: Sesion = Depends(sesion_actual)):
+    contenido = await foto.read(5 * 1024 * 1024 + 1)
+    try:
+        return controlador.cambiar_foto(ses.id_usuario, foto.content_type, contenido)
+    except ErrorCasoDeUso as e:
+        raise error_http(e)
+
+
+@router.delete("/foto")
+def eliminar_foto(ses: Sesion = Depends(sesion_actual)):
+    return controlador.eliminar_foto(ses.id_usuario)

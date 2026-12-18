@@ -1,4 +1,4 @@
-
+import { Platform } from "react-native";
 export const API_URL = "http://localhost:8000";
 
 async function pedir(url, opciones) {
@@ -191,6 +191,41 @@ export async function cambiarContrasenia(cambio, token) {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify(cambio),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+export function urlFoto(ruta) {
+  return ruta ? `${API_URL}/${ruta}` : null;
+}
+
+export async function subirFoto(foto, token) {
+  const formulario = new FormData();
+  if (Platform.OS === "web") {
+    const archivo = await (await fetch(foto.uri)).blob();
+    formulario.append("foto", archivo, foto.fileName || "foto.jpg");
+  } else {
+    formulario.append("foto", { uri: foto.uri, name: foto.fileName || "foto.jpg", type: foto.mimeType || "image/jpeg" });
+  }
+  const respuesta = await pedir(`${API_URL}/cuenta/foto`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${token}` },
+    body: formulario,
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function eliminarFoto(token) {
+  const respuesta = await pedir(`${API_URL}/cuenta/foto`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
   });
   const datos = await respuesta.json();
   if (!respuesta.ok) {

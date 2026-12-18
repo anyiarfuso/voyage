@@ -23,3 +23,4 @@ SMTP_USUARIO = os.getenv("SMTP_USUARIO", "")
 SMTP_CONTRASENIA = os.getenv("SMTP_CONTRASENIA", "")
 MAIL_REMITENTE = os.getenv("MAIL_REMITENTE", "") or SMTP_USUARIO
 APP_URL = os.getenv("APP_URL", "http://localhost:8081")
+CARPETA_FOTOS = os.getenv("CARPETA_FOTOS", "fotos")

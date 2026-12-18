@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
-import { obtenerDatosPersonales, obtenerPreferencias } from "../api";
+import { obtenerDatosPersonales, obtenerPreferencias, urlFoto  } from "../api";
 import { avisar } from "../avisar";
 import { colores, fuentes } from "../tema";
 
@@ -71,7 +71,11 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
 
       <View style={estilos.usuario}>
         <View style={estilos.avatar}>
-          <Text style={estilos.textoAvatar}>{iniciales(datos.nombre_completo)}</Text>
+          {datos.foto_perfil ? (
+            <Image source={{ uri: urlFoto(datos.foto_perfil) }} style={estilos.imagenAvatar} />
+          ) : (
+            <Text style={estilos.textoAvatar}>{iniciales(datos.nombre_completo)}</Text>
+          )}
         </View>
         <View style={{ flex: 1 }}>
           <Text style={estilos.nombre}>{datos.nombre_completo}</Text>
@@ -110,6 +114,7 @@ const estilos = StyleSheet.create({
     borderWidth: 2, borderColor: colores.borde, alignItems: "center", justifyContent: "center",
   },
   textoAvatar: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.texto },
+  imagenAvatar: { width: 60, height: 60, borderRadius: 30 },
   nombre: { fontFamily: fuentes.titulo, fontSize: 18, color: colores.texto },
   mail: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 2 },
   tarjeta: {
