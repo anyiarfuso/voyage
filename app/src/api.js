@@ -279,6 +279,40 @@ export async function cambiarNotificacion(idTipo, activa, token) {
   }
   return datos;
 }
+export async function obtenerFormularioSoporte(token) {
+  const respuesta = await pedir(`${API_URL}/soporte/formulario`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function enviarConsulta({ motivo, mensaje, adjunto }, token) {
+  const formulario = new FormData();
+  formulario.append("motivo", motivo);
+  formulario.append("mensaje", mensaje);
+  if (adjunto) {
+    if (Platform.OS === "web") {
+      const archivo = await (await fetch(adjunto.uri)).blob();
+      formulario.append("adjunto", archivo, adjunto.fileName || "captura.jpg");
+    } else {
+      formulario.append("adjunto", { uri: adjunto.uri, name: adjunto.fileName || "captura.jpg", type: adjunto.mimeType || "image/jpeg" });
+    }
+  }
+  const respuesta = await pedir(`${API_URL}/soporte/consultas`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: formulario,
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

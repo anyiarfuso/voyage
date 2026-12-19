@@ -18,6 +18,8 @@ import Preferencias from "./src/pantallas/Preferencias";
 import RecuperarContrasenia from "./src/pantallas/RecuperarContrasenia";
 import NuevaContrasenia from "./src/pantallas/NuevaContrasenia";
 import Notificaciones from "./src/pantallas/Notificaciones";
+import Ayuda from "./src/pantallas/Ayuda";
+import ContactoSoporte from "./src/pantallas/ContactoSoporte";
 import { confirmarPropuesta, generarPropuesta, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
@@ -184,6 +186,7 @@ export default function App() {
             onPreferencias={() => { setVolverDePreferencias("perfil"); setPantalla("preferencias"); }}
             onDatosPersonales={() => setPantalla("datosPersonales")}
             onNotificaciones={() => setPantalla("notificaciones")}
+            onAyuda={() => setPantalla("ayuda")}
             onCerrarSesion={() => { setSesion(null); setPantalla("login"); }}
           />
         )}
@@ -202,6 +205,13 @@ export default function App() {
         )}
         {pantalla === "notificaciones" && (
           <Notificaciones token={sesion.token_sesion} onVolver={() => setPantalla("perfil")} />
+        )}
+        {pantalla === "ayuda" && (
+          <Ayuda onVolver={() => setPantalla("perfil")} onEscribinos={() => setPantalla("contactoSoporte")} />
+        )}
+
+        {pantalla === "contactoSoporte" && (
+          <ContactoSoporte token={sesion.token_sesion} onVolver={() => setPantalla("ayuda")} />
         )}
 
         {pantalla === "eliminarCuenta" && (

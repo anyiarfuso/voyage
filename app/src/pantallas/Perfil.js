@@ -30,7 +30,7 @@ function Opcion({ icono, titulo, detalle, onPress, ultima }) {
   );
 }
 
-export default function Perfil({ token, onVolver, onPreferencias, onDatosPersonales, onNotificaciones, onCerrarSesion }) {
+export default function Perfil({ token, onVolver, onPreferencias, onDatosPersonales, onNotificaciones, onAyuda, onCerrarSesion }) {
   const [datos, setDatos] = useState(null);
   const [intereses, setIntereses] = useState("");
 
@@ -54,10 +54,6 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
         <ActivityIndicator color={colores.bordo} />
       </View>
     );
-  }
-
-  function noProgramado(nombre) {
-    avisar(nombre, "Es otro caso de uso y todavía no está programado.");
   }
 
   return (
@@ -87,7 +83,7 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
         <Opcion icono="star" titulo="Mis preferencias" detalle={intereses} onPress={onPreferencias} />
         <Opcion icono="user" titulo="Datos personales" onPress={onDatosPersonales} />
         <Opcion icono="bell" titulo="Notificaciones" onPress={onNotificaciones} />
-        <Opcion icono="info" titulo="Ayuda y preguntas frecuentes" onPress={() => noProgramado("Ayuda")} ultima />
+        <Opcion icono="info" titulo="Ayuda y preguntas frecuentes" onPress={onAyuda} ultima />
       </View>
 
       <Pressable style={[estilos.tarjeta, estilos.opcion]} onPress={onCerrarSesion}>
