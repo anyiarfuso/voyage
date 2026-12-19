@@ -2,13 +2,13 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from app.controladores.controlador_cuenta import ControladorCuenta, ErrorCasoDeUso
 from app.dominio.sesion import Sesion
-from app.esquemas.cuenta import CambioContrasenia, CambiosDatos
+from app.esquemas.cuenta import CambioContrasenia, CambiosDatos, ConfirmacionEliminacion
 from app.rutas.sesion import sesion_actual
 
 router = APIRouter(prefix="/cuenta", tags=["Cuenta"])
 controlador = ControladorCuenta()
 
-CODIGO_HTTP = {"2.a": 400, "2.b": 400, "2.c": 400, "2.b.1.a": 409}
+CODIGO_HTTP = {"2.a": 400, "2.b": 400, "2.c": 400, "2.b.1.a": 409, "impedimentos": 409, "rol": 403}
 
 
 def error_http(e):
@@ -53,3 +53,19 @@ async def cambiar_foto(foto: UploadFile = File(...), ses: Sesion = Depends(sesio
 @router.delete("/foto")
 def eliminar_foto(ses: Sesion = Depends(sesion_actual)):
     return controlador.eliminar_foto(ses.id_usuario)
+
+
+@router.get("/eliminacion")
+def verificar_eliminacion(ses: Sesion = Depends(sesion_actual)):
+    try:
+        return controlador.verificar_eliminacion(ses.id_usuario, ses.rol)
+    except ErrorCasoDeUso as e:
+        raise error_http(e)
+
+
+@router.post("/eliminacion")
+def eliminar_cuenta(datos: ConfirmacionEliminacion, ses: Sesion = Depends(sesion_actual)):
+    try:
+        return controlador.eliminar_cuenta(ses.id_usuario, ses.rol, datos.contrasenia)
+    except ErrorCasoDeUso as e:
+        raise error_http(e)

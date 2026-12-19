@@ -8,6 +8,7 @@ import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
 import Perfil from "./src/pantallas/Perfil";
 import DatosPersonales from "./src/pantallas/DatosPersonales";
 import CambiarContrasenia from "./src/pantallas/CambiarContrasenia";
+import EliminarCuenta from "./src/pantallas/EliminarCuenta";
 import IniciarSesion from "./src/pantallas/IniciarSesion";
 import NuevoViaje from "./src/pantallas/NuevoViaje";
 import RegistrarUsuario from "./src/pantallas/RegistrarUsuario";
@@ -190,11 +191,20 @@ export default function App() {
             token={sesion.token_sesion}
             onVolver={() => setPantalla("perfil")}
             onCambiarContrasenia={() => setPantalla("cambiarContrasenia")}
+            onEliminarCuenta={() => setPantalla("eliminarCuenta")}
           />
         )}
 
         {pantalla === "cambiarContrasenia" && (
           <CambiarContrasenia token={sesion.token_sesion} onVolver={() => setPantalla("datosPersonales")} />
+        )}
+
+        {pantalla === "eliminarCuenta" && (
+          <EliminarCuenta
+            token={sesion.token_sesion}
+            onVolver={() => setPantalla("datosPersonales")}
+            onEliminada={() => { setSesion(null); setPantalla("login"); }}
+          />
         )}
         {/* el formulario queda siempre montado (oculto) para no perder lo que se cargó */}
         <View style={{ flex: 1, display: pantalla === "nuevo" ? "flex" : "none" }}>

@@ -28,7 +28,7 @@ function OpcionFoto({ icono, texto, onPress, peligro }) {
     </Pressable>
   );
 }
-export default function DatosPersonales({ token, onVolver, onCambiarContrasenia }) {
+export default function DatosPersonales({ token, onVolver, onCambiarContrasenia, onEliminarCuenta }) {
   const [cargado, setCargado] = useState(false);
   const [nombre, setNombre] = useState("");
   const [apellido, setApellido] = useState("");
@@ -198,10 +198,7 @@ export default function DatosPersonales({ token, onVolver, onCambiarContrasenia 
         )}
       </Pressable>
 
-      <Pressable
-        style={estilos.eliminar}
-        onPress={() => avisar("Eliminar mi cuenta", "Es otro caso de uso y todavía no está programado.")}
-      >
+      <Pressable style={estilos.eliminar} onPress={onEliminarCuenta}>
         <Text style={estilos.textoEliminar}>Eliminar mi cuenta</Text>
       </Pressable>
       <HojaInferior visible={opcionesFoto} onCerrar={() => setOpcionesFoto(false)}>

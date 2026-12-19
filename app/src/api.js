@@ -233,6 +233,29 @@ export async function eliminarFoto(token) {
   }
   return datos;
 }
+export async function verificarEliminacion(token) {
+  const respuesta = await pedir(`${API_URL}/cuenta/eliminacion`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function eliminarCuenta(contrasenia, token) {
+  const respuesta = await pedir(`${API_URL}/cuenta/eliminacion`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ contrasenia }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

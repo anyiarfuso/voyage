@@ -244,3 +244,67 @@ class UsuarioDao:
             conexion.commit()
         finally:
             conexion.close()
+    def get_impedimentos_eliminacion(self, id_usuario):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT COUNT(*) AS cantidad FROM LIQUIDACIONES "
+                    "WHERE id_usuario_deudor = %s AND estado = 'Pendiente'",
+                    (id_usuario,),
+                )
+                deudas = cursor.fetchone()["cantidad"]
+                cursor.execute(
+                    "SELECT COUNT(*) AS cantidad FROM GRUPOS_USUARIO gu "
+                    "JOIN GRUPO_VIAJE g ON g.id_grupo = gu.id_grupo "
+                    "JOIN ITINERARIOS i ON i.id_itinerario = g.id_itinerario "
+                    "WHERE gu.id_usuario = %s AND gu.id_usuario_creador = %s "
+                    "AND i.estado <> 'Cancelado' AND i.fecha_fin >= CURDATE() "
+                    "AND (SELECT COUNT(*) FROM GRUPOS_USUARIO otros "
+                    "WHERE otros.id_grupo = gu.id_grupo AND otros.id_usuario <> %s) > 0",
+                    (id_usuario, id_usuario, id_usuario),
+                )
+                viajes = cursor.fetchone()["cantidad"]
+                cursor.execute(
+                    "SELECT COUNT(*) AS cantidad FROM COMERCIOS_ALIADOS "
+                    "WHERE id_usuario_responsable = %s AND estado_solicitud <> 'Rechazada'",
+                    (id_usuario,),
+                )
+                comercios = cursor.fetchone()["cantidad"]
+                cursor.execute(
+                    "SELECT COUNT(*) AS cantidad FROM SUSCRIPCIONES "
+                    "WHERE id_usuario = %s AND estado_suscripcion = 'Activa'",
+                    (id_usuario,),
+                )
+                suscripciones = cursor.fetchone()["cantidad"]
+        finally:
+            conexion.close()
+        return {
+            "deudas": deudas > 0,
+            "viaje_grupal": viajes > 0,
+            "alianza_comercial": comercios > 0,
+            "suscripcion_activa": suscripciones > 0,
+        }
+
+    def eliminar_datos_personales(self, id_usuario, mail_anonimo, contrasenia_anonima):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE SUSCRIPCIONES SET estado_suscripcion = 'Cancelada' "
+                    "WHERE id_usuario = %s AND estado_suscripcion = 'Activa'",
+                    (id_usuario,),
+                )
+                cursor.execute(
+                    "UPDATE USUARIOS SET nombre_completo = 'Usuario eliminado', mail = %s, contrasenia = %s, "
+                    "dni = NULL, telefono = NULL, telefono_emergencia = NULL, foto_perfil = NULL, "
+                    "direccion = NULL, edad = NULL, sexo = NULL, token_verificacion = NULL, "
+                    "vencimiento_token = NULL, estado_usuario = 'Eliminado' WHERE id_usuario = %s",
+                    (mail_anonimo, contrasenia_anonima, id_usuario),
+                )
+            conexion.commit()
+        except Exception:
+            conexion.rollback()
+            raise
+        finally:
+            conexion.close()

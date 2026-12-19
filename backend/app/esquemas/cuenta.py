@@ -15,3 +15,6 @@ class CambioContrasenia(BaseModel):
     contrasenia_actual: str = Field(max_length=72)
     contrasenia: str = Field(max_length=72)
     repeticion_contrasenia: str = Field(max_length=72)
+
+class ConfirmacionEliminacion(BaseModel):
+    contrasenia: str = Field(max_length=72)

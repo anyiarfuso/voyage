@@ -1,5 +1,6 @@
 import os
 import re
+import secrets
 import uuid
 
 from app import config
@@ -99,6 +100,46 @@ class ControladorCuenta:
     def eliminar_foto(self, id_usuario):
         self.usuario_dao.actualizar_foto(id_usuario, None)
         return {"foto_perfil": None}
+    def verificar_eliminacion(self, id_usuario, rol):
+        if rol == "Administrador":
+            raise ErrorCasoDeUso("rol", "Esta función es solo para viajeros y comercios")
+        estado = self.usuario_dao.get_impedimentos_eliminacion(id_usuario)
+        impedimentos = []
+        if estado["deudas"]:
+            impedimentos.append({"codigo": "1.a", "motivo": "Tenés pagos pendientes en un viaje grupal",
+                                 "opcion": "Ir a las cuentas del viaje"})
+        if estado["viaje_grupal"]:
+            impedimentos.append({"codigo": "1.b", "motivo": "Tenés un viaje grupal en curso como creador",
+                                 "opcion": "Cancelar el viaje"})
+        if estado["alianza_comercial"]:
+            impedimentos.append({"codigo": "1.c", "motivo": "Tenés una alianza comercial activa",
+                                 "opcion": "Dar de baja la alianza comercial"})
+        return {
+            "impedimentos": impedimentos,
+            "aviso_eliminacion": [
+                "Se borrarán tu nombre, correo, DNI, teléfonos, foto y contraseña",
+                "Tu participación en viajes grupales quedará como Usuario eliminado",
+            ],
+            "suscripcion_activa": estado["suscripcion_activa"],
+        }
+
+    def eliminar_cuenta(self, id_usuario, rol, contrasenia):
+        verificacion = self.verificar_eliminacion(id_usuario, rol)
+        if verificacion["impedimentos"]:
+            raise ErrorCasoDeUso("impedimentos", verificacion["impedimentos"][0]["motivo"],
+                                 [i["motivo"] for i in verificacion["impedimentos"]])
+        if not self.usuario_dao.contrasenia_correcta(id_usuario, contrasenia):
+            raise ErrorCasoDeUso("2.b", "Contraseña incorrecta")
+
+        actuales = self.usuario_dao.get_datos_personales(id_usuario)
+        self.usuario_dao.eliminar_datos_personales(
+            id_usuario, f"eliminado-{id_usuario}@voyage.invalid", secrets.token_hex(32)
+        )
+        try:
+            self.servicio_correo.enviar_confirmacion_eliminacion(actuales["mail"], actuales["nombre_completo"])
+        except ErrorCorreo:
+            pass
+        return {"mensaje": "Tu cuenta de Voyage fue eliminada"}
     def opcional(self, valor):
         valor = (valor or "").strip()
         return valor or None

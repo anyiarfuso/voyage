@@ -35,6 +35,13 @@ class ServicioCorreo:
             "Si no hiciste este cambio, escribinos a soporte.\n"
         )
         self.enviar(mail_anterior, "El correo de tu cuenta fue modificado", cuerpo)
+    def enviar_confirmacion_eliminacion(self, mail, nombre):
+        cuerpo = (
+            f"Hola {nombre}:\n\n"
+            "Tu cuenta de Voyage fue eliminada.\n"
+            "Borramos tus datos personales. Tu participación en viajes grupales quedó como Usuario eliminado.\n"
+        )
+        self.enviar(mail, "Tu cuenta de Voyage fue eliminada", cuerpo)
     def enviar(self, mail, asunto, cuerpo):
         if not config.SMTP_USUARIO:
             print(f"\n[CORREO SIMULADO] Para: {mail}\nAsunto: {asunto}\n{cuerpo}", flush=True)
