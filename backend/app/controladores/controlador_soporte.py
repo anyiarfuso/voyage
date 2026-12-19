@@ -4,6 +4,7 @@ from datetime import datetime
 
 from app import config
 from app.persistencia.soporte_dao import SoporteDao
+from app.utilidades import limpiar_imagen
 
 MOTIVOS = [
     "Problema con una promoción",
@@ -48,7 +49,11 @@ class ControladorSoporte:
             if tipo_adjunto not in TIPOS_IMAGEN or len(contenido_adjunto) > TAMANIO_MAXIMO_ADJUNTO:
                 raise ErrorCasoDeUso("2.b", "Formato de imagen inválido")
             os.makedirs(config.CARPETA_ADJUNTOS, exist_ok=True)
-            adjunto = f"{uuid.uuid4().hex}.{TIPOS_IMAGEN[tipo_adjunto]}"
+            imagen = limpiar_imagen(contenido_adjunto)
+            if imagen is None:
+                raise ErrorCasoDeUso("2.b", "Formato de imagen inválido")
+            contenido_adjunto, extension = imagen
+            adjunto = f"{uuid.uuid4().hex}.{extension}"
             with open(os.path.join(config.CARPETA_ADJUNTOS, adjunto), "wb") as archivo:
                 archivo.write(contenido_adjunto)
 

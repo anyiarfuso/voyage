@@ -6,6 +6,7 @@ import uuid
 from app import config
 
 from app.persistencia.usuario_dao import UsuarioDao
+from app.utilidades import limpiar_imagen
 from app.servicios_externos.servicio_correo import ErrorCorreo, ServicioCorreo
 
 FORMATO_MAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -91,12 +92,15 @@ class ControladorCuenta:
     def cambiar_foto(self, id_usuario, tipo, contenido):
         if tipo not in TIPOS_FOTO or not contenido or len(contenido) > TAMANIO_MAXIMO_FOTO:
             raise ErrorCasoDeUso("2.c", "Formato inválido", ["Foto de perfil"])
-        nombre = f"{uuid.uuid4().hex}.{TIPOS_FOTO[tipo]}"
+        imagen = limpiar_imagen(contenido)
+        if imagen is None:
+            raise ErrorCasoDeUso("2.c", "Formato inválido", ["Foto de perfil"])
+        contenido, extension = imagen
+        nombre = f"{uuid.uuid4().hex}.{extension}"
         with open(os.path.join(config.CARPETA_FOTOS, nombre), "wb") as archivo:
             archivo.write(contenido)
         self.usuario_dao.actualizar_foto(id_usuario, f"fotos/{nombre}")
         return {"foto_perfil": f"fotos/{nombre}"}
-
     def eliminar_foto(self, id_usuario):
         self.usuario_dao.actualizar_foto(id_usuario, None)
         return {"foto_perfil": None}

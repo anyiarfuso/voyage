@@ -1,20 +1,39 @@
-from fastapi import APIRouter, Depends, Header, HTTPException
+import logging
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from app import config
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.controladores.controlador_iniciar_sesion import ControladorIniciarSesion, ErrorCasoDeUso
 from app.dominio.sesion import Sesion
 from app.esquemas.sesion import CredencialesAcceso
+from app.persistencia.usuario_dao import UsuarioDao
 
 router = APIRouter(prefix="/sesion", tags=["Sesión"])
 controlador = ControladorIniciarSesion()
+usuario_dao = UsuarioDao()
+CODIGO_HTTP = {"1.a": 401, "1.b": 403, "1.c": 403, "1.d": 429}
+log_accesos = logging.getLogger("accesos")
+if not log_accesos.handlers:
+    manejador = logging.FileHandler(config.ARCHIVO_LOG_ACCESOS, encoding="utf-8")
+    manejador.setFormatter(logging.Formatter("%(asctime)s | %(message)s", "%Y-%m-%d %H:%M:%S"))
+    log_accesos.addHandler(manejador)
+    log_accesos.setLevel(logging.INFO)
+    log_accesos.propagate = False
 
-CODIGO_HTTP = {"1.a": 401, "1.b": 403, "1.c": 403}
 
+def registrar_acceso(request, mail, resultado):
+    ip = request.client.host if request.client else "desconocida"
+    mail_limpio = mail.replace("\r", " ").replace("\n", " ").strip()[:100]
+    log_accesos.info("%s | %s | %s", resultado, mail_limpio, ip)
 
 @router.post("")
-def iniciar_sesion(credenciales: CredencialesAcceso):
+def iniciar_sesion(credenciales: CredencialesAcceso, request: Request):
     try:
-        return controlador.iniciar_sesion(credenciales.mail, credenciales.contrasenia)
+        ip = request.client.host if request.client else "desconocida"
+        respuesta = controlador.iniciar_sesion(credenciales.mail, credenciales.contrasenia, ip)
+        registrar_acceso(request, credenciales.mail, "EXITOSO")
+        return respuesta
     except ErrorCasoDeUso as e:
+        registrar_acceso(request, credenciales.mail, f"FALLIDO {e.codigo}")
         raise HTTPException(
             status_code=CODIGO_HTTP.get(e.codigo, 400),
             detail={"codigo": e.codigo, "mensaje": e.mensaje, "opciones": e.opciones, **e.datos},
@@ -27,7 +46,7 @@ esquema_token = HTTPBearer(auto_error=False)
 
 def sesion_actual(credenciales: HTTPAuthorizationCredentials = Depends(esquema_token)):
     ses = Sesion.desde_token(credenciales.credentials) if credenciales else None
-    if ses is None:
+    if ses is None or not usuario_dao.esta_activo(ses.id_usuario):
         raise HTTPException(
             status_code=401,
             detail={"codigo": "sesion", "mensaje": "Tu sesión venció. Volvé a iniciar sesión", "opciones": None},

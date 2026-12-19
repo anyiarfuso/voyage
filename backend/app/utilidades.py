@@ -1,5 +1,7 @@
 import math
+from io import BytesIO
 
+from PIL import Image, ImageOps
 
 def distancia_m(lat1, lon1, lat2, lon2):
     """Distancia en línea recta entre dos puntos del mapa, en metros (fórmula de haversine)."""
@@ -31,3 +33,24 @@ def describir_traslado(metros, segundos_a_pie):
     minutos = metros / 1000 / VELOCIDAD_VEHICULO_KMH * 60
     return {"modo": "Auto, taxi o colectivo", "minutos": max(5, round(minutos)),
             "km": round(metros / 1000, 1)}
+
+
+
+FORMATOS_IMAGEN = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+
+
+def limpiar_imagen(contenido):
+    try:
+        with Image.open(BytesIO(contenido)) as imagen:
+            formato = imagen.format
+            if formato not in FORMATOS_IMAGEN:
+                return None
+            imagen.load()
+            limpia = ImageOps.exif_transpose(imagen)
+            if formato == "JPEG" and limpia.mode not in ("RGB", "L"):
+                limpia = limpia.convert("RGB")
+            salida = BytesIO()
+            limpia.save(salida, formato, quality=90)
+            return salida.getvalue(), FORMATOS_IMAGEN[formato]
+    except Exception:
+        return None

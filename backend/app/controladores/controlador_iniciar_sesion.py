@@ -1,10 +1,14 @@
+import math
 import re
-
+import time
 from app import config
 from app.dominio.sesion import Sesion
 from app.persistencia.usuario_dao import UsuarioDao
 
 FORMATO_MAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MAX_INTENTOS = 5
+VENTANA_SEGUNDOS = 15 * 60
+intentos_fallidos = {}
 
 PANTALLA_POR_ROL = {
     "Viajero": "planificacion",
@@ -26,14 +30,20 @@ class ControladorIniciarSesion:
 
     def __init__(self):
         self.usuario_dao = UsuarioDao()
+    def iniciar_sesion(self, mail, contrasenia, ip):
+        clave = ((mail or "").strip().lower(), ip)
+        self.verificar_intentos(clave)
 
-    def iniciar_sesion(self, mail, contrasenia):
         if not self.validar_formato(mail, contrasenia):
+            self.registrar_fallo(clave)
             raise ErrorCasoDeUso("1.a", "Correo o contraseña incorrectos")
 
         u = self.usuario_dao.get_by_credenciales(mail.strip().lower(), contrasenia)
         if u is None or u.get_estado() == "Eliminado":
+            self.registrar_fallo(clave)
             raise ErrorCasoDeUso("1.a", "Correo o contraseña incorrectos")
+
+        intentos_fallidos.pop(clave, None)
 
         estado = u.get_estado()
         if estado == "Pendiente de verificación":
@@ -69,6 +79,18 @@ class ControladorIniciarSesion:
             respuesta["pantalla"] = "registrar_comercio"
 
         return respuesta
+    def verificar_intentos(self, clave):
+        ahora = time.time()
+        recientes = [t for t in intentos_fallidos.get(clave, []) if ahora - t < VENTANA_SEGUNDOS]
+        if recientes:
+            intentos_fallidos[clave] = recientes
+        else:
+            intentos_fallidos.pop(clave, None)
+        if len(recientes) >= MAX_INTENTOS:
+            minutos = math.ceil((VENTANA_SEGUNDOS - (ahora - recientes[0])) / 60)
+            raise ErrorCasoDeUso("1.d", f"Demasiados intentos. Probá de nuevo en {minutos} minutos")
 
+    def registrar_fallo(self, clave):
+        intentos_fallidos.setdefault(clave, []).append(time.time())
     def validar_formato(self, mail, contrasenia):
         return bool(mail) and bool(contrasenia) and FORMATO_MAIL.match(mail.strip()) is not None

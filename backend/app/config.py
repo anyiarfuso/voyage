@@ -15,6 +15,8 @@ GEOAPIFY_KEY = os.getenv("GEOAPIFY_KEY", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
 SESION_CLAVE = os.getenv("SESION_CLAVE", "")
+if len(SESION_CLAVE) < 32:
+    raise RuntimeError("Falta SESION_CLAVE en el .env o tiene menos de 32 caracteres")
 SESION_HORAS = int(os.getenv("SESION_HORAS", "24"))
 CONTACTO_SOPORTE = os.getenv("CONTACTO_SOPORTE", "soporte@vyntextravel.com")
 SMTP_SERVIDOR = os.getenv("SMTP_SERVIDOR", "smtp.gmail.com")
@@ -25,3 +27,4 @@ MAIL_REMITENTE = os.getenv("MAIL_REMITENTE", "") or SMTP_USUARIO
 APP_URL = os.getenv("APP_URL", "http://localhost:8081")
 CARPETA_FOTOS = os.getenv("CARPETA_FOTOS", "fotos")
 CARPETA_ADJUNTOS = os.getenv("CARPETA_ADJUNTOS", "adjuntos")
+ARCHIVO_LOG_ACCESOS = os.getenv("ARCHIVO_LOG_ACCESOS", "accesos.log")

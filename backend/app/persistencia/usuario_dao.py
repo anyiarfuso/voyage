@@ -1,9 +1,11 @@
+import hashlib
 import bcrypt
 from app.dominio.suscripcion import Suscripcion
 from app.dominio.usuario import Usuario
 from app.persistencia.conexion import obtener_conexion
 
-
+def hash_token(token):
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 class UsuarioDao:
 
     def get_one(self, id_usuario):
@@ -115,7 +117,7 @@ class UsuarioDao:
                     "INSERT INTO USUARIOS (nombre_completo, mail, contrasenia, rol, estado_usuario, telefono, "
                     "token_verificacion, vencimiento_token, fecha_aceptacion_terminos) "
                     "VALUES (%s, %s, %s, %s, 'Pendiente de verificación', %s, %s, %s, %s)",
-                    (nombre_completo, mail, hash_contrasenia, rol, telefono, token, vencimiento, fecha_terminos),
+                    (nombre_completo, mail, hash_contrasenia, rol, telefono, hash_token(token), vencimiento, fecha_terminos),
                 )
                 id_usuario = cursor.lastrowid
             conexion.commit()
@@ -130,7 +132,7 @@ class UsuarioDao:
                 cursor.execute(
                     "SELECT id_usuario, nombre_completo, mail, rol, estado_usuario, vencimiento_token "
                     "FROM USUARIOS WHERE token_verificacion = %s",
-                    (token,),
+                    (hash_token(token),),
                 )
                 return cursor.fetchone()
         finally:
@@ -155,7 +157,7 @@ class UsuarioDao:
             with conexion.cursor() as cursor:
                 cursor.execute(
                     "UPDATE USUARIOS SET token_verificacion = %s, vencimiento_token = %s WHERE id_usuario = %s",
-                    (token, vencimiento, id_usuario),
+                    (hash_token(token), vencimiento, id_usuario),
                 )
             conexion.commit()
         finally:
@@ -306,5 +308,18 @@ class UsuarioDao:
         except Exception:
             conexion.rollback()
             raise
+        finally:
+            conexion.close()
+    
+    def esta_activo(self, id_usuario):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT estado_usuario FROM USUARIOS WHERE id_usuario = %s",
+                    (id_usuario,),
+                )
+                fila = cursor.fetchone()
+                return fila is not None and fila["estado_usuario"] == "Activo"
         finally:
             conexion.close()
