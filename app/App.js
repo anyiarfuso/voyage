@@ -17,6 +17,7 @@ import Itinerario from "./src/pantallas/Itinerario";
 import Preferencias from "./src/pantallas/Preferencias";
 import RecuperarContrasenia from "./src/pantallas/RecuperarContrasenia";
 import NuevaContrasenia from "./src/pantallas/NuevaContrasenia";
+import Notificaciones from "./src/pantallas/Notificaciones";
 import { confirmarPropuesta, generarPropuesta, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
@@ -182,6 +183,7 @@ export default function App() {
             onVolver={() => setPantalla("nuevo")}
             onPreferencias={() => { setVolverDePreferencias("perfil"); setPantalla("preferencias"); }}
             onDatosPersonales={() => setPantalla("datosPersonales")}
+            onNotificaciones={() => setPantalla("notificaciones")}
             onCerrarSesion={() => { setSesion(null); setPantalla("login"); }}
           />
         )}
@@ -197,6 +199,9 @@ export default function App() {
 
         {pantalla === "cambiarContrasenia" && (
           <CambiarContrasenia token={sesion.token_sesion} onVolver={() => setPantalla("datosPersonales")} />
+        )}
+        {pantalla === "notificaciones" && (
+          <Notificaciones token={sesion.token_sesion} onVolver={() => setPantalla("perfil")} />
         )}
 
         {pantalla === "eliminarCuenta" && (

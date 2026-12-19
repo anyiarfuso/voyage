@@ -256,6 +256,29 @@ export async function eliminarCuenta(contrasenia, token) {
   }
   return datos;
 }
+export async function obtenerNotificaciones(token) {
+  const respuesta = await pedir(`${API_URL}/notificaciones/configuracion`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function cambiarNotificacion(idTipo, activa, token) {
+  const respuesta = await pedir(`${API_URL}/notificaciones/configuracion/${idTipo}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ activa }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

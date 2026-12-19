@@ -58,3 +58,26 @@ FROM (
 ) x
 JOIN USUARIOS u ON u.mail = x.mail
 JOIN CATEGORIAS c ON c.nombre_categoria = x.cat;
+
+INSERT INTO TIPOS_NOTIFICACION (nombre, descripcion, destinatario, configurable) VALUES
+    ('Cambios en el itinerario', 'Si alguien del grupo edita algo', 'Viajero', TRUE),
+    ('Votaciones del grupo', 'Nuevas actividades y cierres', 'Viajero', TRUE),
+    ('Recordatorio del viaje', 'Un día antes de cada actividad', 'Viajero', TRUE),
+    ('Clima en el destino', 'Alertas de lluvia o calor', 'Viajero', TRUE),
+    ('Cupones en mis viajes', 'Descuentos de comercios aliados', 'Viajero', TRUE),
+    ('Novedades de Voyage', 'Funciones nuevas y promociones', 'Viajero', TRUE),
+    ('Avisos por correo', 'Además de las notificaciones', 'Viajero', TRUE),
+    ('Cobros de la suscripción', 'Renovaciones y cambios de tu plan', 'Viajero', FALSE),
+    ('Promociones reportadas', 'Si un viajero reporta una de tus promociones', 'Comercio', TRUE),
+    ('Promociones por vencer', 'Tres días antes del vencimiento', 'Comercio', TRUE),
+    ('Respuesta de Vyntex', 'Altas, cambios de datos y moderación', 'Comercio', TRUE),
+    ('Resumen semanal', 'Canjes y visitas de la semana por correo', 'Comercio', TRUE),
+    ('Cada canje validado', 'Un aviso por cada código', 'Comercio', TRUE),
+    ('Cobros del plan', 'Renovaciones y cambios', 'Comercio', FALSE),
+    ('Solicitudes de alta', 'Cuando un comercio paga y espera aprobación', 'Administrador', TRUE),
+    ('Locales para agregar al mapa', 'Pedidos de viajeros y comercios', 'Administrador', TRUE),
+    ('Promociones reportadas', 'Cuando una promoción llega a tres reportes', 'Administrador', TRUE),
+    ('Pagos de comercios vencidos', 'Comercios que no renovaron su plan', 'Administrador', TRUE),
+    ('Mensajes de soporte', 'Consultas de viajeros desde «Escribinos»', 'Administrador', TRUE),
+    ('Pagos de campañas', 'Cuando un anunciante paga', 'Administrador', TRUE),
+    ('Resumen diario por correo', 'Métricas del día a las 8:00', 'Administrador', TRUE);
