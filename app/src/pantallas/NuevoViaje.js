@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import Slider from "@react-native-community/slider";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
@@ -7,12 +7,13 @@ import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/d
 import BuscadorCiudad from "../componentes/BuscadorCiudad";
 import HojaInferior from "../componentes/HojaInferior";
 import { avisarInfo } from "../avisar";
+import { crearViajeGrupal, puedeCrearViajeGrupal } from "../api";
 import { colores, fuentes } from "../tema";
 
 const PRESUPUESTOS = ["Bajo", "Medio", "Alto"];
 
 
-export default function NuevoViaje({ onGenerar, errorCasoDeUso, onCerrarError, onPerfil  }) {
+export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarError, onPerfil, onGrupoCreado  }) {
   const [ciudad, setCiudad] = useState(null);
   const [fechaInicio, setFechaInicio] = useState(null);
   const [fechaFin, setFechaFin] = useState(null);
@@ -20,8 +21,30 @@ export default function NuevoViaje({ onGenerar, errorCasoDeUso, onCerrarError, o
   const [error, setError] = useState(null);
   const [avisoGrupal, setAvisoGrupal] = useState(false);
 
-  function tocarGrupal() {
-    avisarInfo("Viaje grupal", "El viaje grupal es otro caso de uso (CUU07) y todavía no está programado.");
+  const [tipo, setTipo] = useState("Individual");
+
+  async function tocarGrupal() {
+    try {
+      const { premium } = await puedeCrearViajeGrupal(token);
+      if (premium) {
+        setTipo("Grupal");
+      } else {
+        setAvisoGrupal(true);
+      }
+    } catch (e) {
+      setError(e.mensaje);
+    }
+  }
+
+  if (tipo === "Grupal") {
+    return (
+      <FormularioGrupal
+        token={token}
+        onIndividual={() => setTipo("Individual")}
+        onPerfil={onPerfil}
+        onCreado={(grupo) => { setTipo("Individual"); onGrupoCreado(grupo); }}
+      />
+    );
   }
 
   function generar() {
@@ -352,4 +375,163 @@ const estilos = StyleSheet.create({
 
   centrado: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: "rgba(42,19,20,0.45)" },
   panelCalendario: { backgroundColor: colores.tarjeta, borderRadius: 20, padding: 8 },
+});
+
+
+const PRESUPUESTO_MINIMO = 50000;
+const PRESUPUESTO_MAXIMO = 2000000;
+const PASO_PRESUPUESTO = 50000;
+
+function aPesos(monto) {
+  return `$ ${Math.round(monto).toLocaleString("es-AR")}`;
+}
+
+function FormularioGrupal({ token, onIndividual, onPerfil, onCreado }) {
+  const [nombre, setNombre] = useState("");
+  const [descripcion, setDescripcion] = useState("");
+  const [ciudad, setCiudad] = useState(null);
+  const [fechaInicio, setFechaInicio] = useState(null);
+  const [fechaFin, setFechaFin] = useState(null);
+  const [presupuesto, setPresupuesto] = useState(250000);
+  const [error, setError] = useState(null);
+  const [creando, setCreando] = useState(false);
+  const desplazable = useRef(null);
+
+  async function crear() {
+    setError(null);
+    setCreando(true);
+    try {
+      const grupo = await crearViajeGrupal({
+        nombre_grupo: nombre,
+        descripcion,
+        id_ciudad: ciudad ? ciudad.id_ciudad : null,
+        fecha_inicio: fechaInicio ? aFormatoIso(fechaInicio) : null,
+        fecha_fin: fechaFin ? aFormatoIso(fechaFin) : null,
+        presupuesto_medio: presupuesto,
+      }, token);
+      onCreado(grupo);
+      return;
+    } catch (e) {
+      setError(e);
+      setTimeout(() => desplazable.current?.scrollToEnd({ animated: true }), 100);
+    }
+    setCreando(false);
+  }
+
+  return (
+    <View style={estilos.pantalla}>
+      <ScrollView ref={desplazable} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+        <View style={estilos.encabezado}>
+          <Pressable style={estilos.botonRedondo} onPress={onIndividual}>
+            <Feather name="chevron-left" size={22} color={colores.texto} />
+          </Pressable>
+          <Text style={estilos.titulo}>Nuevo viaje</Text>
+          <Pressable style={[estilos.botonRedondo, { marginLeft: "auto" }]} onPress={onPerfil}>
+            <Feather name="user" size={20} color={colores.texto} />
+          </Pressable>
+        </View>
+
+        <View style={estilos.segmento}>
+          <Pressable style={estilos.opcionSegmento} onPress={onIndividual}>
+            <Text style={estilos.textoOpcion}>Individual</Text>
+          </Pressable>
+          <View style={[estilos.opcionSegmento, estilos.opcionActiva]}>
+            <Text style={estilos.textoOpcionActiva}>Grupal</Text>
+            <MaterialCommunityIcons name="crown-outline" size={18} color={colores.sobreBordo} style={{ marginLeft: 8 }} />
+          </View>
+        </View>
+
+        <Text style={estilos.etiqueta}>Nombre del viaje</Text>
+        <View style={estilos.campo}>
+          <Feather name="users" size={17} color={colores.textoSuave} />
+          <TextInput
+            style={estilosGrupal.entrada}
+            value={nombre}
+            onChangeText={setNombre}
+            placeholder="Mendoza con amigas"
+            placeholderTextColor={colores.textoClaro}
+            maxLength={100}
+          />
+        </View>
+
+        <Text style={estilos.etiqueta}>Descripción (opcional)</Text>
+        <View style={estilos.campo}>
+          <TextInput
+            style={[estilosGrupal.entrada, { marginLeft: 0 }]}
+            value={descripcion}
+            onChangeText={setDescripcion}
+            placeholder="Vendimia 2027"
+            placeholderTextColor={colores.textoClaro}
+            maxLength={500}
+          />
+        </View>
+
+        <Text style={estilos.etiqueta}>Destino</Text>
+        <BuscadorCiudad ciudad={ciudad} onElegir={setCiudad} />
+
+        <View style={estilos.fila}>
+          <CampoFecha etiqueta="Fecha de inicio" valor={fechaInicio} onCambiar={setFechaInicio} />
+          <CampoFecha etiqueta="Fecha de fin" valor={fechaFin} onCambiar={setFechaFin} sugerida={fechaInicio} />
+        </View>
+
+        <View style={[estilos.filaEntre, { marginTop: 22 }]}>
+          <Text style={[estilos.etiqueta, { marginTop: 0, marginBottom: 0 }]}>Presupuesto por persona</Text>
+          <Text style={estilos.valorPresupuesto}>{aPesos(presupuesto)}</Text>
+        </View>
+        <Slider
+          style={estilos.deslizador}
+          minimumValue={PRESUPUESTO_MINIMO}
+          maximumValue={PRESUPUESTO_MAXIMO}
+          step={PASO_PRESUPUESTO}
+          value={presupuesto}
+          onValueChange={setPresupuesto}
+          minimumTrackTintColor={colores.bordo}
+          maximumTrackTintColor={colores.pista}
+          thumbTintColor={colores.bordo}
+        />
+
+        <View style={estilosGrupal.aviso}>
+          <Feather name="key" size={18} color={colores.bordo} />
+          <Text style={estilosGrupal.textoAviso}>
+            Te damos un código para invitar a tu grupo, sin límite de personas. Vale hasta que termine el viaje.
+          </Text>
+        </View>
+
+        {error && (
+          <View style={estilos.tarjetaError}>
+            <Feather name="alert-circle" size={18} color={colores.error} />
+            <View style={{ flex: 1 }}>
+              <Text style={estilos.textoTarjetaError}>{error.mensaje}</Text>
+              {Array.isArray(error.opciones) && error.opciones.length > 0 && (
+                <Text style={estilosGrupal.faltan}>Falta: {error.opciones.join(", ")}</Text>
+              )}
+            </View>
+          </View>
+        )}
+      </ScrollView>
+
+      <View style={estilos.pie}>
+        <Pressable style={[estilos.botonPrimario, creando && { opacity: 0.7 }]} onPress={crear} disabled={creando}>
+          <Feather name="users" size={18} color={colores.sobreBordo} />
+          <Text style={estilos.textoBotonPrimario}>Crear viaje grupal</Text>
+        </Pressable>
+        <View style={estilosGrupal.premium}>
+          <MaterialCommunityIcons name="crown-outline" size={14} color="#b0874a" />
+          <Text style={estilosGrupal.textoPremium}>Función Premium</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const estilosGrupal = StyleSheet.create({
+  entrada: { flex: 1, minWidth: 0, marginLeft: 10, fontFamily: fuentes.normal, fontSize: 15, color: colores.texto, outlineStyle: "none" },
+  aviso: {
+    flexDirection: "row", gap: 12, marginTop: 22, padding: 16, borderRadius: 16,
+    backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
+  },
+  textoAviso: { flex: 1, fontFamily: fuentes.normal, fontSize: 13.5, lineHeight: 20, color: colores.textoSuave },
+  faltan: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginTop: 4 },
+  premium: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 10 },
+  textoPremium: { fontFamily: fuentes.normal, fontSize: 12.5, color: colores.textoSuave },
 });
