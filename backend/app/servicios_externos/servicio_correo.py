@@ -42,6 +42,23 @@ class ServicioCorreo:
             "Borramos tus datos personales. Tu participación en viajes grupales quedó como Usuario eliminado.\n"
         )
         self.enviar(mail, "Tu cuenta de Voyage fue eliminada", cuerpo)
+    
+    def enviar_resultado_alta(self, mail, nombre, razon_social, resultado, motivo=None):
+        if resultado == "Aprobada":
+            cuerpo = (
+                f"Hola {nombre}:\n\n"
+                f"Aprobamos el alta de {razon_social} como comercio aliado de Voyage.\n"
+                "Tu suscripción comercial ya está activa.\n"
+            )
+        else:
+            cuerpo = (
+                f"Hola {nombre}:\n\n"
+                f"Rechazamos el alta de {razon_social} como comercio aliado de Voyage.\n"
+                f"Motivo: {motivo}\n\n"
+                "Te reintegramos el importe abonado por Mercado Pago.\n"
+            )
+        self.enviar(mail, f"Tu solicitud de alta fue {resultado.lower()}", cuerpo)
+
     def enviar(self, mail, asunto, cuerpo):
         if not config.SMTP_USUARIO:
             print(f"\n[CORREO SIMULADO] Para: {mail}\nAsunto: {asunto}\n{cuerpo}", flush=True)
