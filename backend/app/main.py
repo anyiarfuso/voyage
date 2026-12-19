@@ -14,8 +14,16 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8081"],
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"], 
 )
+@app.middleware("http")
+async def cabeceras_seguridad(request, call_next):
+    respuesta = await call_next(request)
+    respuesta.headers["X-Frame-Options"] = "DENY"
+    respuesta.headers["X-Content-Type-Options"] = "nosniff"
+    if not request.url.path.startswith(("/fotos", "/docs", "/openapi.json")):
+        respuesta.headers["Cache-Control"] = "no-store"
+    return respuesta
 
 app.include_router(itinerarios.router)
 app.include_router(ciudades.router)
