@@ -23,6 +23,8 @@ import ContactoSoporte from "./src/pantallas/ContactoSoporte";
 import BuscarLocal from "./src/pantallas/BuscarLocal";
 import AltaComercio from "./src/pantallas/AltaComercio";
 import SolicitudEnviada from "./src/pantallas/SolicitudEnviada";
+import SolicitudesAlta from "./src/pantallas/SolicitudesAlta";
+import DetalleSolicitud from "./src/pantallas/DetalleSolicitud";
 
 import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
@@ -46,6 +48,8 @@ export default function App() {
   const [nombreUsuario, setNombreUsuario] = useState("");
   const [formularioAlta, setFormularioAlta] = useState(null);
   const [altaEnviada, setAltaEnviada] = useState(null);
+  const [solicitudElegida, setSolicitudElegida] = useState(null);
+  const [pendientesAdmin, setPendientesAdmin] = useState(0);
 
       useEffect(() => {
     if (Platform.OS !== "web") {
@@ -89,13 +93,13 @@ export default function App() {
       setPantalla("preferencias");
       return;
     }
-    if (datos.pantalla === "registrar_comercio") {
+    if (datos.pantalla === "registrar_comercio" || datos.pantalla === "panel_administracion") {
       setSesion(datos);
       setNombreUsuario("");
       obtenerDatosPersonales(datos.token_sesion)
         .then((personales) => setNombreUsuario(personales.nombre_completo))
         .catch(() => {});
-      setPantalla("comercioLocal");
+      setPantalla(datos.pantalla === "registrar_comercio" ? "comercioLocal" : "adminSolicitudes");
       return;
     }
     const pendientes = {
@@ -293,6 +297,27 @@ export default function App() {
               setPantalla("login");
               avisarInfo("Panel del comercio", "El panel del comercio es otro caso de uso y todavía no está programado.");
             }}
+          />
+        )}
+
+        {pantalla === "adminSolicitudes" && (
+          <SolicitudesAlta
+            token={sesion.token_sesion}
+            nombre={nombreUsuario}
+            onPendientes={setPendientesAdmin}
+            onRevisar={(cuit) => { setSolicitudElegida(cuit); setPantalla("adminDetalle"); }}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+
+        {pantalla === "adminDetalle" && (
+          <DetalleSolicitud
+            token={sesion.token_sesion}
+            nombre={nombreUsuario}
+            cuit={solicitudElegida}
+            pendientes={pendientesAdmin}
+            onVolver={() => setPantalla("adminSolicitudes")}
+            onSesionVencida={volverAlLogin}
           />
         )}
 

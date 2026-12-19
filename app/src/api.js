@@ -347,6 +347,53 @@ export async function solicitarAltaComercial(solicitud, token) {
   }
   return datos;
 }
+export async function listarSolicitudesAlta(estado, texto, token) {
+  const parametros = new URLSearchParams({ estado, texto });
+  const respuesta = await pedir(`${API_URL}/admin/solicitudes?${parametros}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function verSolicitudAlta(cuit, token) {
+  const respuesta = await pedir(`${API_URL}/admin/solicitudes/${encodeURIComponent(cuit)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function aprobarSolicitudAlta(cuit, token) {
+  const respuesta = await pedir(`${API_URL}/admin/solicitudes/${encodeURIComponent(cuit)}/aprobar`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function rechazarSolicitudAlta(cuit, motivo, token) {
+  const respuesta = await pedir(`${API_URL}/admin/solicitudes/${encodeURIComponent(cuit)}/rechazar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ motivo }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

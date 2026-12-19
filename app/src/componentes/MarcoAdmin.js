@@ -1,0 +1,111 @@
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
+
+import { iniciales } from "../pantallas/Perfil";
+import { avisarInfo } from "../avisar";
+import { colores, fuentes } from "../tema";
+
+const MENU = [
+  { titulo: "Panel", icono: "grid" },
+  { titulo: "Solicitudes", icono: "inbox" },
+  { titulo: "Comercios", icono: "shopping-bag" },
+  { titulo: "Publicidad", icono: "volume-2" },
+  { titulo: "Precios de planes", icono: "dollar-sign" },
+  { titulo: "Categorías", icono: "tag" },
+  { titulo: "Administradores", icono: "users" },
+];
+
+function noProgramado(nombre) {
+  avisarInfo(nombre, "Es otro caso de uso y todavía no está programado.");
+}
+
+export default function MarcoAdmin({ nombre, actual, pendientes, children }) {
+  const primerNombre = (nombre || "").split(" ")[0];
+  return (
+    <View style={estilos.marco}>
+      <View style={estilos.menu}>
+        <Text style={estilos.voyage}>Voyage</Text>
+        <Text style={estilos.administracion}>ADMINISTRACIÓN VYNTEX</Text>
+
+        <View style={estilos.items}>
+          {MENU.map((item) => {
+            const activo = item.titulo === actual;
+            return (
+              <Pressable
+                key={item.titulo}
+                style={[estilos.item, activo && estilos.itemActivo]}
+                onPress={() => !activo && noProgramado(item.titulo)}
+              >
+                <Feather name={item.icono} size={18} color={activo ? colores.sobreBordo : colores.textoSuave} />
+                <Text style={[estilos.textoItem, activo && estilos.textoItemActivo]}>{item.titulo}</Text>
+                {item.titulo === "Solicitudes" && pendientes > 0 && (
+                  <View style={[estilos.contador, activo && estilos.contadorActivo]}>
+                    <Text style={[estilos.textoContador, activo && estilos.textoContadorActivo]}>{pendientes}</Text>
+                  </View>
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
+
+        <Pressable style={estilos.cuenta} onPress={() => noProgramado("Mi cuenta")}>
+          <View style={estilos.avatar}>
+            <Text style={estilos.textoAvatar}>{iniciales(nombre)}</Text>
+          </View>
+          <View>
+            <Text style={estilos.nombreCuenta}>{nombre}</Text>
+            <Text style={estilos.miCuenta}>Mi cuenta</Text>
+          </View>
+        </Pressable>
+      </View>
+
+      <View style={estilos.principal}>
+        <View style={estilos.barra}>
+          <View style={estilos.usuario}>
+            <View style={estilos.avatarChico}>
+              <Text style={estilos.textoAvatarChico}>{iniciales(nombre)}</Text>
+            </View>
+            <Text style={estilos.nombreBarra}>{primerNombre}</Text>
+          </View>
+        </View>
+        <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+      </View>
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  marco: { flex: 1, flexDirection: "row", backgroundColor: colores.fondo },
+  menu: {
+    width: 240, paddingHorizontal: 16, paddingTop: 32, paddingBottom: 24,
+    backgroundColor: colores.tarjeta, borderRightWidth: 1, borderRightColor: colores.borde,
+  },
+  voyage: { fontFamily: fuentes.titulo, fontSize: 26, color: colores.bordo, marginLeft: 16 },
+  administracion: { fontFamily: fuentes.negrita, fontSize: 9, letterSpacing: 1, color: colores.textoSuave, marginLeft: 16, marginTop: 4 },
+  items: { marginTop: 40, gap: 6, flex: 1 },
+  item: { flexDirection: "row", alignItems: "center", gap: 14, height: 44, paddingHorizontal: 16, borderRadius: 12 },
+  itemActivo: { backgroundColor: colores.bordo },
+  textoItem: { flex: 1, fontFamily: fuentes.normal, fontSize: 15, color: colores.texto },
+  textoItemActivo: { fontFamily: fuentes.negrita, color: colores.sobreBordo },
+  contador: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
+  contadorActivo: { backgroundColor: colores.sobreBordo },
+  textoContador: { fontFamily: fuentes.negrita, fontSize: 12, color: colores.sobreBordo },
+  textoContadorActivo: { color: colores.bordo },
+  cuenta: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16 },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
+  textoAvatar: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.sobreBordo },
+  nombreCuenta: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto },
+  miCuenta: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave },
+  principal: { flex: 1 },
+  barra: {
+    height: 73, paddingHorizontal: 40, flexDirection: "row", alignItems: "center", justifyContent: "flex-end",
+    borderBottomWidth: 1, borderBottomColor: colores.borde, backgroundColor: colores.tarjeta,
+  },
+  usuario: { flexDirection: "row", alignItems: "center", gap: 10 },
+  avatarChico: { width: 32, height: 32, borderRadius: 16, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
+  textoAvatarChico: { fontFamily: fuentes.negrita, fontSize: 12, color: colores.sobreBordo },
+  nombreBarra: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto },
+  contenido: { paddingHorizontal: 48, paddingTop: 30, paddingBottom: 48 },
+});
