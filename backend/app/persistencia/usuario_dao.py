@@ -181,7 +181,7 @@ class UsuarioDao:
         try:
             with conexion.cursor() as cursor:
                 cursor.execute(
-                    "UPDATE USUARIOS SET contrasenia = %s, token_verificacion = NULL, vencimiento_token = NULL "
+                    "UPDATE USUARIOS SET contrasenia = %s, token_verificacion = NULL, vencimiento_token = NULL, "
                     "sesiones_desde = %s WHERE id_usuario = %s",
                     (hash_contrasenia, datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None), id_usuario),
                 )
@@ -312,7 +312,7 @@ class UsuarioDao:
         finally:
             conexion.close()
     
-    def esta_activo(self, id_usuario):
+    def esta_activo(self, id_usuario, fecha_hora_acceso):
         conexion = obtener_conexion()
         try:
             with conexion.cursor() as cursor:
