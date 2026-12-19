@@ -4,9 +4,13 @@ import { Feather } from "@expo/vector-icons";
 import { registrarAviso } from "../avisar";
 import { colores, fuentes } from "../tema";
 
-const VERDE = "#4f7a55";
+const ESTILO_POR_TIPO = {
+  exito: { fondo: "#dce8d3", color: "#4f7a55", icono: "check-circle", segundos: 4 },
+  error: { fondo: "#f5d9cf", color: colores.error, icono: "alert-triangle", segundos: 6 },
+  info: { fondo: colores.tarjeta, color: colores.bordo, icono: "info", segundos: 4 },
+};
 
-export default function AvisoExito() {
+export default function Aviso() {
   const [aviso, setAviso] = useState(null);
 
   useEffect(() => {
@@ -16,18 +20,19 @@ export default function AvisoExito() {
 
   useEffect(() => {
     if (!aviso) return;
-    const temporizador = setTimeout(() => setAviso(null), 4000);
+    const temporizador = setTimeout(() => setAviso(null), ESTILO_POR_TIPO[aviso.tipo].segundos * 1000);
     return () => clearTimeout(temporizador);
   }, [aviso]);
 
   if (!aviso) return null;
+  const estilo = ESTILO_POR_TIPO[aviso.tipo];
 
   return (
     <View style={estilos.contenedor} pointerEvents="box-none">
-      <View style={estilos.caja}>
-        <Feather name="check-circle" size={18} color={VERDE} />
+      <View style={[estilos.caja, { backgroundColor: estilo.fondo }]}>
+        <Feather name={estilo.icono} size={18} color={estilo.color} />
         <View style={estilos.textos}>
-          <Text style={estilos.titulo}>{aviso.titulo}</Text>
+          <Text style={[estilos.titulo, { color: estilo.color }]}>{aviso.titulo}</Text>
           {!!aviso.mensaje && <Text style={estilos.mensaje}>{aviso.mensaje}</Text>}
         </View>
         <Pressable onPress={() => setAviso(null)} hitSlop={10}>
@@ -46,7 +51,6 @@ const estilos = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 10,
-    backgroundColor: "#dce8d3",
     borderRadius: 14,
     padding: 14,
     shadowColor: "#000",
@@ -56,6 +60,6 @@ const estilos = StyleSheet.create({
     elevation: 4,
   },
   textos: { flex: 1, gap: 2 },
-  titulo: { fontFamily: fuentes.negrita, fontSize: 14, color: VERDE },
+  titulo: { fontFamily: fuentes.negrita, fontSize: 14 },
   mensaje: { fontFamily: fuentes.normal, fontSize: 14, color: colores.texto },
 });

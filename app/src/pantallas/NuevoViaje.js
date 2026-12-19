@@ -6,7 +6,7 @@ import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/d
 
 import BuscadorCiudad from "../componentes/BuscadorCiudad";
 import HojaInferior from "../componentes/HojaInferior";
-import { avisar } from "../avisar";
+import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 const PRESUPUESTOS = ["Bajo", "Medio", "Alto"];
@@ -21,7 +21,7 @@ export default function NuevoViaje({ onGenerar, errorCasoDeUso, onCerrarError, o
   const [avisoGrupal, setAvisoGrupal] = useState(false);
 
   function tocarGrupal() {
-    avisar("Viaje grupal", "El viaje grupal es otro caso de uso (CUU07) y todavía no está programado.");
+    avisarInfo("Viaje grupal", "El viaje grupal es otro caso de uso (CUU07) y todavía no está programado.");
   }
 
   function generar() {
@@ -172,7 +172,7 @@ export default function NuevoViaje({ onGenerar, errorCasoDeUso, onCerrarError, o
 }
 
 function otroCasoDeUso(nombre) {
-  avisar(nombre, "Es otro caso de uso y todavía no está programado.");
+  avisarInfo(nombre, "Es otro caso de uso y todavía no está programado.");
 }
 
 function cantidadDeDias(inicio, fin) {

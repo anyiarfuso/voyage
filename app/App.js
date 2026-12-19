@@ -24,8 +24,8 @@ import ContactoSoporte from "./src/pantallas/ContactoSoporte";
 import { confirmarPropuesta, generarPropuesta, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
-import { avisar, avisarExito } from "./src/avisar";
-import AvisoExito from "./src/componentes/AvisoExito";
+import { avisar, avisarExito, avisarInfo } from "./src/avisar";
+import Aviso from "./src/componentes/Aviso";
 
 
 // IUGeneracion del DSD: las pantallas del CUU01 y el paso de una a otra
@@ -92,7 +92,7 @@ export default function App() {
       validacion_codigos: "La validación de códigos",
       panel_administracion: "El panel de administración",
     };
-    avisar("Sesión iniciada", `${pendientes[datos.pantalla]} es otro caso de uso y todavía no está programado.`);
+    avisarInfo("Sesión iniciada", `${pendientes[datos.pantalla]} es otro caso de uso y todavía no está programado.`);
   }
   // pasos 1 y 2: ingresarDatosViaje -> generarPropuesta
   async function alGenerar(solicitud, nombreCiudad) {
@@ -246,7 +246,7 @@ export default function App() {
             onTerminar={() => setPantalla("nuevo")}
           />
         )}
-      <AvisoExito />
+      <Aviso />
       </SafeAreaView>
     </SafeAreaProvider>
   );

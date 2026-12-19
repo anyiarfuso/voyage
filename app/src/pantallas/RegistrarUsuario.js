@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from "@expo/vector-icons";
 
 import { registrarUsuario } from "../api";
-import { avisar } from "../avisar";
+import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 const VERDE = "#4f7a55";
@@ -184,7 +184,7 @@ export default function RegistrarUsuario({ onVolver }) {
             <Text style={estilos.textoError}>{error.mensaje}</Text>
           </View>
           {error.codigo === "1.b" && (
-            <Pressable onPress={() => avisar("Recuperar contraseña", "Es otro caso de uso y todavía no está programado.")}>
+            <Pressable onPress={() => avisarInfo("Recuperar contraseña", "Es otro caso de uso y todavía no está programado.")}>
               <Text style={estilos.accionError}>Recuperar contraseña</Text>
             </Pressable>
           )}

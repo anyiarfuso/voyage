@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View
 import { Feather } from "@expo/vector-icons";
 
 import { obtenerDatosPersonales, obtenerPreferencias, urlFoto  } from "../api";
-import { avisar } from "../avisar";
+import { avisar,avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 export function iniciales(nombre) {

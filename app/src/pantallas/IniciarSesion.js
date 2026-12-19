@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from "@expo/vector-icons";
 
 import { iniciarSesion } from "../api";
-import { avisar } from "../avisar";
+import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
@@ -27,7 +27,7 @@ export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
   }
 
   function noProgramado(nombre) {
-    avisar(nombre, "Es otro caso de uso y todavía no está programado.");
+    avisarInfo(nombre, "Es otro caso de uso y todavía no está programado.");
   }
 
   return (

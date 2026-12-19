@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from "@expo/vector-icons";
 
 import { eliminarCuenta, verificarEliminacion } from "../api";
-import { avisar,avisarExito } from "../avisar";
+import { avisar, avisarExito, avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 const VERDE = "#4f7a55";
@@ -19,7 +19,7 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
     verificarEliminacion(token)
       .then(setVerificacion)
       .catch((e) => {
-        avisar("Eliminar mi cuenta", e.mensaje);
+        avisarInfo("Eliminar mi cuenta", e.mensaje);
         onVolver();
       });
   }, [token]);
@@ -88,7 +88,7 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
               <Feather name="alert-circle" size={18} color={colores.error} />
               <Text style={estilos.textoError}>{i.motivo}</Text>
             </View>
-            <Pressable onPress={() => avisar(i.opcion, "Es otro caso de uso y todavía no está programado.")}>
+            <Pressable onPress={() => avisarInfo(i.opcion, "Es otro caso de uso y todavía no está programado.")}>
               <Text style={estilos.accion}>{i.opcion}</Text>
             </Pressable>
           </View>
