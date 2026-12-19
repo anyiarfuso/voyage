@@ -46,7 +46,7 @@ esquema_token = HTTPBearer(auto_error=False)
 
 def sesion_actual(credenciales: HTTPAuthorizationCredentials = Depends(esquema_token)):
     ses = Sesion.desde_token(credenciales.credentials) if credenciales else None
-    if ses is None or not usuario_dao.esta_activo(ses.id_usuario):
+    if ses is None or not usuario_dao.sesion_vigente(ses.id_usuario, ses.fecha_hora_acceso):
         raise HTTPException(
             status_code=401,
             detail={"codigo": "sesion", "mensaje": "Tu sesión venció. Volvé a iniciar sesión", "opciones": None},

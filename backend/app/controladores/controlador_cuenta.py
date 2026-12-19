@@ -4,7 +4,7 @@ import secrets
 import uuid
 
 from app import config
-
+from app.dominio.sesion import Sesion
 from app.persistencia.usuario_dao import UsuarioDao
 from app.utilidades import limpiar_imagen
 from app.servicios_externos.servicio_correo import ErrorCorreo, ServicioCorreo
@@ -74,7 +74,7 @@ class ControladorCuenta:
 
         return {"mensaje": "Cambios guardados", "datos_personales": self.usuario_dao.get_datos_personales(id_usuario)}
 
-    def cambiar_contrasenia(self, id_usuario, actual, nueva, repeticion):
+    def cambiar_contrasenia(self, id_usuario, rol, actual, nueva, repeticion):
         if not self.usuario_dao.contrasenia_correcta(id_usuario, actual):
             raise ErrorCasoDeUso("2.a", "La contraseña actual es incorrecta")
         faltantes = []
@@ -87,7 +87,8 @@ class ControladorCuenta:
         if nueva != repeticion:
             raise ErrorCasoDeUso("2.c", "Las contraseñas no coinciden")
         self.usuario_dao.actualizar_contrasenia(id_usuario, nueva)
-        return {"mensaje": "Tu contraseña fue actualizada"}
+        ses = Sesion.create(id_usuario, rol)
+        return {"mensaje": "Tu contraseña fue actualizada", "token_sesion": ses.generar_token()}
 
     def cambiar_foto(self, id_usuario, tipo, contenido):
         if tipo not in TIPOS_FOTO or not contenido or len(contenido) > TAMANIO_MAXIMO_FOTO:

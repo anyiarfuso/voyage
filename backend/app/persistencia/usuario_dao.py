@@ -1,4 +1,5 @@
 import hashlib
+from datetime import datetime, timezone
 import bcrypt
 from app.dominio.suscripcion import Suscripcion
 from app.dominio.usuario import Usuario
@@ -181,8 +182,8 @@ class UsuarioDao:
             with conexion.cursor() as cursor:
                 cursor.execute(
                     "UPDATE USUARIOS SET contrasenia = %s, token_verificacion = NULL, vencimiento_token = NULL "
-                    "WHERE id_usuario = %s",
-                    (hash_contrasenia, id_usuario),
+                    "sesiones_desde = %s WHERE id_usuario = %s",
+                    (hash_contrasenia, datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None), id_usuario),
                 )
             conexion.commit()
         finally:
@@ -316,10 +317,13 @@ class UsuarioDao:
         try:
             with conexion.cursor() as cursor:
                 cursor.execute(
-                    "SELECT estado_usuario FROM USUARIOS WHERE id_usuario = %s",
+                    "SELECT estado_usuario, sesiones_desde FROM USUARIOS WHERE id_usuario = %s",
                     (id_usuario,),
                 )
                 fila = cursor.fetchone()
-                return fila is not None and fila["estado_usuario"] == "Activo"
+                if fila is None or fila["estado_usuario"] != "Activo":
+                    return False
+                desde = fila["sesiones_desde"]
+                return desde is None or fecha_hora_acceso.replace(tzinfo=None) >= desde
         finally:
             conexion.close()

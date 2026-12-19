@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS USUARIOS (
     estado_usuario             VARCHAR(30) NOT NULL DEFAULT 'Pendiente de verificación',
     rol                        VARCHAR(20) NOT NULL,
     fecha_aceptacion_terminos  DATETIME,
+    sesiones_desde             DATETIME,
     CHECK (estado_usuario IN ('Pendiente de verificación', 'Activo', 'Suspendido', 'Eliminado')),
     CHECK (rol IN ('Viajero', 'Comercio', 'Administrador'))
 ) ENGINE=InnoDB;

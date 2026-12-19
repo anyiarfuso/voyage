@@ -39,7 +39,7 @@ function CampoClave({ etiqueta, valor, onCambiar, ver, onVer, extra }) {
   );
 }
 
-export default function CambiarContrasenia({ token, onVolver }) {
+export default function CambiarContrasenia({ token, onVolver, onNuevoToken }) {
   const [actual, setActual] = useState("");
   const [nueva, setNueva] = useState("");
   const [repeticion, setRepeticion] = useState("");
@@ -60,6 +60,7 @@ export default function CambiarContrasenia({ token, onVolver }) {
         contrasenia: nueva,
         repeticion_contrasenia: repeticion,
       }, token);
+      onNuevoToken(respuesta.token_sesion);
       avisarExito(respuesta.mensaje, "");
       onVolver();
       return;

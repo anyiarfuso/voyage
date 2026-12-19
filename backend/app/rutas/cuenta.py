@@ -35,7 +35,7 @@ def modificar_datos_personales(cambios: CambiosDatos, ses: Sesion = Depends(sesi
 def cambiar_contrasenia(datos: CambioContrasenia, ses: Sesion = Depends(sesion_actual)):
     try:
         return controlador.cambiar_contrasenia(
-            ses.id_usuario, datos.contrasenia_actual, datos.contrasenia, datos.repeticion_contrasenia
+            ses.id_usuario, ses.rol, datos.contrasenia_actual, datos.contrasenia, datos.repeticion_contrasenia
         )
     except ErrorCasoDeUso as e:
         raise error_http(e)

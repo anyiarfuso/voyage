@@ -203,7 +203,11 @@ export default function App() {
         )}
 
         {pantalla === "cambiarContrasenia" && (
-          <CambiarContrasenia token={sesion.token_sesion} onVolver={() => setPantalla("datosPersonales")} />
+          <CambiarContrasenia
+            token={sesion.token_sesion}
+            onVolver={() => setPantalla("datosPersonales")}
+            onNuevoToken={(nuevo) => setSesion({ ...sesion, token_sesion: nuevo })}
+          />
         )}
         {pantalla === "notificaciones" && (
           <Notificaciones token={sesion.token_sesion} onVolver={() => setPantalla("perfil")} />
