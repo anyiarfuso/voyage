@@ -76,7 +76,7 @@ const estilos = StyleSheet.create({
     textAlign: "center", marginBottom: 28,
   },
   tarjeta: {
-    width: 400, padding: 24, marginBottom: 28, backgroundColor: colores.tarjeta,
+    width: 400, maxWidth: "100%", padding: 24, marginBottom: 28, backgroundColor: colores.tarjeta,
     borderRadius: 20, borderWidth: 1, borderColor: colores.borde,
   },
   etapa: { flexDirection: "row", gap: 14 },
@@ -91,7 +91,7 @@ const estilos = StyleSheet.create({
   tituloEtapa: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.texto },
   detalleEtapa: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 3 },
   botonPrimario: {
-    width: 300, height: 46, borderRadius: 23, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center",
+    width: 300, maxWidth: "100%", height: 46, borderRadius: 23, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center",
   },
   textoPrimario: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.sobreBordo },
 });

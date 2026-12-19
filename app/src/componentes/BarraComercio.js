@@ -28,7 +28,7 @@ export default function BarraComercio({ nombre, paso }) {
           const hecho = numero < paso;
           const actual = numero === paso;
           return (
-            <View key={titulo} style={estilos.filaPaso}>
+            <View key={titulo} style={[estilos.filaPaso, i > 0 && { flex: 1 }]}>
               {i > 0 && <View style={[estilos.linea, numero <= paso && estilos.lineaHecha]} />}
               <View style={estilos.paso}>
                 <View style={[estilos.circulo, (hecho || actual) && estilos.circuloActivo]}>
@@ -50,7 +50,7 @@ export default function BarraComercio({ nombre, paso }) {
 
 const estilos = StyleSheet.create({
   barra: {
-    height: 73, paddingHorizontal: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+    height: 73, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     backgroundColor: colores.tarjeta, borderBottomWidth: 1, borderBottomColor: colores.borde,
   },
   marca: { flexDirection: "row", alignItems: "baseline", gap: 14 },
@@ -62,11 +62,11 @@ const estilos = StyleSheet.create({
   },
   textoAvatar: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.sobreBordo },
   nombre: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto },
-  pasos: { flexDirection: "row", justifyContent: "center", marginTop: 30, marginBottom: 32 },
+  pasos: { flexDirection: "row", alignSelf: "center", width: "100%", maxWidth: 460, marginTop: 30, marginBottom: 32, paddingHorizontal: 16 },
   filaPaso: { flexDirection: "row", alignItems: "flex-start" },
-  linea: { width: 150, height: 2, backgroundColor: colores.borde, marginTop: 15, marginHorizontal: -34 },
+  linea: { flex: 1, height: 2, backgroundColor: colores.borde, marginTop: 15, marginHorizontal: -34 },
   lineaHecha: { backgroundColor: colores.bordo },
-  paso: { alignItems: "center", width: 100, gap: 8 },
+  paso: { alignItems: "center", width: 100, gap: 8, zIndex: 1 },
   circulo: {
     width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: colores.borde,
     backgroundColor: colores.fondo, alignItems: "center", justifyContent: "center",

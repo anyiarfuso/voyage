@@ -8,6 +8,7 @@ import { listarSolicitudesAlta } from "../api";
 import { avisarInfo } from "../avisar";
 import { haceCuanto, periodoPlan, precioPlan } from "../formatoAdmin";
 import { colores, fuentes } from "../tema";
+import { useMedidas } from "../medidas";
 
 const FILTROS = [
   { titulo: "Pendientes", estado: "Pendiente de revisión" },
@@ -44,6 +45,9 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
       clearTimeout(espera);
     };
   }, [estado, texto]);
+
+  const { ancho, celular } = useMedidas();
+  const sinDetalle = ancho < 1100;
 
   return (
     <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={datos?.pendientes || 0}>
@@ -92,10 +96,10 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
       <View style={estilos.tabla}>
         <View style={estilos.encabezado}>
           <Text style={[estilos.columna, estilos.colComercio]}>COMERCIO</Text>
-          <Text style={[estilos.columna, estilos.colCategoria]}>CATEGORÍA</Text>
-          <Text style={[estilos.columna, estilos.colPlan]}>PLAN</Text>
-          <Text style={[estilos.columna, estilos.colPago]}>PAGO</Text>
-          <Text style={[estilos.columna, estilos.colRecibida]}>RECIBIDA</Text>
+          {!sinDetalle && <Text style={[estilos.columna, estilos.colCategoria]}>CATEGORÍA</Text>}
+          {!celular && <Text style={[estilos.columna, estilos.colPlan]}>PLAN</Text>}
+          {!celular && <Text style={[estilos.columna, estilos.colPago]}>PAGO</Text>}
+          {!sinDetalle && <Text style={[estilos.columna, estilos.colRecibida]}>RECIBIDA</Text>}
           <Text style={[estilos.columna, estilos.colEstado]}>ESTADO</Text>
           <View style={estilos.colAccion} />
         </View>
@@ -127,10 +131,10 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
                 <Text style={estilos.cuit}>CUIT {s.cuit}</Text>
               </View>
             </View>
-            <Text style={[estilos.celda, estilos.colCategoria]}>{s.nombre_categoria_com}</Text>
-            <Text style={[estilos.celda, estilos.colPlan]}>{periodoPlan(s.duracion)} · {precioPlan(s.precio)}</Text>
-            <View style={estilos.colPago}><Etiqueta texto={s.estado_pago} /></View>
-            <Text style={[estilos.celda, estilos.colRecibida]}>{haceCuanto(s.fecha_aceptacion_contrato)}</Text>
+            {!sinDetalle && <Text style={[estilos.celda, estilos.colCategoria]}>{s.nombre_categoria_com}</Text>}
+            {!celular && <Text style={[estilos.celda, estilos.colPlan]}>{periodoPlan(s.duracion)} · {precioPlan(s.precio)}</Text>}
+            {!celular && <View style={estilos.colPago}><Etiqueta texto={s.estado_pago} /></View>}
+            {!sinDetalle && <Text style={[estilos.celda, estilos.colRecibida]}>{haceCuanto(s.fecha_aceptacion_contrato)}</Text>}
             <View style={estilos.colEstado}><Etiqueta texto={ESTADO_CORTO[s.estado_solicitud]} estado={s.estado_solicitud} /></View>
             <View style={estilos.colAccion}>
               <Text style={estilos.revisar}>{s.estado_solicitud === "Pendiente de revisión" ? "Revisar" : "Ver"}</Text>
@@ -152,23 +156,23 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
 const estilos = StyleSheet.create({
   titulo: { fontFamily: fuentes.titulo, fontSize: 32, color: colores.texto },
   subtitulo: { fontFamily: fuentes.normal, fontSize: 15, color: colores.textoSuave, marginTop: 4, marginBottom: 24 },
-  pestanas: { flexDirection: "row", gap: 32, borderBottomWidth: 1, borderBottomColor: colores.borde, marginBottom: 22 },
+  pestanas: { flexDirection: "row", flexWrap: "wrap", columnGap: 32, borderBottomWidth: 1, borderBottomColor: colores.borde, marginBottom: 22 },
   pestana: { paddingBottom: 10 },
   pestanaActiva: { borderBottomWidth: 2, borderBottomColor: colores.bordo, marginBottom: -1 },
   textoPestana: { fontFamily: fuentes.normal, fontSize: 15, color: colores.textoSuave },
   textoPestanaActiva: { fontFamily: fuentes.negrita, color: colores.texto },
-  filaFiltros: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
-  chips: { flexDirection: "row", gap: 8 },
+  filaFiltros: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 16, height: 34, borderRadius: 17, borderWidth: 1, borderColor: colores.borde, justifyContent: "center", backgroundColor: colores.tarjeta },
   chipActivo: { backgroundColor: colores.bordo, borderColor: colores.bordo },
   textoChip: { fontFamily: fuentes.normal, fontSize: 14, color: colores.texto },
   textoChipActivo: { fontFamily: fuentes.negrita, color: colores.sobreBordo },
   buscador: {
-    width: 300, height: 40, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14,
+    width: 300, maxWidth: "100%", height: 40, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14,
     borderRadius: 20, borderWidth: 1, borderColor: colores.borde, backgroundColor: colores.tarjeta,
   },
   entrada: { flex: 1, minWidth: 0, fontFamily: fuentes.normal, fontSize: 14, color: colores.texto, outlineStyle: "none" },
-  tabla: { backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde, paddingHorizontal: 24, paddingVertical: 8 },
+  tabla: { backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde, paddingHorizontal: 16, paddingVertical: 8 },
   encabezado: { flexDirection: "row", alignItems: "center", height: 40, borderBottomWidth: 1, borderBottomColor: colores.borde },
   columna: { fontFamily: fuentes.negrita, fontSize: 11, letterSpacing: 0.6, color: colores.textoSuave },
   fila: { flexDirection: "row", alignItems: "center", minHeight: 68, borderBottomWidth: 1, borderBottomColor: colores.segmento },

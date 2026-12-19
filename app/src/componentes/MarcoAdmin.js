@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
 import { iniciales } from "../pantallas/Perfil";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
+import { useMedidas } from "../medidas";
 
 const MENU = [
   { titulo: "Panel", icono: "grid" },
@@ -21,11 +23,15 @@ function noProgramado(nombre) {
 
 export default function MarcoAdmin({ nombre, actual, pendientes, children }) {
   const primerNombre = (nombre || "").split(" ")[0];
+  const { menuArriba } = useMedidas();
+  const [menuAbierto, setMenuAbierto] = useState(false);
   return (
-    <View style={estilos.marco}>
-      <View style={estilos.menu}>
-        <Text style={estilos.voyage}>Voyage</Text>
-        <Text style={estilos.administracion}>ADMINISTRACIÓN VYNTEX</Text>
+    <View style={[estilos.marco, menuArriba && { flexDirection: "column" }]}>
+      {menuArriba && menuAbierto && <Pressable style={estilos.fondoMenu} onPress={() => setMenuAbierto(false)} />}
+      {(!menuArriba || menuAbierto) && (
+      <View style={[estilos.menu, menuArriba && estilos.menuArriba]}>
+        {!menuArriba && <Text style={estilos.voyage}>Voyage</Text>}
+        {!menuArriba && <Text style={estilos.administracion}>ADMINISTRACIÓN VYNTEX</Text>}
 
         <View style={estilos.items}>
           {MENU.map((item) => {
@@ -59,8 +65,15 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children }) {
         </Pressable>
       </View>
 
+      )}
       <View style={estilos.principal}>
-        <View style={estilos.barra}>
+        <View style={[estilos.barra, menuArriba && estilos.barraArriba]}>
+          {menuArriba && (
+            <Pressable style={estilos.marcaArriba} onPress={() => setMenuAbierto(!menuAbierto)}>
+              <Feather name={menuAbierto ? "x" : "menu"} size={22} color={colores.bordo} />
+              <Text style={estilos.voyageArriba}>Voyage</Text>
+            </Pressable>
+          )}
           <View style={estilos.usuario}>
             <View style={estilos.avatarChico}>
               <Text style={estilos.textoAvatarChico}>{iniciales(nombre)}</Text>
@@ -68,7 +81,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children }) {
             <Text style={estilos.nombreBarra}>{primerNombre}</Text>
           </View>
         </View>
-        <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[estilos.contenido, menuArriba && estilos.contenidoArriba]} keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
       </View>
@@ -99,6 +112,12 @@ const estilos = StyleSheet.create({
   nombreCuenta: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto },
   miCuenta: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave },
   principal: { flex: 1 },
+  menuArriba: { position: "absolute", top: 73, left: 0, bottom: 0, width: 280, maxWidth: "85%", zIndex: 20, paddingTop: 0 },
+  barraArriba: { paddingHorizontal: 16 },
+  marcaArriba: { flexDirection: "row", alignItems: "center", gap: 12, marginRight: "auto" },
+  voyageArriba: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.bordo },
+  contenidoArriba: { paddingHorizontal: 16, paddingTop: 20 },
+  fondoMenu: { position: "absolute", top: 73, left: 0, right: 0, bottom: 0, zIndex: 19, backgroundColor: "rgba(40, 20, 15, 0.35)" },
   barra: {
     height: 73, paddingHorizontal: 40, flexDirection: "row", alignItems: "center", justifyContent: "flex-end",
     borderBottomWidth: 1, borderBottomColor: colores.borde, backgroundColor: colores.tarjeta,
