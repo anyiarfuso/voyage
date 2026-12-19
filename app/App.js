@@ -20,8 +20,11 @@ import NuevaContrasenia from "./src/pantallas/NuevaContrasenia";
 import Notificaciones from "./src/pantallas/Notificaciones";
 import Ayuda from "./src/pantallas/Ayuda";
 import ContactoSoporte from "./src/pantallas/ContactoSoporte";
+import BuscarLocal from "./src/pantallas/BuscarLocal";
+import AltaComercio from "./src/pantallas/AltaComercio";
+import SolicitudEnviada from "./src/pantallas/SolicitudEnviada";
 
-import { confirmarPropuesta, generarPropuesta, verificarCuenta } from "./src/api";
+import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
 import { avisar, avisarExito, avisarInfo } from "./src/avisar";
@@ -40,6 +43,9 @@ export default function App() {
   const [confirmado, setConfirmado] = useState(false);
   const [tokenRecuperacion, setTokenRecuperacion] = useState(null);
   const [volverDePreferencias, setVolverDePreferencias] = useState("nuevo");
+  const [nombreUsuario, setNombreUsuario] = useState("");
+  const [formularioAlta, setFormularioAlta] = useState(null);
+  const [altaEnviada, setAltaEnviada] = useState(null);
 
       useEffect(() => {
     if (Platform.OS !== "web") {
@@ -60,10 +66,7 @@ export default function App() {
     window.history.replaceState(null, "", "/");
     verificarCuenta(token)
       .then((respuesta) => {
-        const siguiente = respuesta.pantalla === "registrar_comercio"
-          ? " El registro del comercio es otro caso de uso y todavía no está programado."
-          : "";
-        avisarExito(respuesta.mensaje, `Ya podés iniciar sesión.${siguiente}`);
+                avisarExito(respuesta.mensaje, "Ya podés iniciar sesión.");
       })
       .catch((error) => avisar("Verificación de cuenta", error.mensaje));
   }, []);
@@ -84,6 +87,15 @@ export default function App() {
       setVolverDePreferencias("nuevo");
       setSesion(datos);
       setPantalla("preferencias");
+      return;
+    }
+    if (datos.pantalla === "registrar_comercio") {
+      setSesion(datos);
+      setNombreUsuario("");
+      obtenerDatosPersonales(datos.token_sesion)
+        .then((personales) => setNombreUsuario(personales.nombre_completo))
+        .catch(() => {});
+      setPantalla("comercioLocal");
       return;
     }
     const pendientes = {
@@ -250,7 +262,41 @@ export default function App() {
             onTerminar={() => setPantalla("nuevo")}
           />
         )}
-      <Aviso />
+      {pantalla === "comercioLocal" && (
+          <BuscarLocal
+            token={sesion.token_sesion}
+            nombre={nombreUsuario}
+            onContinuar={(formulario) => { setFormularioAlta(formulario); setPantalla("comercioAlta"); }}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+
+        {pantalla === "comercioAlta" && (
+          <AltaComercio
+            token={sesion.token_sesion}
+            nombre={nombreUsuario}
+            formulario={formularioAlta}
+            onCambiarLocal={() => setPantalla("comercioLocal")}
+            onEnviada={(respuesta) => { setAltaEnviada({ respuesta, enviadaEn: new Date() }); setPantalla("comercioEnviada"); }}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+
+        {pantalla === "comercioEnviada" && (
+          <SolicitudEnviada
+            nombre={nombreUsuario}
+            local={formularioAlta.local}
+            respuesta={altaEnviada.respuesta}
+            enviadaEn={altaEnviada.enviadaEn}
+            onEntendido={() => {
+              setSesion(null);
+              setPantalla("login");
+              avisarInfo("Panel del comercio", "El panel del comercio es otro caso de uso y todavía no está programado.");
+            }}
+          />
+        )}
+
+        <Aviso />
       </SafeAreaView>
     </SafeAreaProvider>
   );

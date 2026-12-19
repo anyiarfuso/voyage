@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 
 from fastapi.middleware.cors import CORSMiddleware
 from app import config
-from app.rutas import ciudades, itinerarios, preferencias, recuperacion, cuenta, notificaciones, soporte,registro , sesion
+from app.rutas import ciudades, comercios, itinerarios, preferencias, recuperacion, cuenta, notificaciones, soporte,registro , sesion
 
 app = FastAPI(title="Voyage")
 
@@ -34,6 +34,7 @@ app.include_router(recuperacion.router)
 app.include_router(cuenta.router)
 app.include_router(notificaciones.router)
 app.include_router(soporte.router)
+app.include_router(comercios.router)
 os.makedirs(config.CARPETA_FOTOS, exist_ok=True)
 app.mount("/fotos", StaticFiles(directory=config.CARPETA_FOTOS), name="fotos")
 

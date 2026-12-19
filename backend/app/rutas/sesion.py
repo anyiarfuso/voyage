@@ -61,3 +61,13 @@ def sesion_viajero(ses: Sesion = Depends(sesion_actual)):
             detail={"codigo": "rol", "mensaje": "Esta función es solo para viajeros", "opciones": None},
         )
     return ses
+
+
+
+def sesion_comercio(ses: Sesion = Depends(sesion_actual)):
+    if ses.rol != "Comercio":
+        raise HTTPException(
+            status_code=403,
+            detail={"codigo": "rol", "mensaje": "Esta función es solo para comercios", "opciones": None},
+        )
+    return ses

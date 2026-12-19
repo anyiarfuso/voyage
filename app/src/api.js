@@ -313,6 +313,40 @@ export async function enviarConsulta({ motivo, mensaje, adjunto }, token) {
   }
   return datos;
 }
+export async function buscarLocales(texto, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/locales?texto=${encodeURIComponent(texto)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function seleccionarLocal(idPoi, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/locales/${idPoi}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function solicitarAltaComercial(solicitud, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/alta`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(solicitud),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

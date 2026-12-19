@@ -81,3 +81,28 @@ INSERT INTO TIPOS_NOTIFICACION (nombre, descripcion, destinatario, configurable)
     ('Mensajes de soporte', 'Consultas de viajeros desde «Escribinos»', 'Administrador', TRUE),
     ('Pagos de campañas', 'Cuando un anunciante paga', 'Administrador', TRUE),
     ('Resumen diario por correo', 'Métricas del día a las 8:00', 'Administrador', TRUE);
+
+
+
+INSERT INTO CATEGORIAS_COMERCIO (nombre_categoria_com, activa) VALUES
+    ('Gastronomía', 'Sí'),
+    ('Bodegas y vinos', 'Sí'),
+    ('Museos y cultura', 'Sí'),
+    ('Compras', 'Sí'),
+    ('Vida nocturna', 'Sí'),
+    ('Excursiones', 'Sí'),
+    ('Alojamiento', 'Sí');
+
+INSERT INTO PLANES (nombre, precio, duracion, destinatario) VALUES
+    ('Plan Comercio Aliado', 45.00, 30, 'Comercio');
+
+INSERT INTO PUNTO_DE_INTERES (nombre, descripcion, latitud, longitud, direccion_fisica, id_ciudad, id_categoria)
+SELECT l.nombre, l.descripcion, l.latitud, l.longitud, l.direccion, c.id_ciudad, cat.id_categoria
+FROM (
+    SELECT 'Bar El Cairo' AS nombre, 'Bar notable de Rosario' AS descripcion, -32.9455000 AS latitud, -60.6398000 AS longitud, 'Santa Fe 1102, Rosario' AS direccion, 'Gastronomía' AS categoria
+    UNION ALL SELECT 'Museo Castagnino', 'Museo de bellas artes', -32.9555000, -60.6560000, 'Av. Pellegrini 2202, Rosario', 'Cultura'
+    UNION ALL SELECT 'Café de la Bolsa', 'Café tradicional del centro', -32.9460000, -60.6370000, 'Córdoba 1402, Rosario', 'Gastronomía'
+    UNION ALL SELECT 'Bodega del Puerto', 'Vinoteca y degustaciones', -32.9420000, -60.6350000, 'Av. Belgrano 800, Rosario', 'Gastronomía'
+) l
+JOIN CIUDADES c ON c.nombre_ciudad = 'Rosario'
+JOIN CATEGORIAS cat ON cat.nombre_categoria = l.categoria;
