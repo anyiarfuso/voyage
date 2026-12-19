@@ -25,6 +25,7 @@ import AltaComercio from "./src/pantallas/AltaComercio";
 import SolicitudEnviada from "./src/pantallas/SolicitudEnviada";
 import SolicitudesAlta from "./src/pantallas/SolicitudesAlta";
 import DetalleSolicitud from "./src/pantallas/DetalleSolicitud";
+import NuevaPromocion from "./src/pantallas/NuevaPromocion";
 
 import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
@@ -93,13 +94,13 @@ export default function App() {
       setPantalla("preferencias");
       return;
     }
-    if (datos.pantalla === "registrar_comercio" || datos.pantalla === "panel_administracion") {
+    if (["registrar_comercio", "validacion_codigos", "panel_administracion"].includes(datos.pantalla)) {
       setSesion(datos);
       setNombreUsuario("");
       obtenerDatosPersonales(datos.token_sesion)
         .then((personales) => setNombreUsuario(personales.nombre_completo))
         .catch(() => {});
-      setPantalla(datos.pantalla === "registrar_comercio" ? "comercioLocal" : "adminSolicitudes");
+      setPantalla({ registrar_comercio: "comercioLocal", validacion_codigos: "comercioPromocion", panel_administracion: "adminSolicitudes" }[datos.pantalla]);
       return;
     }
     const pendientes = {
@@ -298,6 +299,10 @@ export default function App() {
               avisarInfo("Panel del comercio", "El panel del comercio es otro caso de uso y todavía no está programado.");
             }}
           />
+        )}
+
+        {pantalla === "comercioPromocion" && (
+          <NuevaPromocion token={sesion.token_sesion} nombre={nombreUsuario} onSesionVencida={volverAlLogin} />
         )}
 
         {pantalla === "adminSolicitudes" && (

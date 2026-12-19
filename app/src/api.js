@@ -394,8 +394,30 @@ export async function rechazarSolicitudAlta(cuit, motivo, token) {
   }
   return datos;
 }
-// Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
+export async function obtenerFormularioPromocion(token) {
+  const respuesta = await pedir(`${API_URL}/comercios/promociones/formulario`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 
+export async function publicarPromocion(promocion, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/promociones`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(promocion),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+// Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 function errorDelBackend(datos) {
   if (datos.detail && !Array.isArray(datos.detail)) {
     return datos.detail;
