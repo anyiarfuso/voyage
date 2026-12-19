@@ -11,6 +11,7 @@ import CambiarContrasenia from "./src/pantallas/CambiarContrasenia";
 import EliminarCuenta from "./src/pantallas/EliminarCuenta";
 import IniciarSesion from "./src/pantallas/IniciarSesion";
 import NuevoViaje from "./src/pantallas/NuevoViaje";
+import InvitarPersonas from "./src/pantallas/InvitarPersonas";
 import RegistrarUsuario from "./src/pantallas/RegistrarUsuario";
 import Generando from "./src/pantallas/Generando";
 import Itinerario from "./src/pantallas/Itinerario";
@@ -43,6 +44,7 @@ export default function App() {
   const [confirmado, setConfirmado] = useState(false);
   const [tokenRecuperacion, setTokenRecuperacion] = useState(null);
   const [volverDePreferencias, setVolverDePreferencias] = useState("nuevo");
+  const [grupoCreado, setGrupoCreado] = useState(null);
   const [nombreUsuario, setNombreUsuario] = useState("");
   const [formularioAlta, setFormularioAlta] = useState(null);
   const [altaEnviada, setAltaEnviada] = useState(null);
@@ -242,12 +244,20 @@ export default function App() {
         {/* el formulario queda siempre montado (oculto) para no perder lo que se cargó */}
         <View style={{ flex: 1, display: pantalla === "nuevo" ? "flex" : "none" }}>
           <NuevoViaje
+            token={sesion?.token_sesion}
+            onGrupoCreado={(grupo) => {
+              setGrupoCreado(grupo);
+              setPantalla("invitar");
+              avisarExito("Viaje grupal creado", "Compartí el código para invitar a tu grupo.");
+            }}
             onGenerar={alGenerar}
             errorCasoDeUso={errorCU}
             onCerrarError={() => setErrorCU(null)}
             onPerfil={() => setPantalla("perfil")}
           />
         </View>
+
+        {pantalla === "invitar" && <InvitarPersonas grupo={grupoCreado} onVolver={() => setPantalla("nuevo")} />}
 
         {pantalla === "generando" && <Generando ciudad={viaje.ciudad} fechas={viaje.fechas} />}
 
