@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from "@expo/vector-icons";
 
 import { obtenerPreferencias, registrarPreferencias } from "../api";
-import { avisar } from "../avisar";
+import { avisar, avisarExito } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 const NIVELES = ["Bajo", "Medio", "Alto", "Muy alto"];
@@ -87,7 +87,7 @@ export default function Preferencias({ token, onListo, onVolver }) {
         ritmo_viaje: ritmo,
         edad: numeroEdad,
       }, token);
-      avisar("Listo", respuesta.mensaje);
+      avisarExito("Listo", respuesta.mensaje);
       onListo();
     } catch (e) {
       if (e.codigo === "sesion") {

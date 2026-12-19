@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, Text
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { eliminarFoto, modificarDatosPersonales, obtenerDatosPersonales, subirFoto, urlFoto } from "../api";
-import { avisar } from "../avisar";
+import { avisar,avisarExito  } from "../avisar";
 import { colores, fuentes } from "../tema";
 import HojaInferior from "../componentes/HojaInferior";
 import { iniciales } from "./Perfil";
@@ -110,7 +110,7 @@ export default function DatosPersonales({ token, onVolver, onCambiarContrasenia,
         telefono_emergencia: emergencia,
       }, token);
       mostrar(respuesta.datos_personales);
-      avisar(respuesta.mensaje, "");
+      avisarExito(respuesta.mensaje, "");
     } catch (e) {
       setError(e);
     }

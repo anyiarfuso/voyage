@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from "@expo/vector-icons";
 
 import { crearContrasenia, verificarRecuperacion } from "../api";
-import { avisar } from "../avisar";
+import { avisar,avisarExito } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 const VERDE = "#4f7a55";
@@ -36,7 +36,7 @@ export default function NuevaContrasenia({ token, onListo, onPedirOtro }) {
     setGuardando(true);
     try {
       const respuesta = await crearContrasenia(token, contrasenia, repeticion);
-      avisar(respuesta.mensaje, "Ya podés iniciar sesión con tu contraseña nueva.");
+      avisarExito(respuesta.mensaje, "Ya podés iniciar sesión con tu contraseña nueva.");
       onListo();
     } catch (e) {
       if (e.codigo === "3.a") {

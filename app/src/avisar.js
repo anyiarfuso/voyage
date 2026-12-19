@@ -8,3 +8,18 @@ export function avisar(titulo, mensaje) {
     Alert.alert(titulo, mensaje);
   }
 }
+
+
+let mostrarAviso = null;
+
+export function registrarAviso(funcion) {
+  mostrarAviso = funcion;
+}
+
+export function avisarExito(titulo, mensaje) {
+  if (mostrarAviso) {
+    mostrarAviso({ titulo, mensaje, id: Date.now() });
+  } else {
+    avisar(titulo, mensaje);
+  }
+}

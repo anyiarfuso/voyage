@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from "@expo/vector-icons";
 
 import { solicitarRecuperacion } from "../api";
-import { avisar } from "../avisar";
+import { avisar, avisarExito } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 export default function RecuperarContrasenia({ onVolver }) {
@@ -23,7 +23,7 @@ export default function RecuperarContrasenia({ onVolver }) {
       const respuesta = await solicitarRecuperacion(mail);
       setEnviado(respuesta);
       if (reenvio) {
-        avisar("Correo reenviado", "Te mandamos un enlace nuevo. El anterior ya no sirve.");
+        avisarExito("Correo reenviado", "Te mandamos un enlace nuevo. El anterior ya no sirve.");
       }
     } catch (e) {
       setError(e);

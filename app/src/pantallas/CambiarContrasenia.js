@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from "@expo/vector-icons";
 
 import { cambiarContrasenia } from "../api";
-import { avisar } from "../avisar";
+import { avisar, avisarExito } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 const VERDE = "#4f7a55";
@@ -60,7 +60,7 @@ export default function CambiarContrasenia({ token, onVolver }) {
         contrasenia: nueva,
         repeticion_contrasenia: repeticion,
       }, token);
-      avisar(respuesta.mensaje, "");
+      avisarExito(respuesta.mensaje, "");
       onVolver();
       return;
     } catch (e) {

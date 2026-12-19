@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from "@expo/vector-icons";
 
 import { eliminarCuenta, verificarEliminacion } from "../api";
-import { avisar } from "../avisar";
+import { avisar,avisarExito } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 const VERDE = "#4f7a55";
@@ -29,7 +29,7 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
     setEliminando(true);
     try {
       const respuesta = await eliminarCuenta(contrasenia, token);
-      avisar(respuesta.mensaje, "");
+      avisarExito(respuesta.mensaje, "");
       onEliminada();
       return;
     } catch (e) {

@@ -20,10 +20,12 @@ import NuevaContrasenia from "./src/pantallas/NuevaContrasenia";
 import Notificaciones from "./src/pantallas/Notificaciones";
 import Ayuda from "./src/pantallas/Ayuda";
 import ContactoSoporte from "./src/pantallas/ContactoSoporte";
+
 import { confirmarPropuesta, generarPropuesta, verificarCuenta } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
-import { avisar } from "./src/avisar";
+import { avisar, avisarExito } from "./src/avisar";
+import AvisoExito from "./src/componentes/AvisoExito";
 
 
 // IUGeneracion del DSD: las pantallas del CUU01 y el paso de una a otra
@@ -61,7 +63,7 @@ export default function App() {
         const siguiente = respuesta.pantalla === "registrar_comercio"
           ? " El registro del comercio es otro caso de uso y todavía no está programado."
           : "";
-        avisar(respuesta.mensaje, `Ya podés iniciar sesión.${siguiente}`);
+        avisarExito(respuesta.mensaje, `Ya podés iniciar sesión.${siguiente}`);
       })
       .catch((error) => avisar("Verificación de cuenta", error.mensaje));
   }, []);
@@ -244,6 +246,7 @@ export default function App() {
             onTerminar={() => setPantalla("nuevo")}
           />
         )}
+      <AvisoExito />
       </SafeAreaView>
     </SafeAreaProvider>
   );

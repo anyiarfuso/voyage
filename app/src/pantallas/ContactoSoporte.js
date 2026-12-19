@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 
 import { enviarConsulta, obtenerFormularioSoporte } from "../api";
-import { avisar } from "../avisar";
+import { avisar,avisarExito } from "../avisar";
 import HojaInferior from "../componentes/HojaInferior";
 import { colores, fuentes } from "../tema";
 
@@ -45,7 +45,7 @@ export default function ContactoSoporte({ token, onVolver }) {
     setEnviando(true);
     try {
       const respuesta = await enviarConsulta({ motivo: motivo || "", mensaje, adjunto }, token);
-      avisar("Mensaje enviado", `${respuesta.mensaje}. Te escribimos a ${respuesta.mail}.`);
+      avisarExito("Mensaje enviado", `${respuesta.mensaje}. Te escribimos a ${respuesta.mail}.`);
       onVolver();
       return;
     } catch (e) {
