@@ -12,3 +12,4 @@ node_modules/
 adjuntos/
 fotos/
 *.log
+.pytest_cache/

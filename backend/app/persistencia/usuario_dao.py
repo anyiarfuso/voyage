@@ -312,7 +312,7 @@ class UsuarioDao:
         finally:
             conexion.close()
     
-    def esta_activo(self, id_usuario, fecha_hora_acceso):
+    def sesion_vigente(self, id_usuario, fecha_hora_acceso):
         conexion = obtener_conexion()
         try:
             with conexion.cursor() as cursor:
