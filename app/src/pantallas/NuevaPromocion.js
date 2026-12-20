@@ -31,7 +31,7 @@ function diaMes(iso) {
 
 function Campo({ etiqueta, ancho, prefijo, ...props }) {
   return (
-    <View style={{ width: ancho }}>
+    <View style={{ width: ancho, maxWidth: "100%", flexShrink: 1, flexGrow: 1 }}>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <View style={estilos.campo}>
         {prefijo && <Text style={estilos.prefijo}>{prefijo}</Text>}
@@ -43,7 +43,7 @@ function Campo({ etiqueta, ancho, prefijo, ...props }) {
 
 function CampoFecha({ etiqueta, valor, onCambiar }) {
   return (
-    <View style={{ width: 318 }}>
+    <View style={{ width: 300, maxWidth: "100%", flexShrink: 1, flexGrow: 1 }}>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <View style={estilos.campo}>
         <Feather name="calendar" size={16} color={colores.textoSuave} />
@@ -182,8 +182,8 @@ export default function NuevaPromocion({ token, nombre, onSesionVencida }) {
 
           {tipo === "Monto fijo" && (
             <View style={estilos.fila}>
-              <Campo etiqueta="Monto de descuento" ancho={318} prefijo="$" value={datos.monto} onChangeText={cambiar("monto")} keyboardType="numeric" placeholder="5.000" />
-              <Campo etiqueta="Compra mínima" ancho={318} prefijo="$" value={datos.compraMinima} onChangeText={cambiar("compraMinima")} keyboardType="numeric" placeholder="20.000" />
+              <Campo etiqueta="Monto de descuento" ancho={300} prefijo="$" value={datos.monto} onChangeText={cambiar("monto")} keyboardType="numeric" placeholder="5.000" />
+              <Campo etiqueta="Compra mínima" ancho={300} prefijo="$" value={datos.compraMinima} onChangeText={cambiar("compraMinima")} keyboardType="numeric" placeholder="20.000" />
             </View>
           )}
 
@@ -283,10 +283,10 @@ export default function NuevaPromocion({ token, nombre, onSesionVencida }) {
 const estilos = StyleSheet.create({
   migas: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave },
   titulo: { fontFamily: fuentes.titulo, fontSize: 32, color: colores.texto, marginTop: 4, marginBottom: 26 },
-  cuerpo: { flexDirection: "row", gap: 68, alignItems: "flex-start" },
-  formulario: { width: 700, padding: 24, backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde },
+  cuerpo: { flexDirection: "row", flexWrap: "wrap", columnGap: 48, rowGap: 32, alignItems: "flex-start" },
+  formulario: { width: 700, maxWidth: "100%", padding: 24, backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde },
   etiqueta: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginBottom: 6 },
-  selector: { flexDirection: "row", width: 420, padding: 3, borderRadius: 20, backgroundColor: colores.segmento, marginBottom: 16 },
+  selector: { flexDirection: "row", width: 420, maxWidth: "100%", padding: 3, borderRadius: 20, backgroundColor: colores.segmento, marginBottom: 16 },
   opcion: { flex: 1, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   opcionActiva: { backgroundColor: colores.bordo },
   textoOpcion: { fontFamily: fuentes.normal, fontSize: 14, color: colores.texto },
@@ -297,7 +297,7 @@ const estilos = StyleSheet.create({
   },
   prefijo: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.textoSuave },
   entrada: { flex: 1, minWidth: 0, fontFamily: fuentes.normal, fontSize: 15, color: colores.texto, outlineStyle: "none" },
-  fila: { flexDirection: "row", gap: 16 },
+  fila: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
   chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 16 },
   chip: { minWidth: 62, height: 34, paddingHorizontal: 14, borderRadius: 17, borderWidth: 1, borderColor: colores.borde, alignItems: "center", justifyContent: "center", backgroundColor: colores.fondo },
   chipActivo: { backgroundColor: colores.bordo, borderColor: colores.bordo },
@@ -310,12 +310,12 @@ const estilos = StyleSheet.create({
   filaError: { flexDirection: "row", alignItems: "center", gap: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   detalleError: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginLeft: 30 },
-  botones: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
+  botones: { flexDirection: "row", justifyContent: "space-between", gap: 12, marginTop: 8 },
   botonSecundario: { width: 148, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: colores.bordo, alignItems: "center", justifyContent: "center" },
   textoSecundario: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.bordo },
-  botonPrimario: { width: 240, height: 46, borderRadius: 23, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
+  botonPrimario: { width: 240, flexShrink: 1, height: 46, borderRadius: 23, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
   textoPrimario: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.sobreBordo },
-  lateral: { width: 344 },
+  lateral: { width: 344, maxWidth: "100%" },
   tituloPrevia: { fontFamily: fuentes.titulo, fontSize: 20, color: colores.texto, marginBottom: 10 },
   previa: {
     flexDirection: "row", gap: 16, alignItems: "center", padding: 18, borderRadius: 20,

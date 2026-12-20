@@ -35,7 +35,7 @@ function precio(valor) {
 
 function Campo({ etiqueta, ancho, icono, ...props }) {
   return (
-    <View style={{ width: ancho }}>
+    <View style={{ width: ancho, maxWidth: "100%", flexShrink: 1, flexGrow: 1 }}>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <View style={estilos.campo}>
         {icono && <Feather name={icono} size={16} color={colores.textoSuave} />}
@@ -47,7 +47,7 @@ function Campo({ etiqueta, ancho, icono, ...props }) {
 
 function Desplegable({ etiqueta, ancho, valor, opciones, abierto, onAbrir, onElegir, placeholder }) {
   return (
-    <View style={[{ width: ancho }, abierto && { zIndex: 10 }]}>
+    <View style={[{ width: ancho, maxWidth: "100%", flexShrink: 1, flexGrow: 1 }, abierto && { zIndex: 10 }]}>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <Pressable style={[estilos.campo, abierto && estilos.campoAbierto]} onPress={onAbrir}>
         <Text style={[estilos.entrada, !valor && { color: colores.textoClaro }]} numberOfLines={1}>
@@ -264,10 +264,10 @@ export default function AltaComercio({ token, nombre, formulario, onCambiarLocal
 
 const estilos = StyleSheet.create({
   pagina: { flexGrow: 1, backgroundColor: colores.fondo, paddingBottom: 48 },
-  cuerpo: { flexDirection: "row", justifyContent: "center", alignItems: "flex-start", gap: 68, paddingHorizontal: 24 },
-  izquierda: { width: 552 },
+  cuerpo: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "flex-start", gap: 68, rowGap: 32, paddingHorizontal: 16 },
+  izquierda: { width: 552, maxWidth: "100%" },
   derecha: {
-    width: 372, padding: 24, backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde,
+    width: 372, maxWidth: "100%", padding: 24, backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde,
   },
   tituloSeccion: { fontFamily: fuentes.titulo, fontSize: 20, color: colores.texto, marginBottom: 14 },
   localElegido: {
@@ -277,7 +277,7 @@ const estilos = StyleSheet.create({
   nombreLocal: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.texto },
   direccion: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 2 },
   enlace: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.bordo, textDecorationLine: "underline" },
-  fila: { flexDirection: "row", gap: 16 },
+  fila: { flexDirection: "row", flexWrap: "wrap", columnGap: 16 },
   etiqueta: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginBottom: 6 },
   campo: {
     flexDirection: "row", alignItems: "center", gap: 10, height: 46, paddingHorizontal: 14, marginBottom: 14,
@@ -294,7 +294,7 @@ const estilos = StyleSheet.create({
   opcionElegida: { backgroundColor: colores.segmento },
   textoOpcion: { fontFamily: fuentes.normal, fontSize: 15, color: colores.texto },
   textoOpcionElegida: { fontFamily: fuentes.negrita, color: colores.bordo },
-  filaContrato: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 4, marginBottom: 14 },
+  filaContrato: { flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between", marginTop: 4, marginBottom: 14 },
   contrato: { flexDirection: "row", alignItems: "center", gap: 12 },
   casilla: {
     width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colores.bordo,

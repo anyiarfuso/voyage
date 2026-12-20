@@ -6,10 +6,11 @@ import BarraComercio from "../componentes/BarraComercio";
 import { buscarLocales, seleccionarLocal } from "../api";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
+import { useMedidas } from "../medidas";
 
-function Mapa({ local }) {
+function Mapa({ local, chico }) {
   if (Platform.OS !== "web") {
-    return <View style={estilos.mapa} />;
+    return <View style={[estilos.mapa, chico && estilos.mapaChico]} />;
   }
   if (!local) {
     return (
@@ -23,7 +24,7 @@ function Mapa({ local }) {
   const caja = [local.longitud - margen, local.latitud - margen, local.longitud + margen, local.latitud + margen].join(",");
   const url = `https://www.openstreetmap.org/export/embed.html?bbox=${caja}&layer=mapnik&marker=${local.latitud},${local.longitud}`;
   return (
-    <View style={estilos.mapa}>
+    <View style={[estilos.mapa, chico && estilos.mapaChico]}>
       {createElement("iframe", {
         title: "Mapa del local",
         src: url,
@@ -42,6 +43,8 @@ export default function BuscarLocal({ token, nombre, onContinuar, onSesionVencid
   const [elegido, setElegido] = useState(null);
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(false);
+  const { ancho } = useMedidas();
+  const angosto = ancho < 1100;
 
   useEffect(() => {
     if (texto.trim().length < 2) {
@@ -158,6 +161,8 @@ export default function BuscarLocal({ token, nombre, onContinuar, onSesionVencid
             </View>
           )}
 
+          {angosto && elegido && <Mapa local={elegido} chico />}
+
           <View style={estilos.espacio} />
 
           <Pressable style={[estilos.botonPrimario, cargando && { opacity: 0.7 }]} onPress={continuar} disabled={cargando}>
@@ -165,7 +170,7 @@ export default function BuscarLocal({ token, nombre, onContinuar, onSesionVencid
           </Pressable>
         </View>
 
-        <Mapa local={elegido} />
+        {!angosto && <Mapa local={elegido} />}
       </View>
     </ScrollView>
   );
@@ -173,8 +178,8 @@ export default function BuscarLocal({ token, nombre, onContinuar, onSesionVencid
 
 const estilos = StyleSheet.create({
   pagina: { flexGrow: 1, backgroundColor: colores.fondo, paddingBottom: 48 },
-  cuerpo: { flexDirection: "row", justifyContent: "center", gap: 40, paddingHorizontal: 24 },
-  columna: { width: 440, minHeight: 598 },
+  cuerpo: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 40, paddingHorizontal: 16 },
+  columna: { width: 440, maxWidth: "100%" },
   titulo: { fontFamily: fuentes.titulo, fontSize: 32, color: colores.texto, marginBottom: 6 },
   subtitulo: { fontFamily: fuentes.normal, fontSize: 15, color: colores.textoSuave, marginBottom: 22 },
   campo: {
@@ -204,9 +209,10 @@ const estilos = StyleSheet.create({
   botonPrimario: { height: 50, borderRadius: 25, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
   textoPrimario: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.sobreBordo },
   mapa: {
-    width: 560, height: 598, borderRadius: 20, overflow: "hidden",
+    width: 560, maxWidth: "100%", height: 598, borderRadius: 20, overflow: "hidden",
     backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
   },
   mapaVacio: { alignItems: "center", justifyContent: "center", gap: 10 },
+  mapaChico: { width: "100%", height: 240, marginTop: 8 },
   textoMapaVacio: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoClaro },
 });

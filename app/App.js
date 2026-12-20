@@ -31,12 +31,15 @@ import NuevaPromocion from "./src/pantallas/NuevaPromocion";
 import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta, verItinerario } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
+import { useMedidas } from "./src/medidas";
 import { avisar, avisarExito, avisarInfo } from "./src/avisar";
 import Aviso from "./src/componentes/Aviso";
+import PanelBienvenida from "./src/componentes/PanelBienvenida";
 
 
 // IUGeneracion del DSD: las pantallas del CUU01 y el paso de una a otra
 export default function App() {
+  const { ancho } = useMedidas();
   const [fuentesListas] = useFonts({ Lora_700Bold, Inter_400Regular, Inter_700Bold });
   const [pantalla, setPantalla] = useState("login");   // "nuevo" | "generando" | "itinerario"
   const [sesion, setSesion] = useState(null);
@@ -169,11 +172,17 @@ export default function App() {
   }
 
   const fondo = pantalla === "generando" ? colores.bordo : colores.fondo;
+  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "adminSolicitudes", "adminDetalle"].includes(pantalla);
+  const acceso = ["login", "registro", "recuperar", "nuevaContrasenia"].includes(pantalla);
+  const conPanel = acceso && ancho >= 768;
+  const tarjeta = acceso && ancho >= 600 && !conPanel;
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: fondo }}>
+      <SafeAreaView style={{ flex: 1, flexDirection: conPanel ? "row" : "column", backgroundColor: escritorio || conPanel ? fondo : colores.segmento }}>
         <StatusBar style={pantalla === "generando" ? "light" : "dark"} />
+        {conPanel && <PanelBienvenida />}
+        <View style={[{ flex: 1, width: "100%", maxWidth: escritorio ? "100%" : 480, alignSelf: "center", backgroundColor: fondo }, conPanel && { maxHeight: 760, marginHorizontal: "auto" }, tarjeta && { maxHeight: 780, marginVertical: "auto", borderRadius: 24, borderWidth: 1, borderColor: colores.borde, overflow: "hidden", shadowColor: "#3c1e14", shadowOpacity: 0.12, shadowRadius: 30, shadowOffset: { width: 0, height: 12 } }]}>
                 {pantalla === "login" && (
           <IniciarSesion
             onIngresar={alIniciarSesion}
@@ -347,6 +356,8 @@ export default function App() {
             onSesionVencida={volverAlLogin}
           />
         )}
+
+        </View>
 
         <Aviso />
       </SafeAreaView>
