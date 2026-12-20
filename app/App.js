@@ -33,6 +33,7 @@ import PromocionCanje from "./src/pantallas/PromocionCanje";
 import ReportarPromocion from "./src/pantallas/ReportarPromocion";
 import GastosGrupo from "./src/pantallas/GastosGrupo";
 import AgregarGasto from "./src/pantallas/AgregarGasto";
+import CuentasViaje from "./src/pantallas/CuentasViaje";
 
 import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
@@ -342,10 +343,18 @@ export default function App() {
             idGrupo={gastos.idGrupo}
             onVolver={() => setPantalla(gastos.volverA)}
             onAgregar={() => setPantalla("agregarGasto")}
+            onCuentas={() => setPantalla("cuentas")}
             onSesionVencida={volverAlLogin}
           />
         )}
-
+        {pantalla === "cuentas" && (
+          <CuentasViaje
+            token={sesion.token_sesion}
+            idGrupo={gastos.idGrupo}
+            onVolver={() => setPantalla("gastos")}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
         {pantalla === "agregarGasto" && (
           <AgregarGasto
             token={sesion.token_sesion}

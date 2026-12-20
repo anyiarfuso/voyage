@@ -651,6 +651,28 @@ export async function registrarGasto(idGrupo, gasto, token) {
   }
   return datos;
 }
+export async function cuentasDelViaje(idGrupo, token) {
+  const respuesta = await pedir(`${API_URL}/grupos/${idGrupo}/cuentas`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function marcarPago(idGrupo, idLiquidacion, token) {
+  const respuesta = await pedir(`${API_URL}/grupos/${idGrupo}/cuentas/${idLiquidacion}/pagado`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 

@@ -3,7 +3,6 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { Feather } from "@expo/vector-icons";
 
 import { resumenGastos } from "../api";
-import { avisarInfo } from "../avisar";
 import { iniciales } from "./Perfil";
 import { colores, fuentes } from "../tema";
 
@@ -23,7 +22,7 @@ function primerNombre(nombre) {
   return (nombre || "").split(" ")[0];
 }
 
-export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar, onSesionVencida }) {
+export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar,onCuentas, onSesionVencida }) {
   const [filtro, setFiltro] = useState("Todos");
   const [resumen, setResumen] = useState(null);
   const [error, setError] = useState(null);
@@ -111,7 +110,7 @@ export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar, onSes
 
             <Pressable
               style={estilos.deudas}
-              onPress={() => avisarInfo("Ver quién le debe a quién", "Es otro caso de uso y todavía no está programado.")}
+              onPress={onCuentas}
             >
               <Feather name="repeat" size={18} color={colores.bordo} />
               <Text style={estilos.textoDeudas}>Ver quién le debe a quién</Text>
