@@ -78,9 +78,9 @@ class ReporteDao:
                         )
                         for admin in cursor.fetchall():
                             cursor.execute(
-                                "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo) "
-                                "VALUES (%s, %s, %s, FALSE, %s, %s)",
-                                (titulo, aviso, fecha, admin["id_usuario"], tipo["id_tipo"]),
+                                "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo, destino) "
+                                "VALUES (%s, %s, %s, FALSE, %s, %s, %s)",
+                                (titulo, aviso, fecha, admin["id_usuario"], tipo["id_tipo"], f"promocion:{cuit}:{id_promocion}"),
                             )
             conexion.commit()
             return "nuevo", {"id_reporte": id_reporte, "estado": "Pendiente"}, cantidad

@@ -66,11 +66,12 @@ def test_pasos_3_y_4_un_integrante_propone_y_se_notifica(cliente, entrar, bd):
               "JOIN ACTIVIDADES a ON a.id_actividad = da.id_actividad WHERE da.estado = 'En votación'")[0]
     assert fila["fecha_cierre_votacion"] == datetime.combine(INICIO, datetime.min.time()) - timedelta(hours=4)
     assert fila["descripcion"] == "Almorzamos ahí"
-    aviso = bd("SELECT n.titulo, n.mensaje, u.mail FROM NOTIFICACIONES n JOIN USUARIOS u ON u.id_usuario = n.id_usuario "
+    aviso = bd("SELECT n.titulo, n.mensaje, n.destino, u.mail FROM NOTIFICACIONES n JOIN USUARIOS u ON u.id_usuario = n.id_usuario "
                "JOIN TIPOS_NOTIFICACION t ON t.id_tipo = n.id_tipo WHERE t.nombre = 'Votaciones del grupo'")
     assert [a["mail"] for a in aviso] == ["pedro@voyage.test"]
     assert aviso[0]["titulo"] == "Nueva votación en Rosario con amigas"
     assert "Bar El Cairo" in aviso[0]["mensaje"]
+    assert aviso[0]["destino"].startswith("itinerario:")
 
 
 def test_4_respeta_la_configuracion_de_notificaciones(cliente, entrar, bd):

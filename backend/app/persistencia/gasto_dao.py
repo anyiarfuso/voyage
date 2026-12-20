@@ -36,7 +36,7 @@ class GastoDao:
         try:
             with conexion.cursor() as cursor:
                 cursor.execute(
-                    "SELECT g.id_gasto, g.descripcion, g.monto, g.categoria_gasto, g.fecha, g.id_usuario_pagador, "
+                    "SELECT g.id_gasto, g.descripcion, g.monto, g.categoria_gasto, g.fecha, g.id_usuario_pagador, g.estado, "
                     "u.nombre_completo AS pagador, "
                     "(SELECT COUNT(*) FROM GASTO_PARTICIPANTE p WHERE p.id_gasto = g.id_gasto) AS cantidad_participantes, "
                     "(SELECT p.monto_asignado FROM GASTO_PARTICIPANTE p WHERE p.id_gasto = g.id_gasto AND p.id_usuario = %s) AS mi_parte "
@@ -47,7 +47,57 @@ class GastoDao:
                 return cursor.fetchall()
         finally:
             conexion.close()
+    def get_gasto(self, id_grupo, id_gasto):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT g.id_gasto, g.descripcion, g.monto, g.categoria_gasto, g.fecha, g.estado, g.id_usuario_pagador, "
+                    "u.nombre_completo AS pagador, an.nombre_completo AS anulado_por FROM GASTOS g "
+                    "JOIN USUARIOS u ON u.id_usuario = g.id_usuario_pagador "
+                    "LEFT JOIN USUARIOS an ON an.id_usuario = g.id_usuario_anulacion "
+                    "WHERE g.id_grupo = %s AND g.id_gasto = %s",
+                    (id_grupo, id_gasto),
+                )
+                gasto = cursor.fetchone()
+                if gasto is None:
+                    return None, []
+                cursor.execute(
+                    "SELECT p.id_usuario, u.nombre_completo, p.monto_asignado FROM GASTO_PARTICIPANTE p "
+                    "JOIN USUARIOS u ON u.id_usuario = p.id_usuario WHERE p.id_gasto = %s ORDER BY p.monto_asignado DESC, u.nombre_completo",
+                    (id_gasto,),
+                )
+                return gasto, cursor.fetchall()
+        finally:
+            conexion.close()
 
+    def get_creador(self, id_grupo):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute("SELECT id_usuario_creador FROM GRUPOS_USUARIO WHERE id_grupo = %s LIMIT 1", (id_grupo,))
+                fila = cursor.fetchone()
+                return fila["id_usuario_creador"] if fila else None
+        finally:
+            conexion.close()
+
+    def anular(self, id_grupo, id_gasto, id_usuario):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute("SELECT id_grupo FROM GRUPO_VIAJE WHERE id_grupo = %s FOR UPDATE", (id_grupo,))
+                cantidad = cursor.execute(
+                    "UPDATE GASTOS SET estado = 'Anulado', id_usuario_anulacion = %s "
+                    "WHERE id_grupo = %s AND id_gasto = %s AND estado = 'Activo'",
+                    (id_usuario, id_grupo, id_gasto),
+                )
+            conexion.commit()
+            return cantidad == 1
+        except Exception:
+            conexion.rollback()
+            raise
+        finally:
+            conexion.close()
     def registrar(self, id_grupo, descripcion, monto, categoria, fecha, id_pagador, participantes):
         conexion = obtener_conexion()
         try:

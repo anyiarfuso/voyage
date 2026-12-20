@@ -30,7 +30,7 @@ function Opcion({ icono, titulo, detalle, onPress, ultima }) {
   );
 }
 
-export default function Perfil({ token, onVolver, onPreferencias, onDatosPersonales, onNotificaciones, onAyuda, onCerrarSesion }) {
+export default function Perfil({ token, onVolver, onPreferencias, onDatosPersonales, onNotificaciones, onAyuda, onCerrarSesion, onCupones }) {
   const [datos, setDatos] = useState(null);
   const [intereses, setIntereses] = useState("");
 
@@ -82,6 +82,7 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
       <View style={estilos.tarjeta}>
         <Opcion icono="star" titulo="Mis preferencias" detalle={intereses} onPress={onPreferencias} />
         <Opcion icono="user" titulo="Datos personales" onPress={onDatosPersonales} />
+        <Opcion icono="tag" titulo="Mis cupones" onPress={onCupones} />
         <Opcion icono="bell" titulo="Notificaciones" onPress={onNotificaciones} />
         <Opcion icono="info" titulo="Ayuda y preguntas frecuentes" onPress={onAyuda} ultima />
       </View>

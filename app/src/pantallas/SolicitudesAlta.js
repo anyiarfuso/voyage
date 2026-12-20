@@ -50,7 +50,7 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
   const sinDetalle = ancho < 1100;
 
   return (
-    <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={datos?.pendientes || 0}>
+    <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={datos?.pendientes || 0} token={token} onSesionVencida={onSesionVencida}>
       <Text style={estilos.titulo}>Solicitudes</Text>
       <Text style={estilos.subtitulo}>Altas de comercios aliados y locales que no figuran en el mapa</Text>
 

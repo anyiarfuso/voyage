@@ -93,7 +93,7 @@ export default function DetalleSolicitud({ token, nombre, cuit, pendientes, onVo
 
   if (!solicitud) {
     return (
-      <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={pendientes}>
+      <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida}>
         {error ? (
           <View style={estilos.error}>
             <Feather name="alert-triangle" size={18} color={colores.error} />

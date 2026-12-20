@@ -85,6 +85,7 @@ def test_3a_al_tercer_reporte_avisa_a_los_administradores(cliente, entrar, bd):
     assert len(avisos) == 1
     assert avisos[0]["titulo"] == "Promoción con 3 reportes"
     assert "Bar El Cairo" in avisos[0]["mensaje"]
+    assert bd("SELECT destino FROM NOTIFICACIONES WHERE titulo = 'Promoción con 3 reportes'")[0]["destino"] == f"promocion:{CUIT}:{id_promocion}"
     reportar(cliente, entrar, id_promocion, "victor@voyage.test")
     assert len(notificaciones_admin(bd)) == 1
 

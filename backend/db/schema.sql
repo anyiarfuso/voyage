@@ -408,7 +408,11 @@ CREATE TABLE IF NOT EXISTS GASTOS (
     fecha                DATE NOT NULL,
     id_grupo             INT NOT NULL,                -- GASTO_GRUPO
     id_usuario_pagador   INT NOT NULL,                -- GASTO_PAGADOR
+    estado               VARCHAR(10) NOT NULL DEFAULT 'Activo',
+    id_usuario_anulacion INT,
     CHECK (categoria_gasto IN ('Comida', 'Alojamiento', 'Transporte', 'Otro')),
+    CHECK (estado IN ('Activo', 'Anulado')),
+    FOREIGN KEY (id_usuario_anulacion) REFERENCES USUARIOS (id_usuario),
     FOREIGN KEY (id_grupo) REFERENCES GRUPO_VIAJE (id_grupo),
     FOREIGN KEY (id_usuario_pagador) REFERENCES USUARIOS (id_usuario)
 ) ENGINE=InnoDB;
@@ -459,6 +463,7 @@ CREATE TABLE IF NOT EXISTS NOTIFICACIONES (
     leida             BOOLEAN NOT NULL DEFAULT FALSE,
     id_usuario        INT NOT NULL,                   -- NOTIF_US
     id_tipo           INT NOT NULL,                   -- NOTIF_TIPO
+    destino           VARCHAR(60),
     FOREIGN KEY (id_usuario) REFERENCES USUARIOS (id_usuario),
     FOREIGN KEY (id_tipo) REFERENCES TIPOS_NOTIFICACION (id_tipo)
 ) ENGINE=InnoDB;

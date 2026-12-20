@@ -22,6 +22,7 @@ const TONO_POR_ESTADO = {
   "En votación": "amarillo",
   "Pausada": "rojo",
   "Finalizada": "gris",
+  "Anulado": "gris",
 };
 
 export default function Etiqueta({ texto, estado }) {

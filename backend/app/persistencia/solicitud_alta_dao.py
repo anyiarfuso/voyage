@@ -135,9 +135,9 @@ class SolicitudAltaDao:
                 if tipo is None:
                     return False
                 cursor.execute(
-                    "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo) "
-                    "VALUES (%s, %s, %s, FALSE, %s, %s)",
-                    (titulo, mensaje, fecha, id_usuario, tipo["id_tipo"]),
+                    "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo, destino) "
+                    "VALUES (%s, %s, %s, FALSE, %s, %s, %s)",
+                    (titulo, mensaje, fecha, id_usuario, tipo["id_tipo"], "comercio:panel"),
                 )
             conexion.commit()
             return True

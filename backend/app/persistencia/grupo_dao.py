@@ -173,9 +173,9 @@ class GrupoDao:
                 tipo = cursor.fetchone()
                 if tipo is not None:
                     cursor.execute(
-                        "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo) "
-                        "VALUES (%s, %s, %s, FALSE, %s, %s)",
-                        (titulo, mensaje.format(cantidad=cantidad), fecha, id_creador, tipo["id_tipo"]),
+                        "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo, destino) "
+                        "VALUES (%s, %s, %s, FALSE, %s, %s, %s)",
+                        (titulo, mensaje.format(cantidad=cantidad), fecha, id_creador, tipo["id_tipo"], f"grupo:{id_grupo}"),
                     )
             conexion.commit()
             return cantidad

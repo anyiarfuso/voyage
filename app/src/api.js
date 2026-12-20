@@ -756,6 +756,86 @@ export async function resumenCanjes(periodo, estado, pagina, token) {
   return datos;
 }
 
+export async function bandejaNotificaciones(pagina, token) {
+  const respuesta = await pedir(`${API_URL}/notificaciones?pagina=${pagina}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function notificacionesNoLeidas(token) {
+  const respuesta = await pedir(`${API_URL}/notificaciones/no-leidas`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function marcarNotificacionLeida(idNotificacion, token) {
+  const respuesta = await pedir(`${API_URL}/notificaciones/${idNotificacion}/leida`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function marcarTodasLeidas(token) {
+  const respuesta = await pedir(`${API_URL}/notificaciones/leidas`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function detalleGasto(idGrupo, idGasto, token) {
+  const respuesta = await pedir(`${API_URL}/grupos/${idGrupo}/gastos/${idGasto}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function anularGasto(idGrupo, idGasto, token) {
+  const respuesta = await pedir(`${API_URL}/grupos/${idGrupo}/gastos/${idGasto}/anular`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function misCupones(pagina, token) {
+  const respuesta = await pedir(`${API_URL}/cupones?pagina=${pagina}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

@@ -37,9 +37,9 @@ class SoporteDao:
                     )
                     for admin in cursor.fetchall():
                         cursor.execute(
-                            "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo) "
-                            "VALUES (%s, %s, %s, FALSE, %s, %s)",
-                            (titulo, aviso, fecha, admin["id_usuario"], tipo["id_tipo"]),
+                            "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo, destino) "
+                            "VALUES (%s, %s, %s, FALSE, %s, %s, %s)",
+                            (titulo, aviso, fecha, admin["id_usuario"], tipo["id_tipo"], f"consulta:{id_consulta}"),
                         )
             conexion.commit()
             return id_consulta

@@ -191,9 +191,9 @@ class ItinerarioDao:
                     tipo = cursor.fetchone()
                     if tipo is not None:
                         cursor.execute(
-                            "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo) "
-                            "VALUES (%s, %s, %s, FALSE, %s, %s)",
-                            (titulo, mensaje, fecha_hora, id_usuario, tipo["id_tipo"]),
+                            "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo, destino) "
+                            "VALUES (%s, %s, %s, FALSE, %s, %s, %s)",
+                            (titulo, mensaje, fecha_hora, id_usuario, tipo["id_tipo"], f"itinerario:{id_itinerario}"),
                         )
                         notificados += 1
             conexion.commit()

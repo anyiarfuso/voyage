@@ -147,8 +147,9 @@ def test_grupal_solo_el_creador_y_notifica(cliente, entrar, bd):
     respuesta = cliente.post(f"/itinerarios/{id_itinerario}/actividades/{actividades['Café de la Bolsa']}/mover",
                              headers=entrar("ana@voyage.test"), json={"hora_inicio": "18:00"})
     assert respuesta.json()["notificados"] == 1
-    aviso = bd("SELECT titulo, mensaje FROM NOTIFICACIONES WHERE id_usuario = %s", (pedro,))
+    aviso = bd("SELECT titulo, mensaje, destino FROM NOTIFICACIONES WHERE id_usuario = %s", (pedro,))
     assert aviso[0]["titulo"] == "Cambios en Rosario con amigas"
+    assert aviso[0]["destino"] == f"itinerario:{id_itinerario}"
     assert aviso[0]["mensaje"].startswith("Café de la Bolsa pasó a las 18:00")
 
 

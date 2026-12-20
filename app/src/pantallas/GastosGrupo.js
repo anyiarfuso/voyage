@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-
+import DetalleGasto from "../componentes/DetalleGasto";
 import { resumenGastos } from "../api";
 import { iniciales } from "./Perfil";
 import { colores, fuentes } from "../tema";
@@ -26,12 +26,14 @@ export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar,onCuen
   const [filtro, setFiltro] = useState("Todos");
   const [resumen, setResumen] = useState(null);
   const [error, setError] = useState(null);
+  const [elegido, setElegido] = useState(null);
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
     resumenGastos(idGrupo, filtro, token)
       .then((datos) => { setResumen(datos); setError(null); })
       .catch((e) => (e.codigo === "sesion" ? onSesionVencida(e.mensaje) : setError(e.mensaje)));
-  }, [filtro]);
+  }, [filtro, recarga]);
 
   const saldo = resumen ? Number(resumen.saldo) : 0;
   const textoSaldo = saldo > 0 ? "te deben" : saldo < 0 ? "debés" : "estás a mano";
@@ -91,21 +93,21 @@ export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar,onCuen
               </Text>
             )}
             {resumen.gastos.map((g) => (
-              <View key={g.id_gasto} style={estilos.gasto}>
+                <Pressable key={g.id_gasto} style={[estilos.gasto, g.estado === "Anulado" && { opacity: 0.6 }]} onPress={() => setElegido(g.id_gasto)}>
                 <View style={estilos.avatar}>
                   <Text style={estilos.textoAvatar}>{iniciales(g.pagador)}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={estilos.descripcion} numberOfLines={1}>{g.descripcion}</Text>
+                  <Text style={[estilos.descripcion, g.estado === "Anulado" && estilos.tachado]} numberOfLines={1}>{g.descripcion}</Text>
                   <Text style={estilos.detalle}>
                     Pagó {primerNombre(g.pagador)} · {fechaGasto(g.fecha)} · entre {g.cantidad_participantes}
                   </Text>
                 </View>
                 <View style={{ alignItems: "flex-end" }}>
-                  <Text style={estilos.monto}>{pesos(g.monto)}</Text>
-                  <Text style={estilos.categoria}>{g.categoria}</Text>
+                  <Text style={[estilos.monto, g.estado === "Anulado" && estilos.tachado]}>{pesos(g.monto)}</Text>
+                  <Text style={estilos.categoria}>{g.estado === "Anulado" ? "Anulado" : g.categoria}</Text>
                 </View>
-              </View>
+              </Pressable>
             ))}
 
             <Pressable
@@ -119,7 +121,14 @@ export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar,onCuen
           </>
         )}
       </ScrollView>
-
+        <DetalleGasto
+        idGrupo={idGrupo}
+        idGasto={elegido}
+        token={token}
+        onCerrar={() => setElegido(null)}
+        onAnulado={() => { setElegido(null); setRecarga((n) => n + 1); }}
+        onSesionVencida={onSesionVencida}
+      />
       {resumen && (
         <View style={estilos.pie}>
           <Pressable style={estilos.botonPrimario} onPress={onAgregar}>
@@ -167,6 +176,7 @@ const estilos = StyleSheet.create({
   descripcion: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto },
   detalle: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 2 },
   monto: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto },
+  tachado: { textDecorationLine: "line-through", color: colores.textoSuave },
   categoria: { fontFamily: fuentes.normal, fontSize: 11.5, color: colores.textoSuave, marginTop: 2 },
   deudas: {
     flexDirection: "row", alignItems: "center", gap: 12, padding: 16, marginTop: 10, borderRadius: 16,

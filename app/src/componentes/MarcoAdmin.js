@@ -6,6 +6,7 @@ import { iniciales } from "../pantallas/Perfil";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
+import Campanita from "./Campanita";
 
 const MENU = [
   { titulo: "Panel", icono: "grid" },
@@ -21,7 +22,15 @@ function noProgramado(nombre) {
   avisarInfo(nombre, "Es otro caso de uso y todavía no está programado.");
 }
 
-export default function MarcoAdmin({ nombre, actual, pendientes, children }) {
+function abrirDestino(destino) {
+  if (destino.startsWith("promocion:")) {
+    avisarInfo("Promoción reportada", "Moderar una promoción reportada es el CU25 y todavía no está programado.");
+  } else if (destino.startsWith("consulta:")) {
+    avisarInfo("Consulta de soporte", "Responder consultas de soporte todavía no está programado.");
+  }
+}
+
+export default function MarcoAdmin({ nombre, actual, pendientes, children, token, onSesionVencida }) {
   const primerNombre = (nombre || "").split(" ")[0];
   const { menuArriba } = useMedidas();
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -74,6 +83,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children }) {
               <Text style={estilos.voyageArriba}>Voyage</Text>
             </Pressable>
           )}
+          {!!token && <Campanita token={token} onSesionVencida={onSesionVencida} onDestino={abrirDestino} estilo={{ marginRight: 12 }} />}
           <View style={estilos.usuario}>
             <View style={estilos.avatarChico}>
               <Text style={estilos.textoAvatarChico}>{iniciales(nombre)}</Text>

@@ -10,9 +10,9 @@ class LiquidacionDao:
         cursor.execute(
             "SELECT u.id_usuario, u.nombre_completo, "
             "(SELECT COALESCE(SUM(g.monto), 0) FROM GASTOS g "
-            " WHERE g.id_grupo = gu.id_grupo AND g.id_usuario_pagador = u.id_usuario) AS total_pagado, "
+            " WHERE g.id_grupo = gu.id_grupo AND g.id_usuario_pagador = u.id_usuario AND g.estado = 'Activo') AS total_pagado, "
             "(SELECT COALESCE(SUM(p.monto_asignado), 0) FROM GASTO_PARTICIPANTE p JOIN GASTOS g ON g.id_gasto = p.id_gasto "
-            " WHERE g.id_grupo = gu.id_grupo AND p.id_usuario = u.id_usuario) AS total_asignado "
+            " WHERE g.id_grupo = gu.id_grupo AND p.id_usuario = u.id_usuario AND g.estado = 'Activo') AS total_asignado "
             "FROM GRUPOS_USUARIO gu JOIN USUARIOS u ON u.id_usuario = gu.id_usuario "
             "WHERE gu.id_grupo = %s ORDER BY u.id_usuario",
             (id_grupo,),

@@ -9,11 +9,12 @@ import HojaInferior from "../componentes/HojaInferior";
 import { avisarInfo } from "../avisar";
 import { crearViajeGrupal, puedeCrearViajeGrupal } from "../api";
 import { colores, fuentes } from "../tema";
+import Campanita from "../componentes/Campanita";
 
 const PRESUPUESTOS = ["Bajo", "Medio", "Alto"];
 
 
-export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarError, onPerfil, onGrupoCreado, onMisViajes }) {
+export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarError, onPerfil, onGrupoCreado, onMisViajes, onNotificaciones, visible }) {
   const [ciudad, setCiudad] = useState(null);
   const [fechaInicio, setFechaInicio] = useState(null);
   const [fechaFin, setFechaFin] = useState(null);
@@ -42,6 +43,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
         token={token}
         onIndividual={() => setTipo("Individual")}
         onPerfil={onPerfil}
+        onNotificaciones={onNotificaciones}
         onCreado={(grupo) => { setTipo("Individual"); onGrupoCreado(grupo); }}
       />
     );
@@ -71,7 +73,8 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
           <Text style={estilos.titulo}>Nuevo viaje</Text>
-          <Pressable style={[estilos.botonRedondo, { marginLeft: "auto" }]} onPress={onPerfil}>
+          {!!token && <Campanita token={token} onAbrir={onNotificaciones} visible={visible} estilo={{ marginLeft: "auto", marginRight: 8 }} />}
+          <Pressable style={[estilos.botonRedondo, !token && { marginLeft: "auto" }]} onPress={onPerfil}>
             <Feather name="user" size={20} color={colores.texto} />
           </Pressable>
         </View>
@@ -386,7 +389,7 @@ function aPesos(monto) {
   return `$ ${Math.round(monto).toLocaleString("es-AR")}`;
 }
 
-function FormularioGrupal({ token, onIndividual, onPerfil, onCreado }) {
+function FormularioGrupal({ token, onIndividual, onPerfil, onNotificaciones, onCreado }) {
   const [nombre, setNombre] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [ciudad, setCiudad] = useState(null);
@@ -426,7 +429,8 @@ function FormularioGrupal({ token, onIndividual, onPerfil, onCreado }) {
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
           <Text style={estilos.titulo}>Nuevo viaje</Text>
-          <Pressable style={[estilos.botonRedondo, { marginLeft: "auto" }]} onPress={onPerfil}>
+          {!!token && <Campanita token={token} onAbrir={onNotificaciones} visible={visible} estilo={{ marginLeft: "auto", marginRight: 8 }} />}
+          <Pressable style={[estilos.botonRedondo, !token && { marginLeft: "auto" }]} onPress={onPerfil}>
             <Feather name="user" size={20} color={colores.texto} />
           </Pressable>
         </View>

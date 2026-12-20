@@ -3,10 +3,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
 import BuscadorComercio from "./BuscadorComercio";
+import Campanita from "./Campanita";
 import { iniciales } from "../pantallas/Perfil";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
+
 const DESTINOS = ["Panel", "Promociones", "Canjes"];
 const MENU = [
   { titulo: "Panel", icono: "grid" },
@@ -68,6 +70,7 @@ export default function MarcoComercio({ nombre, actual, children, onIr, token, o
           {!!token && (
             <BuscadorComercio token={token} onSesionVencida={onSesionVencida} estilo={menuArriba ? estilos.buscadorArriba : estilos.buscador} />
           )}
+          {!!token && <Campanita token={token} onSesionVencida={onSesionVencida} onDestino={(d) => d === "comercio:panel" && onIr?.("Panel")} />}
           <View style={estilos.avatarChico}>
             <Text style={estilos.textoAvatarChico}>{iniciales(nombre)}</Text>
           </View>

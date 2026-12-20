@@ -78,8 +78,9 @@ def test_aprobar_activa_la_suscripcion_y_avisa(cliente, entrar, bd, correos):
     assert suscripcion["estado"] == "Activa"
     assert suscripcion["fecha_inicio"] == date.today()
     assert suscripcion["fecha_vencimiento"] == date.today() + timedelta(days=30)
-    aviso = bd("SELECT n.titulo, n.mensaje, u.mail FROM NOTIFICACIONES n JOIN USUARIOS u ON u.id_usuario = n.id_usuario")
-    assert aviso == [{"titulo": "Solicitud de alta aprobada", "mensaje": "El Cairo S.A.: Aprobada", "mail": "carla@voyage.test"}]
+    aviso = bd("SELECT n.titulo, n.mensaje, n.destino, u.mail FROM NOTIFICACIONES n JOIN USUARIOS u ON u.id_usuario = n.id_usuario")
+    assert aviso == [{"titulo": "Solicitud de alta aprobada", "mensaje": "El Cairo S.A.: Aprobada", "destino": "comercio:panel", "mail": "carla@voyage.test"}]
+    assert bd("SELECT destino FROM NOTIFICACIONES")[0]["destino"] == "comercio:panel"
     assert correos[-1]["mail"] == "carla@voyage.test"
 
 

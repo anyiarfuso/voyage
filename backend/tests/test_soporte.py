@@ -42,6 +42,7 @@ def test_consulta_con_captura_y_aviso_al_administrador(cliente, entrar, bd):
     assert consulta["adjunto"].endswith(".png")
     avisos = bd("SELECT n.mensaje, u.mail FROM NOTIFICACIONES n JOIN USUARIOS u ON u.id_usuario = n.id_usuario")
     assert avisos == [{"mensaje": "Ana Básica: Problema con un pago", "mail": "andres@voyage.test"}]
+    assert bd("SELECT destino FROM NOTIFICACIONES")[0]["destino"] == f"consulta:{consulta['id_consulta']}"
 
 
 def test_3a_administrador_con_avisos_desactivados(cliente, entrar, bd):

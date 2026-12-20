@@ -33,12 +33,12 @@ class ControladorRegistrarGasto:
         if filtro not in FILTROS:
             raise ErrorCasoDeUso("filtro", "El filtro no es válido")
         integrantes = self.gasto_dao.get_integrantes(id_grupo)
-        gastos = self.gasto_dao.get_gastos(id_grupo, id_usuario)
+        todos = self.gasto_dao.get_gastos(id_grupo, id_usuario)
+        gastos = [g for g in todos if g["estado"] == "Activo"]
         total = sum((g["monto"] for g in gastos), Decimal("0"))
         pagado = sum((g["monto"] for g in gastos if g["id_usuario_pagador"] == id_usuario), Decimal("0"))
         asignado = sum((g["mi_parte"] for g in gastos if g["mi_parte"] is not None), Decimal("0"))
-        if filtro == "Míos":
-            gastos = [g for g in gastos if g["mi_parte"] is not None]
+        visibles = [g for g in todos if g["mi_parte"] is not None] if filtro == "Míos" else todos
         return {
             "id_grupo": grupo["id_grupo"],
             "nombre_grupo": grupo["nombre_grupo"],
@@ -54,7 +54,8 @@ class ControladorRegistrarGasto:
                 "cantidad_participantes": g["cantidad_participantes"],
                 "monto": g["monto"],
                 "categoria": g["categoria_gasto"],
-            } for g in gastos],
+                "estado": g["estado"],
+            } for g in visibles],
         }
 
     def formulario(self, id_usuario, id_grupo):
@@ -112,7 +113,38 @@ class ControladorRegistrarGasto:
             id_grupo, descripcion, datos.monto, datos.categoria, date.today(), datos.id_pagador, list(zip(ids, montos)),
         )
         return self.resumen(id_usuario, id_grupo)
+    def detalle(self, id_usuario, id_grupo, id_gasto):
+        self.grupo_del_usuario(id_usuario, id_grupo)
+        gasto, participantes = self.gasto_dao.get_gasto(id_grupo, id_gasto)
+        if gasto is None:
+            raise ErrorCasoDeUso("gasto", "El gasto no existe")
+        puede = gasto["estado"] == "Activo" and id_usuario in (gasto["id_usuario_pagador"], self.gasto_dao.get_creador(id_grupo))
+        return {
+            "id_gasto": gasto["id_gasto"],
+            "descripcion": gasto["descripcion"],
+            "monto": gasto["monto"],
+            "categoria": gasto["categoria_gasto"],
+            "fecha": gasto["fecha"],
+            "pagador": gasto["pagador"],
+            "estado": gasto["estado"],
+            "anulado_por": gasto["anulado_por"],
+            "puede_anular": puede,
+            "participantes": [{
+                "id_usuario": p["id_usuario"],
+                "nombre_completo": p["nombre_completo"],
+                "monto_asignado": p["monto_asignado"],
+            } for p in participantes],
+        }
 
+    def anular(self, id_usuario, id_grupo, id_gasto):
+        detalle = self.detalle(id_usuario, id_grupo, id_gasto)
+        if detalle["estado"] == "Anulado":
+            raise ErrorCasoDeUso("anulado", "El gasto ya estaba anulado")
+        if not detalle["puede_anular"]:
+            raise ErrorCasoDeUso("permiso", "Solo quien pagó o quien creó el grupo puede anular el gasto")
+        if not self.gasto_dao.anular(id_grupo, id_gasto, id_usuario):
+            raise ErrorCasoDeUso("anulado", "El gasto ya estaba anulado")
+        return self.resumen(id_usuario, id_grupo)
     def grupo_del_usuario(self, id_usuario, id_grupo):
         grupo = self.gasto_dao.get_grupo(id_grupo, id_usuario)
         if grupo is None:

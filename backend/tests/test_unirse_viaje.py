@@ -52,10 +52,10 @@ def test_paso_4_notifica_al_creador(cliente, entrar, bd):
     grupo = crear_grupo(cliente, entrar, bd)
     cliente.post("/viajes/unirse", headers=entrar("ana@voyage.test"), json={"codigo": grupo["codigo_invitacion"]})
     creador = bd("SELECT id_usuario FROM USUARIOS WHERE mail = 'pedro@voyage.test'")[0]["id_usuario"]
-    aviso = bd("SELECT titulo, mensaje FROM NOTIFICACIONES WHERE id_usuario = %s", (creador,))
+    aviso = bd("SELECT titulo, mensaje, destino FROM NOTIFICACIONES WHERE id_usuario = %s", (creador,))
     assert aviso[0]["titulo"] == "Nuevo integrante en Rosario con amigas"
     assert aviso[0]["mensaje"].endswith("se sumó al viaje. Ahora son 2 integrantes.")
-
+    assert aviso[0]["destino"] == f"grupo:{grupo['id_grupo']}"
 
 def test_2a_codigo_inexistente(cliente, entrar, bd):
     respuesta = cliente.post("/viajes/unirse", headers=entrar("ana@voyage.test"), json={"codigo": "VYG-NOEXISTE"})

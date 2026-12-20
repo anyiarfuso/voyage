@@ -13,6 +13,8 @@ import IniciarSesion from "./src/pantallas/IniciarSesion";
 import NuevoViaje from "./src/pantallas/NuevoViaje";
 import PromocionesComercio from "./src/pantallas/PromocionesComercio";
 import CanjesComercio from "./src/pantallas/CanjesComercio";
+import BandejaNotificaciones from "./src/pantallas/BandejaNotificaciones";
+import MisCupones from "./src/pantallas/MisCupones";
 import InvitarPersonas from "./src/pantallas/InvitarPersonas";
 import RegistrarUsuario from "./src/pantallas/RegistrarUsuario";
 import Generando from "./src/pantallas/Generando";
@@ -37,7 +39,7 @@ import GastosGrupo from "./src/pantallas/GastosGrupo";
 import AgregarGasto from "./src/pantallas/AgregarGasto";
 import CuentasViaje from "./src/pantallas/CuentasViaje";
 
-import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
+import { confirmarPropuesta, generarPropuesta, misViajes, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
 import { useMedidas } from "./src/medidas";
@@ -165,7 +167,26 @@ export default function App() {
       }
     }
   }
-
+  async function abrirNotificacion(destino) {
+    const [tipo, valor] = destino.split(":");
+    if (tipo !== "itinerario" && tipo !== "grupo") return;
+    try {
+      const viajes = await misViajes(sesion.token_sesion);
+      const campo = tipo === "itinerario" ? "id_itinerario" : "id_grupo";
+      const elegido = [...viajes.proximos, ...viajes.pasados].find((v) => String(v[campo]) === valor);
+      if (elegido) {
+        abrirViaje(elegido);
+      } else {
+        avisar("Notificaciones", "Ya no formás parte de ese viaje.");
+      }
+    } catch (e) {
+      if (e.codigo === "sesion") {
+        volverAlLogin(e.mensaje);
+      } else {
+        avisar("Notificaciones", e.mensaje);
+      }
+    }
+  }
   async function alGenerar(solicitud, nombreCiudad) {
     setGastos(null);
     setDesdeViajes(false);
@@ -274,6 +295,7 @@ export default function App() {
             onPreferencias={() => { setVolverDePreferencias("perfil"); setPantalla("preferencias"); }}
             onDatosPersonales={() => setPantalla("datosPersonales")}
             onNotificaciones={() => setPantalla("notificaciones")}
+            onCupones={() => setPantalla("cupones")}
             onAyuda={() => setPantalla("ayuda")}
             onCerrarSesion={() => { setSesion(null); setPantalla("login"); }}
           />
@@ -293,6 +315,27 @@ export default function App() {
             token={sesion.token_sesion}
             onVolver={() => setPantalla("datosPersonales")}
             onNuevoToken={(nuevo) => setSesion({ ...sesion, token_sesion: nuevo })}
+          />
+        )}
+        {pantalla === "cupones" && (
+          <MisCupones
+            token={sesion.token_sesion}
+            onVolver={() => setPantalla("perfil")}
+            onAbrir={(cupon) => {
+              setPromocionElegida({ promo: cupon, enItinerario: cupon.en_itinerario, volverA: "cupones" });
+              setPantalla("promocion");
+            }}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+
+        {pantalla === "bandeja" && (
+          <BandejaNotificaciones
+            token={sesion.token_sesion}
+            onVolver={() => setPantalla("nuevo")}
+            onConfigurar={() => setPantalla("notificaciones")}
+            onDestino={abrirNotificacion}
+            onSesionVencida={volverAlLogin}
           />
         )}
         {pantalla === "notificaciones" && (
@@ -328,6 +371,8 @@ export default function App() {
             onCerrarError={() => setErrorCU(null)}
             onPerfil={() => setPantalla("perfil")}
             onMisViajes={() => setPantalla("misViajes")}
+            onNotificaciones={() => setPantalla("bandeja")}
+            visible={pantalla === "nuevo"}
           />
         </View>
 
@@ -401,7 +446,7 @@ export default function App() {
             token={sesion.token_sesion}
             promocion={promocionElegida.promo}
             enItinerario={promocionElegida.enItinerario}
-            onVolver={() => setPantalla("itinerario")}
+            onVolver={() => setPantalla(promocionElegida.volverA || "itinerario")}
             onReportar={() => setPantalla("reportarPromocion")}
             onSesionVencida={volverAlLogin}
           />
