@@ -21,7 +21,7 @@ function fechaLarga(iso) {
   return `${fecha.getDate()} de ${MESES[fecha.getMonth()]}`;
 }
 
-export default function InvitarPersonas({ grupo, onVolver, textoVolver }) {
+export default function InvitarPersonas({ grupo, onVolver, textoVolver, onGastos }) {
   const dias = cantidadDeDias(grupo.fecha_inicio, grupo.fecha_fin);
   const detalle = [grupo.descripcion, `${grupo.nombre_ciudad}`, `${dias} ${dias === 1 ? "día" : "días"}`].filter(Boolean).join(" · ");
 
@@ -102,7 +102,13 @@ export default function InvitarPersonas({ grupo, onVolver, textoVolver }) {
             </View>
           </View>
         ))}
-
+        {!!onGastos && (
+          <Pressable style={estilos.gastos} onPress={onGastos}>
+            <Feather name="dollar-sign" size={18} color={colores.bordo} />
+            <Text style={estilos.textoGastos}>Gastos del grupo</Text>
+            <Feather name="chevron-right" size={20} color={colores.textoSuave} />
+          </Pressable>
+        )}
         <View style={estilos.aviso}>
           <Feather name="info" size={16} color={colores.textoSuave} />
           <Text style={estilos.textoAviso}>
@@ -122,6 +128,11 @@ export default function InvitarPersonas({ grupo, onVolver, textoVolver }) {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
+  gastos: {
+    flexDirection: "row", alignItems: "center", gap: 12, padding: 14, marginBottom: 14, borderRadius: 16,
+    backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
+  },
+  textoGastos: { flex: 1, fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.texto },
   contenido: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24 },
   encabezado: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 22 },
   botonRedondo: {

@@ -31,6 +31,8 @@ import MisViajes from "./src/pantallas/MisViajes";
 import PanelComercio from "./src/pantallas/PanelComercio";
 import PromocionCanje from "./src/pantallas/PromocionCanje";
 import ReportarPromocion from "./src/pantallas/ReportarPromocion";
+import GastosGrupo from "./src/pantallas/GastosGrupo";
+import AgregarGasto from "./src/pantallas/AgregarGasto";
 
 import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
@@ -56,6 +58,7 @@ export default function App() {
   const [codigoInvitacion, setCodigoInvitacion] = useState("");
   const [desdeViajes, setDesdeViajes] = useState(false);
   const [promocionElegida, setPromocionElegida] = useState(null);
+  const [gastos, setGastos] = useState(null);
   const [tokenRecuperacion, setTokenRecuperacion] = useState(null);
   const [volverDePreferencias, setVolverDePreferencias] = useState("nuevo");
   const [grupoCreado, setGrupoCreado] = useState(null);
@@ -142,10 +145,12 @@ export default function App() {
         setPropuesta({ id_propuesta: null, mensaje_error: null, puede_modificar: guardado.puede_modificar, dias: guardado.dias });
         setViaje({ ciudad: guardado.es_grupal ? guardado.nombre_grupo : guardado.ciudad, presupuesto: guardado.presupuesto_maximo || "-", tipo: guardado.es_grupal ? "Grupal" : "Individual" });
         setIdItinerario(v.id_itinerario);
+        setGastos(v.id_grupo ? { idGrupo: v.id_grupo, volverA: "itinerario" } : null);
         setConfirmado(true);
         setPantalla("itinerario");
       } else {
         setGrupoCreado(await verViajeGrupal(v.id_grupo, sesion.token_sesion));
+        setGastos({ idGrupo: v.id_grupo, volverA: "invitar" });
         setPantalla("invitar");
       }
       setDesdeViajes(true);
@@ -159,6 +164,7 @@ export default function App() {
   }
 
   async function alGenerar(solicitud, nombreCiudad) {
+    setGastos(null);
     setDesdeViajes(false);
     setViaje({
       ciudad: nombreCiudad,
@@ -327,9 +333,28 @@ export default function App() {
             grupo={grupoCreado}
             onVolver={() => setPantalla(desdeViajes ? "misViajes" : "nuevo")}
             textoVolver={desdeViajes ? "Volver a Mis viajes" : null}
+            onGastos={() => { setGastos({ idGrupo: grupoCreado.id_grupo, volverA: "invitar" }); setPantalla("gastos"); }}
+          />
+        )}
+        {pantalla === "gastos" && (
+          <GastosGrupo
+            token={sesion.token_sesion}
+            idGrupo={gastos.idGrupo}
+            onVolver={() => setPantalla(gastos.volverA)}
+            onAgregar={() => setPantalla("agregarGasto")}
+            onSesionVencida={volverAlLogin}
           />
         )}
 
+        {pantalla === "agregarGasto" && (
+          <AgregarGasto
+            token={sesion.token_sesion}
+            idGrupo={gastos.idGrupo}
+            onVolver={() => setPantalla("gastos")}
+            onGuardado={() => setPantalla("gastos")}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
         {pantalla === "misViajes" && (
           <MisViajes
             token={sesion.token_sesion}
@@ -356,6 +381,7 @@ export default function App() {
             idItinerario={idItinerario}
             onDiaActualizado={(dia) => setPropuesta({ ...propuesta, dias: propuesta.dias.map((d) => (d.fecha === dia.fecha ? { ...dia, titulo: d.titulo } : d)) })}
             onPromocion={(promo, enItinerario) => { setPromocionElegida({ promo, enItinerario }); setPantalla("promocion"); }}
+            onGastos={confirmado && viaje?.tipo === "Grupal" && gastos ? () => setPantalla("gastos") : null}
             onSesionVencida={volverAlLogin}
           />
         )}

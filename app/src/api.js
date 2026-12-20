@@ -617,6 +617,41 @@ export async function enviarReporte(cuit, idPromocion, reporte, token) {
   }
   return datos;
 }
+export async function resumenGastos(idGrupo, filtro, token) {
+  const respuesta = await pedir(`${API_URL}/grupos/${idGrupo}/gastos?filtro=${encodeURIComponent(filtro)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function formularioGasto(idGrupo, token) {
+  const respuesta = await pedir(`${API_URL}/grupos/${idGrupo}/gastos/formulario`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function registrarGasto(idGrupo, gasto, token) {
+  const respuesta = await pedir(`${API_URL}/grupos/${idGrupo}/gastos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(gasto),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {
