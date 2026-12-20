@@ -30,6 +30,7 @@ import NuevaPromocion from "./src/pantallas/NuevaPromocion";
 import MisViajes from "./src/pantallas/MisViajes";
 import PanelComercio from "./src/pantallas/PanelComercio";
 import PromocionCanje from "./src/pantallas/PromocionCanje";
+import ReportarPromocion from "./src/pantallas/ReportarPromocion";
 
 import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
@@ -364,6 +365,15 @@ export default function App() {
             promocion={promocionElegida.promo}
             enItinerario={promocionElegida.enItinerario}
             onVolver={() => setPantalla("itinerario")}
+            onReportar={() => setPantalla("reportarPromocion")}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+        {pantalla === "reportarPromocion" && (
+          <ReportarPromocion
+            token={sesion.token_sesion}
+            promocion={promocionElegida.promo}
+            onVolver={() => setPantalla("promocion")}
             onSesionVencida={volverAlLogin}
           />
         )}

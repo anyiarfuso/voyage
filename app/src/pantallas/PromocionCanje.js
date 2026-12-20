@@ -16,7 +16,7 @@ function faltaPara(vencimiento) {
   return `${Math.floor(minutos / 60)} h ${minutos % 60} min`;
 }
 
-export default function PromocionCanje({ token, promocion, enItinerario, onVolver, onSesionVencida }) {
+export default function PromocionCanje({ token, promocion, enItinerario, onVolver, onSesionVencida, onReportar }) {
   const [detalle, setDetalle] = useState(null);
   const [codigo, setCodigo] = useState(null);
   const [error, setError] = useState(null);
@@ -110,7 +110,7 @@ export default function PromocionCanje({ token, promocion, enItinerario, onVolve
               </View>
             )}
 
-            <Pressable style={estilos.reportar} onPress={() => avisarInfo("Reportar un problema", "Es otro caso de uso y todavía no está programado.")}>
+            <Pressable style={estilos.reportar} onPress={onReportar}>
               <Text style={estilos.textoReportar}>Reportar un problema con esta promoción</Text>
             </Pressable>
           </View>

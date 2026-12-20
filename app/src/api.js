@@ -594,7 +594,29 @@ export async function ultimosCanjes(token) {
   }
   return datos;
 }
+export async function formularioReporte(cuit, idPromocion, token) {
+  const respuesta = await pedir(`${API_URL}/promociones/${cuit}/${idPromocion}/reporte`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 
+export async function enviarReporte(cuit, idPromocion, reporte, token) {
+  const respuesta = await pedir(`${API_URL}/promociones/${cuit}/${idPromocion}/reporte`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(reporte),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {
