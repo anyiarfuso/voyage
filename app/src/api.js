@@ -698,6 +698,64 @@ export async function proponerActividad(idItinerario, propuesta, token) {
   return datos;
 }
 
+export async function promocionesDelComercio(filtro, pagina, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/promociones?filtro=${encodeURIComponent(filtro)}&pagina=${pagina}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function cambiarVisibilidad(idPromocion, visible, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/promociones/${idPromocion}/visibilidad`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ visible }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function detallePromocionComercio(idPromocion, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/promociones/${idPromocion}/detalle`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function buscarEnComercio(texto, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/buscar?texto=${encodeURIComponent(texto)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function resumenCanjes(periodo, estado, pagina, token) {
+  const parametros = new URLSearchParams({ periodo, estado, pagina: String(pagina) });
+  const respuesta = await pedir(`${API_URL}/comercios/canjes/resumen?${parametros}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

@@ -1,13 +1,23 @@
+import asyncio
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from fastapi.middleware.cors import CORSMiddleware
 from app import config
-from app.rutas import ciudades, comercios, solicitudes, itinerarios, canjes, preferencias, recuperacion, cuenta, notificaciones, soporte,registro, sesion, viajes_grupales, promociones, modificacion_itinerario, viajes, reportes, gastos, liquidaciones, propuestas
+from app.tareas_diarias import correr_tareas_diarias
+from app.rutas import ciudades, comercios, solicitudes, itinerarios, canjes, preferencias, recuperacion, cuenta, notificaciones, soporte,registro, sesion, viajes_grupales, promociones, modificacion_itinerario, viajes, reportes, gastos, liquidaciones, propuestas, visibilidad_promociones, panel_comercio
 
-app = FastAPI(title="Voyage")
+@asynccontextmanager
+async def ciclo_de_vida(app):
+    tarea = asyncio.create_task(correr_tareas_diarias())
+    yield
+    tarea.cancel()
+
+
+app = FastAPI(title="Voyage", lifespan=ciclo_de_vida)
 
 # Permite que la app abierta en el navegador de la compu (Expo web, puerto 8081) llame al backend
 app.add_middleware(
@@ -28,9 +38,11 @@ async def cabeceras_seguridad(request, call_next):
 app.include_router(itinerarios.router)
 app.include_router(ciudades.router)
 app.include_router(promociones.router)
+app.include_router(visibilidad_promociones.router)
 app.include_router(modificacion_itinerario.router)
 app.include_router(viajes.router)
 app.include_router(sesion.router)
+app.include_router(panel_comercio.router)
 app.include_router(registro.router)
 app.include_router(preferencias.router)
 app.include_router(recuperacion.router)

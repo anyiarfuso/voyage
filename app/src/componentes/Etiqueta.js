@@ -20,6 +20,8 @@ const TONO_POR_ESTADO = {
   "Pendiente": "amarillo",
   "Expirado": "gris",
   "En votación": "amarillo",
+  "Pausada": "rojo",
+  "Finalizada": "gris",
 };
 
 export default function Etiqueta({ texto, estado }) {

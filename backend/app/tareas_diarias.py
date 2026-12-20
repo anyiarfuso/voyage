@@ -1,0 +1,29 @@
+import asyncio
+import logging
+from datetime import datetime, timedelta
+
+from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO
+from app.persistencia.tareas_dao import TareasDao
+
+CADA_CUANTO = timedelta(hours=1)
+
+registro = logging.getLogger("voyage.tareas")
+tareas_dao = TareasDao()
+
+
+def ejecutar_tareas(ahora=None):
+    ahora = ahora or datetime.now()
+    resultado = {}
+    resultado.update(tareas_dao.actualizar_promociones(ahora.date()))
+    resultado.update(tareas_dao.expirar_canjes(ahora - VALIDEZ_CODIGO))
+    return resultado
+
+
+async def correr_tareas_diarias():
+    while True:
+        try:
+            resultado = await asyncio.to_thread(ejecutar_tareas)
+            registro.info("Tareas automáticas: %s", resultado)
+        except Exception:
+            registro.exception("Fallaron las tareas automáticas")
+        await asyncio.sleep(CADA_CUANTO.total_seconds())

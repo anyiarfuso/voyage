@@ -130,7 +130,7 @@ export default function NuevaPromocion({ token, nombre, onSesionVencida, onIr })
 
   if (!formulario) {
     return (
-      <MarcoComercio nombre={nombre} actual="Promociones" onIr={onIr}>
+      <MarcoComercio nombre={nombre} actual="Promociones" onIr={onIr} token={token} onSesionVencida={onSesionVencida}>
         <Text style={estilos.migas}>Promociones</Text>
         <Text style={estilos.titulo}>Nueva promoción</Text>
         {errorInicial ? (

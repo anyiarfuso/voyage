@@ -65,13 +65,13 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
   const primerNombre = (nombre || "").split(" ")[0];
 
   return (
-    <MarcoComercio nombre={nombre} actual="Panel" onIr={onIr}>
+    <MarcoComercio nombre={nombre} actual="Panel" onIr={onIr} token={token} onSesionVencida={onSesionVencida}>
       <View style={estilos.encabezado}>
         <View style={{ flex: 1, minWidth: 220 }}>
           <Text style={estilos.titulo}>Hola, {primerNombre}</Text>
           {datos && <Text style={estilos.subtitulo}>{datos.nombre_local} · Comercio activo</Text>}
         </View>
-        <Pressable style={estilos.botonNueva} onPress={() => onIr("Promociones")}>
+        <Pressable style={estilos.botonNueva} onPress={() => onIr("Nueva promoción")}>
           <Feather name="plus" size={18} color={colores.sobreBordo} />
           <Text style={estilos.textoBotonNueva}>Nueva promoción</Text>
         </Pressable>

@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
+import BuscadorComercio from "./BuscadorComercio";
 import { iniciales } from "../pantallas/Perfil";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
-const DESTINOS = ["Panel", "Promociones"];
+const DESTINOS = ["Panel", "Promociones", "Canjes"];
 const MENU = [
   { titulo: "Panel", icono: "grid" },
   { titulo: "Promociones", icono: "tag" },
@@ -15,8 +16,8 @@ const MENU = [
   { titulo: "Mi comercio", icono: "shopping-bag" },
 ];
 
-export default function MarcoComercio({ nombre, actual, children, onIr }) {
-  const { menuArriba } = useMedidas();
+export default function MarcoComercio({ nombre, actual, children, onIr, token, onSesionVencida }) {
+  const { menuArriba, celular } = useMedidas();
   const [menuAbierto, setMenuAbierto] = useState(false);
   return (
     <View style={[estilos.marco, menuArriba && { flexDirection: "column" }]}>
@@ -34,7 +35,7 @@ export default function MarcoComercio({ nombre, actual, children, onIr }) {
                 key={item.titulo}
                 style={[estilos.item, activo && estilos.itemActivo]}
                 onPress={() => {
-                  if (activo) return;
+                  if (activo && !(onIr && DESTINOS.includes(item.titulo))) return;
                   setMenuAbierto(false);
                   if (onIr && DESTINOS.includes(item.titulo)) onIr(item.titulo);
                   else avisarInfo(item.titulo, "Es otro caso de uso y todavía no está programado.");
@@ -64,10 +65,13 @@ export default function MarcoComercio({ nombre, actual, children, onIr }) {
               <Text style={estilos.voyageArriba}>Voyage</Text>
             </Pressable>
           )}
+          {!!token && (
+            <BuscadorComercio token={token} onSesionVencida={onSesionVencida} estilo={menuArriba ? estilos.buscadorArriba : estilos.buscador} />
+          )}
           <View style={estilos.avatarChico}>
             <Text style={estilos.textoAvatarChico}>{iniciales(nombre)}</Text>
           </View>
-          <Text style={estilos.nombreBarra}>{(nombre || "").split(" ")[0]}</Text>
+          {!celular && <Text style={estilos.nombreBarra}>{(nombre || "").split(" ")[0]}</Text>}
         </View>
         <ScrollView contentContainerStyle={[estilos.contenido, menuArriba && estilos.contenidoArriba]} keyboardShouldPersistTaps="handled">
           {children}
@@ -97,12 +101,14 @@ const estilos = StyleSheet.create({
   principal: { flex: 1 },
   menuArriba: { position: "absolute", top: 73, left: 0, bottom: 0, width: 280, maxWidth: "85%", zIndex: 20, paddingTop: 0 },
   barraArriba: { paddingHorizontal: 16 },
-  marcaArriba: { flexDirection: "row", alignItems: "center", gap: 12, marginRight: "auto" },
+  marcaArriba: { flexDirection: "row", alignItems: "center", gap: 12, marginRight: "auto", flexShrink: 0 },
   voyageArriba: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.bordo },
   contenidoArriba: { paddingHorizontal: 16, paddingTop: 20 },
   fondoMenu: { position: "absolute", top: 73, left: 0, right: 0, bottom: 0, zIndex: 19, backgroundColor: "rgba(40, 20, 15, 0.35)" },
+  buscador: { marginRight: "auto" },
+  buscadorArriba: { marginHorizontal: 4 },
   barra: {
-    height: 73, paddingHorizontal: 40, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 10,
+    zIndex: 10, height: 73, paddingHorizontal: 40, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 10,
     borderBottomWidth: 1, borderBottomColor: colores.borde, backgroundColor: colores.tarjeta,
   },
   avatarChico: { width: 32, height: 32, borderRadius: 16, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
