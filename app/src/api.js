@@ -537,6 +537,63 @@ export async function verViajeGrupal(idGrupo, token) {
   }
   return datos;
 }
+export async function promocionesDelItinerario(idItinerario, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/promociones`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function detallePromocion(cuit, idPromocion, token) {
+  const respuesta = await pedir(`${API_URL}/promociones/${cuit}/${idPromocion}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function emitirCodigoCanje(cuit, idPromocion, token) {
+  const respuesta = await pedir(`${API_URL}/promociones/${cuit}/${idPromocion}/codigo`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function validarCodigoCanje(codigo, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/canjes/validar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ codigo }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function ultimosCanjes(token) {
+  const respuesta = await pedir(`${API_URL}/comercios/canjes`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 

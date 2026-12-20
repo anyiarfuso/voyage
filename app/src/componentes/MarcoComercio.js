@@ -6,15 +6,16 @@ import { iniciales } from "../pantallas/Perfil";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
-
+const DESTINOS = ["Panel", "Promociones"];
 const MENU = [
+  { titulo: "Panel", icono: "grid" },
   { titulo: "Promociones", icono: "tag" },
   { titulo: "Canjes", icono: "check-square" },
   { titulo: "Métricas", icono: "bar-chart-2" },
   { titulo: "Mi comercio", icono: "shopping-bag" },
 ];
 
-export default function MarcoComercio({ nombre, actual, children }) {
+export default function MarcoComercio({ nombre, actual, children, onIr }) {
   const { menuArriba } = useMedidas();
   const [menuAbierto, setMenuAbierto] = useState(false);
   return (
@@ -32,7 +33,12 @@ export default function MarcoComercio({ nombre, actual, children }) {
               <Pressable
                 key={item.titulo}
                 style={[estilos.item, activo && estilos.itemActivo]}
-                onPress={() => !activo && avisarInfo(item.titulo, "Es otro caso de uso y todavía no está programado.")}
+                onPress={() => {
+                  if (activo) return;
+                  setMenuAbierto(false);
+                  if (onIr && DESTINOS.includes(item.titulo)) onIr(item.titulo);
+                  else avisarInfo(item.titulo, "Es otro caso de uso y todavía no está programado.");
+                }}
               >
                 <Feather name={item.icono} size={18} color={activo ? colores.sobreBordo : colores.textoSuave} />
                 <Text style={[estilos.textoItem, activo && estilos.textoItemActivo]}>{item.titulo}</Text>

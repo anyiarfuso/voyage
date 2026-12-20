@@ -16,6 +16,9 @@ const TONO_POR_ESTADO = {
   "Reintegro pendiente": "rojo",
   "Pendiente de revisión": "amarillo",
   "Rechazada": "rojo",
+  "Utilizado": "verde",
+  "Pendiente": "amarillo",
+  "Expirado": "gris",
 };
 
 export default function Etiqueta({ texto, estado }) {

@@ -28,6 +28,8 @@ import SolicitudesAlta from "./src/pantallas/SolicitudesAlta";
 import DetalleSolicitud from "./src/pantallas/DetalleSolicitud";
 import NuevaPromocion from "./src/pantallas/NuevaPromocion";
 import MisViajes from "./src/pantallas/MisViajes";
+import PanelComercio from "./src/pantallas/PanelComercio";
+import PromocionCanje from "./src/pantallas/PromocionCanje";
 
 import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
@@ -52,6 +54,7 @@ export default function App() {
   const [idItinerario, setIdItinerario] = useState(null);
   const [codigoInvitacion, setCodigoInvitacion] = useState("");
   const [desdeViajes, setDesdeViajes] = useState(false);
+  const [promocionElegida, setPromocionElegida] = useState(null);
   const [tokenRecuperacion, setTokenRecuperacion] = useState(null);
   const [volverDePreferencias, setVolverDePreferencias] = useState("nuevo");
   const [grupoCreado, setGrupoCreado] = useState(null);
@@ -90,6 +93,10 @@ export default function App() {
       })
       .catch((error) => avisar("Verificación de cuenta", error.mensaje));
   }, []);
+  function irComercio(destino) {
+    setPantalla({ Panel: "comercioPanel", Promociones: "comercioPromocion" }[destino]);
+  }
+
 
   function volverAlLogin(mensaje) {
     setSesion(null);
@@ -115,7 +122,7 @@ export default function App() {
       obtenerDatosPersonales(datos.token_sesion)
         .then((personales) => setNombreUsuario(personales.nombre_completo))
         .catch(() => {});
-      setPantalla({ registrar_comercio: "comercioLocal", validacion_codigos: "comercioPromocion", panel_administracion: "adminSolicitudes" }[datos.pantalla]);
+      setPantalla({ registrar_comercio: "comercioLocal", validacion_codigos: "comercioPanel", panel_administracion: "adminSolicitudes" }[datos.pantalla]);
       return;
     }
     const pendientes = {
@@ -205,7 +212,7 @@ export default function App() {
   }
 
   const fondo = pantalla === "generando" ? colores.bordo : colores.fondo;
-  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "adminSolicitudes", "adminDetalle"].includes(pantalla);
+  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPanel", "adminSolicitudes", "adminDetalle"].includes(pantalla);
   const acceso = ["login", "registro", "recuperar", "nuevaContrasenia"].includes(pantalla);
   const conPanel = acceso && ancho >= 768;
   const tarjeta = acceso && ancho >= 600 && !conPanel;
@@ -347,9 +354,20 @@ export default function App() {
             token={sesion?.token_sesion}
             idItinerario={idItinerario}
             onDiaActualizado={(dia) => setPropuesta({ ...propuesta, dias: propuesta.dias.map((d) => (d.fecha === dia.fecha ? { ...dia, titulo: d.titulo } : d)) })}
+            onPromocion={(promo, enItinerario) => { setPromocionElegida({ promo, enItinerario }); setPantalla("promocion"); }}
             onSesionVencida={volverAlLogin}
           />
         )}
+        {pantalla === "promocion" && (
+          <PromocionCanje
+            token={sesion.token_sesion}
+            promocion={promocionElegida.promo}
+            enItinerario={promocionElegida.enItinerario}
+            onVolver={() => setPantalla("itinerario")}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+
       {pantalla === "comercioLocal" && (
           <BuscarLocal
             token={sesion.token_sesion}
@@ -385,7 +403,11 @@ export default function App() {
         )}
 
         {pantalla === "comercioPromocion" && (
-          <NuevaPromocion token={sesion.token_sesion} nombre={nombreUsuario} onSesionVencida={volverAlLogin} />
+          <NuevaPromocion token={sesion.token_sesion} nombre={nombreUsuario} onSesionVencida={volverAlLogin} onIr={irComercio} />
+        )}
+
+        {pantalla === "comercioPanel" && (
+          <PanelComercio token={sesion.token_sesion} nombre={nombreUsuario} onSesionVencida={volverAlLogin} onIr={irComercio} />
         )}
 
         {pantalla === "adminSolicitudes" && (

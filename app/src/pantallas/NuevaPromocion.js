@@ -68,7 +68,7 @@ function Chip({ texto, activo, onPress }) {
   );
 }
 
-export default function NuevaPromocion({ token, nombre, onSesionVencida }) {
+export default function NuevaPromocion({ token, nombre, onSesionVencida, onIr }) {
   const [formulario, setFormulario] = useState(null);
   const [errorInicial, setErrorInicial] = useState(null);
   const [tipo, setTipo] = useState("Porcentaje");
@@ -130,7 +130,7 @@ export default function NuevaPromocion({ token, nombre, onSesionVencida }) {
 
   if (!formulario) {
     return (
-      <MarcoComercio nombre={nombre} actual="Promociones">
+      <MarcoComercio nombre={nombre} actual="Promociones" onIr={onIr}>
         <Text style={estilos.migas}>Promociones</Text>
         <Text style={estilos.titulo}>Nueva promoción</Text>
         {errorInicial ? (
@@ -162,7 +162,7 @@ export default function NuevaPromocion({ token, nombre, onSesionVencida }) {
     : [formulario.nombre_local, textoDias].filter(Boolean).join(" · ");
 
   return (
-    <MarcoComercio nombre={nombre} actual="Promociones">
+    <MarcoComercio nombre={nombre} actual="Promociones" onIr={onIr}>
       <Text style={estilos.migas}>Promociones</Text>
       <Text style={estilos.titulo}>Nueva promoción</Text>
 

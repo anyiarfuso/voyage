@@ -1,17 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 
 import HojaAgregarActividad from "../componentes/HojaAgregarActividad";
 import HojaModificarActividad from "../componentes/HojaModificarActividad";
+import { promocionesDelItinerario } from "../api";
 import { diaCorto, distancia, rangoCorto } from "../formato";
 import { colores, fuentes } from "../tema";
 
-export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida }) {
+export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida, onPromocion }) {
   const [indiceDia, setIndiceDia] = useState(0);
   const [elegida, setElegida] = useState(null);
   const [agregando, setAgregando] = useState(false);
   const editable = confirmado && propuesta.puede_modificar;
+  const [promociones, setPromociones] = useState({});
+
+  useEffect(() => {
+    if (!confirmado || !idItinerario) {
+      setPromociones({});
+      return;
+    }
+    promocionesDelItinerario(idItinerario, token).then(setPromociones).catch(() => setPromociones({}));
+  }, [confirmado, idItinerario]);
   const dia = propuesta.dias[indiceDia];
   const primerDia = propuesta.dias[0];
   const ultimoDia = propuesta.dias[propuesta.dias.length - 1];
@@ -81,6 +91,12 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
                 <Text style={estilos.horario}>{a.hora_inicio_prevista} – {a.hora_fin_prevista}</Text>
                 <Text style={estilos.nombre}>{a.nombre}</Text>
                 {!!a.descripcion && <Text style={estilos.descripcion}>{a.descripcion}</Text>}
+                {(promociones[a.id_actividad] || []).map((p) => (
+                  <Pressable key={`${p.cuit}-${p.id_promocion}`} style={estilos.promo} onPress={() => onPromocion(p, `Día ${dia.dia} · ${a.hora_inicio_prevista}`)}>
+                    <Feather name="tag" size={13} color={colores.sobreBordo} />
+                    <Text style={estilos.textoPromo} numberOfLines={1}>{p.beneficio} · {p.titulo_promo}</Text>
+                  </Pressable>
+                ))}
               </Pressable>
             </View>
           </View>
@@ -218,7 +234,11 @@ const estilos = StyleSheet.create({
   horario: { fontFamily: fuentes.negrita, fontSize: 12, color: colores.textoSuave },
   nombre: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.texto, marginTop: 3 },
   descripcion: { fontFamily: fuentes.normal, fontSize: 12.5, lineHeight: 18, color: colores.textoSuave, marginTop: 3 },
-
+  promo: {
+    flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", maxWidth: "100%",
+    marginTop: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: colores.bordo,
+  },
+  textoPromo: { flexShrink: 1, fontFamily: fuentes.negrita, fontSize: 12, color: colores.sobreBordo },
   traslado: { flexDirection: "row", alignItems: "center", gap: 5, marginLeft: 30, marginVertical: 8 },
   textoTraslado: { fontFamily: fuentes.normal, fontSize: 11.5, color: colores.textoClaro },
 
