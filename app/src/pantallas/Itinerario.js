@@ -2,11 +2,16 @@ import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 
+import HojaAgregarActividad from "../componentes/HojaAgregarActividad";
+import HojaModificarActividad from "../componentes/HojaModificarActividad";
 import { diaCorto, distancia, rangoCorto } from "../formato";
 import { colores, fuentes } from "../tema";
 
-export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar }) {
+export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida }) {
   const [indiceDia, setIndiceDia] = useState(0);
+  const [elegida, setElegida] = useState(null);
+  const [agregando, setAgregando] = useState(false);
+  const editable = confirmado && propuesta.puede_modificar;
   const dia = propuesta.dias[indiceDia];
   const primerDia = propuesta.dias[0];
   const ultimoDia = propuesta.dias[propuesta.dias.length - 1];
@@ -62,7 +67,8 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
         </ScrollView>
 
         <Text style={estilos.tituloDia}>{dia.titulo}</Text>
-
+        {editable && <Text style={estilos.ayuda}>Tocá una actividad para moverla de horario o eliminarla.</Text>}
+        
         {dia.actividades.map((a, i) => (
           <View key={a.orden}>
             {a.traslado && <Traslado traslado={a.traslado} />}
@@ -71,15 +77,41 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
                 {i < dia.actividades.length - 1 && <View style={estilos.linea} />}
                 <View style={estilos.punto} />
               </View>
-              <View style={estilos.tarjeta}>
+              <Pressable style={estilos.tarjeta} disabled={!editable} onPress={() => setElegida(a)}>
                 <Text style={estilos.horario}>{a.hora_inicio_prevista} – {a.hora_fin_prevista}</Text>
                 <Text style={estilos.nombre}>{a.nombre}</Text>
                 {!!a.descripcion && <Text style={estilos.descripcion}>{a.descripcion}</Text>}
-              </View>
+              </Pressable>
             </View>
           </View>
         ))}
+        {editable && (
+          <Pressable style={estilos.agregar} onPress={() => setAgregando(true)}>
+            <Feather name="plus" size={18} color={colores.bordo} />
+            <Text style={estilos.textoAgregar}>Agregar actividad</Text>
+          </Pressable>
+        )}
       </ScrollView>
+
+      <HojaAgregarActividad
+        visible={agregando}
+        dia={dia}
+        idItinerario={idItinerario}
+        token={token}
+        onCerrar={() => setAgregando(false)}
+        onActualizado={onDiaActualizado}
+        onSesionVencida={onSesionVencida}
+      />
+
+      <HojaModificarActividad
+        actividad={elegida}
+        dia={dia}
+        idItinerario={idItinerario}
+        token={token}
+        onCerrar={() => setElegida(null)}
+        onActualizado={onDiaActualizado}
+        onSesionVencida={onSesionVencida}
+      />
 
       <View style={estilos.pie}>
         {confirmado ? (
@@ -168,7 +200,13 @@ const estilos = StyleSheet.create({
   fechaPestana: { fontFamily: fuentes.normal, fontSize: 11.5, color: colores.textoSuave, marginTop: 2 },
 
   tituloDia: { fontFamily: fuentes.titulo, fontSize: 17, color: colores.texto, marginTop: 20, marginBottom: 12 },
-
+  ayuda: { fontFamily: fuentes.normal, fontSize: 12.5, color: colores.textoSuave, marginTop: -6, marginBottom: 12 },
+  agregar: {
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 48, marginTop: 16, marginLeft: 24,
+    borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: colores.bordo,
+  },
+  textoAgregar: { fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.bordo },
+  
   filaActividad: { flexDirection: "row" },
   riel: { width: 24, alignItems: "flex-start" },
   linea: { position: "absolute", left: 4, top: 22, bottom: -40, width: 1.5, backgroundColor: colores.pista },

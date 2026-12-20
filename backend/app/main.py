@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 
 from fastapi.middleware.cors import CORSMiddleware
 from app import config
-from app.rutas import ciudades, comercios, solicitudes, itinerarios, preferencias, recuperacion, cuenta, notificaciones, soporte,registro, sesion, viajes_grupales, promociones
+from app.rutas import ciudades, comercios, solicitudes, itinerarios, preferencias, recuperacion, cuenta, notificaciones, soporte,registro, sesion, viajes_grupales, promociones, modificacion_itinerario
 
 app = FastAPI(title="Voyage")
 
@@ -28,6 +28,7 @@ async def cabeceras_seguridad(request, call_next):
 app.include_router(itinerarios.router)
 app.include_router(ciudades.router)
 app.include_router(promociones.router)
+app.include_router(modificacion_itinerario.router)
 app.include_router(sesion.router)
 app.include_router(registro.router)
 app.include_router(preferencias.router)

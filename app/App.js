@@ -28,7 +28,7 @@ import SolicitudesAlta from "./src/pantallas/SolicitudesAlta";
 import DetalleSolicitud from "./src/pantallas/DetalleSolicitud";
 import NuevaPromocion from "./src/pantallas/NuevaPromocion";
 
-import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta } from "./src/api";
+import { confirmarPropuesta, generarPropuesta, obtenerDatosPersonales, verificarCuenta, verItinerario } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
 import { avisar, avisarExito, avisarInfo } from "./src/avisar";
@@ -45,6 +45,7 @@ export default function App() {
   const [errorCU, setErrorCU] = useState(null);        // {codigo, mensaje, opciones} de un flujo alternativo
   const [confirmando, setConfirmando] = useState(false);
   const [confirmado, setConfirmado] = useState(false);
+  const [idItinerario, setIdItinerario] = useState(null);
   const [tokenRecuperacion, setTokenRecuperacion] = useState(null);
   const [volverDePreferencias, setVolverDePreferencias] = useState("nuevo");
   const [grupoCreado, setGrupoCreado] = useState(null);
@@ -140,7 +141,14 @@ export default function App() {
   async function alConfirmar() {
     setConfirmando(true);
     try {
-      await confirmarPropuesta(propuesta.id_propuesta, sesion.token_sesion);
+      const confirmacion = await confirmarPropuesta(propuesta.id_propuesta, sesion.token_sesion);
+      setIdItinerario(confirmacion.id_itinerario);
+      try {
+        const guardado = await verItinerario(confirmacion.id_itinerario, sesion.token_sesion);
+        setPropuesta({ ...propuesta, puede_modificar: guardado.puede_modificar, dias: guardado.dias.map((d, i) => ({ ...d, titulo: propuesta.dias[i]?.titulo })) });
+      } catch (e) {
+        avisar("Itinerario", "Se guardó, pero no se pudo cargar para modificarlo.");
+      }
       setConfirmado(true);
         } catch (error) {
       if (error.codigo === "sesion") {
@@ -275,6 +283,10 @@ export default function App() {
             onConfirmar={alConfirmar}
             onEditar={() => setPantalla("nuevo")}
             onTerminar={() => setPantalla("nuevo")}
+            token={sesion?.token_sesion}
+            idItinerario={idItinerario}
+            onDiaActualizado={(dia) => setPropuesta({ ...propuesta, dias: propuesta.dias.map((d) => (d.fecha === dia.fecha ? { ...dia, titulo: d.titulo } : d)) })}
+            onSesionVencida={volverAlLogin}
           />
         )}
       {pantalla === "comercioLocal" && (

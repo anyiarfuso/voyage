@@ -106,3 +106,48 @@ FROM (
 ) l
 JOIN CIUDADES c ON c.nombre_ciudad = 'Rosario'
 JOIN CATEGORIAS cat ON cat.nombre_categoria = l.categoria;
+
+
+INSERT INTO HORARIO_POI (id_poi, dia, hora_inicio, hora_fin)
+SELECT p.id_poi, d.dia, h.hora_inicio, h.hora_fin
+FROM (
+    SELECT 'Bar El Cairo' AS nombre, '08:00' AS hora_inicio, '00:00' AS hora_fin
+    UNION ALL SELECT 'Museo Castagnino', '10:00', '19:00'
+    UNION ALL SELECT 'Café de la Bolsa', '08:00', '20:00'
+    UNION ALL SELECT 'Bodega del Puerto', '17:00', '23:30'
+) h
+JOIN PUNTO_DE_INTERES p ON p.nombre = h.nombre
+JOIN (
+    SELECT 'Lunes' AS dia UNION ALL SELECT 'Martes' UNION ALL SELECT 'Miércoles' UNION ALL SELECT 'Jueves'
+    UNION ALL SELECT 'Viernes' UNION ALL SELECT 'Sábado' UNION ALL SELECT 'Domingo'
+) d
+WHERE NOT (h.nombre = 'Museo Castagnino' AND d.dia = 'Lunes');
+
+INSERT INTO ITINERARIOS (fecha_inicio, fecha_fin, presupuesto_maximo, estado, id_ciudad, id_usuario_creador)
+SELECT CURDATE() + INTERVAL 7 DAY, CURDATE() + INTERVAL 8 DAY, 'Medio', 'Confirmado', c.id_ciudad, u.id_usuario
+FROM CIUDADES c JOIN USUARIOS u ON u.mail = 'ana@voyage.test'
+WHERE c.nombre_ciudad = 'Rosario';
+SET @itinerario_demo = LAST_INSERT_ID();
+
+INSERT INTO DIA_ITINERARIO (id_itinerario, fecha, distancia_total_recorrida, tiempo_total_traslado, dia) VALUES
+    (@itinerario_demo, CURDATE() + INTERVAL 7 DAY, 2.80, 34, 1),
+    (@itinerario_demo, CURDATE() + INTERVAL 8 DAY, 0.00, 0, 2);
+
+INSERT INTO ACTIVIDADES (descripcion, id_poi)
+SELECT 'Recorrido por la colección permanente', id_poi FROM PUNTO_DE_INTERES WHERE nombre = 'Museo Castagnino';
+SET @act_museo = LAST_INSERT_ID();
+INSERT INTO ACTIVIDADES (descripcion, id_poi)
+SELECT 'Almuerzo en el bar notable', id_poi FROM PUNTO_DE_INTERES WHERE nombre = 'Bar El Cairo';
+SET @act_cairo = LAST_INSERT_ID();
+INSERT INTO ACTIVIDADES (descripcion, id_poi)
+SELECT 'Merienda con medialunas', id_poi FROM PUNTO_DE_INTERES WHERE nombre = 'Café de la Bolsa';
+SET @act_cafe = LAST_INSERT_ID();
+INSERT INTO ACTIVIDADES (descripcion, id_poi)
+SELECT 'Degustación de vinos', id_poi FROM PUNTO_DE_INTERES WHERE nombre = 'Bodega del Puerto';
+SET @act_bodega = LAST_INSERT_ID();
+
+INSERT INTO DIA_ACT (id_itinerario, fecha, id_actividad, orden_secuencia, hora_inicio_prevista, hora_fin_prevista) VALUES
+    (@itinerario_demo, CURDATE() + INTERVAL 7 DAY, @act_museo, 1, '10:00', '11:30'),
+    (@itinerario_demo, CURDATE() + INTERVAL 7 DAY, @act_cairo, 2, '12:00', '13:30'),
+    (@itinerario_demo, CURDATE() + INTERVAL 7 DAY, @act_cafe, 3, '16:00', '17:00'),
+    (@itinerario_demo, CURDATE() + INTERVAL 8 DAY, @act_bodega, 1, '19:00', '20:30');

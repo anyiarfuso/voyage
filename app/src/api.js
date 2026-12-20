@@ -442,6 +442,67 @@ export async function publicarPromocion(promocion, token) {
   return datos;
 }
 
+export async function verItinerario(idItinerario, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function moverActividad(idItinerario, idActividad, horaInicio, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/actividades/${idActividad}/mover`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ hora_inicio: horaInicio }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function eliminarActividad(idItinerario, idActividad, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/actividades/${idActividad}/eliminar`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function lugaresParaAgregar(idItinerario, fecha, texto, token) {
+  const parametros = new URLSearchParams({ texto });
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/dias/${fecha}/lugares?${parametros}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function agregarActividad(idItinerario, fecha, idPoi, horaInicio, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/dias/${fecha}/actividades`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ id_poi: idPoi, hora_inicio: horaInicio }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {
