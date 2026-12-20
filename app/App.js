@@ -143,7 +143,7 @@ export default function App() {
     try {
       if (v.tiene_itinerario) {
         const guardado = await verItinerario(v.id_itinerario, sesion.token_sesion);
-        setPropuesta({ id_propuesta: null, mensaje_error: null, puede_modificar: guardado.puede_modificar, dias: guardado.dias });
+        setPropuesta({ id_propuesta: null, mensaje_error: null, puede_modificar: guardado.puede_modificar, es_grupal: guardado.es_grupal, dias: guardado.dias });
         setViaje({ ciudad: guardado.es_grupal ? guardado.nombre_grupo : guardado.ciudad, presupuesto: guardado.presupuesto_maximo || "-", tipo: guardado.es_grupal ? "Grupal" : "Individual" });
         setIdItinerario(v.id_itinerario);
         setGastos(v.id_grupo ? { idGrupo: v.id_grupo, volverA: "itinerario" } : null);
@@ -196,7 +196,7 @@ export default function App() {
       setIdItinerario(confirmacion.id_itinerario);
       try {
         const guardado = await verItinerario(confirmacion.id_itinerario, sesion.token_sesion);
-        setPropuesta({ ...propuesta, puede_modificar: guardado.puede_modificar, dias: guardado.dias.map((d, i) => ({ ...d, titulo: propuesta.dias[i]?.titulo })) });
+        setPropuesta({ ...propuesta, puede_modificar: guardado.puede_modificar, es_grupal: guardado.es_grupal, dias: guardado.dias.map((d, i) => ({ ...d, titulo: propuesta.dias[i]?.titulo })) });
       } catch (e) {
         avisar("Itinerario", "Se guardó, pero no se pudo cargar para modificarlo.");
       }

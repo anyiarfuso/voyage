@@ -673,6 +673,30 @@ export async function marcarPago(idGrupo, idLiquidacion, token) {
   }
   return datos;
 }
+export async function lugaresParaProponer(idItinerario, fecha, texto, token) {
+  const parametros = new URLSearchParams({ fecha, texto });
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/propuestas/lugares?${parametros}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function proponerActividad(idItinerario, propuesta, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/propuestas`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify(propuesta),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 

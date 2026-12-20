@@ -4,14 +4,19 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 
 import HojaAgregarActividad from "../componentes/HojaAgregarActividad";
 import HojaModificarActividad from "../componentes/HojaModificarActividad";
+import HojaProponerActividad from "../componentes/HojaProponerActividad";
+import Etiqueta from "../componentes/Etiqueta";
+
 import { promocionesDelItinerario } from "../api";
 import { diaCorto, distancia, rangoCorto } from "../formato";
 import { colores, fuentes } from "../tema";
+
 
 export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida, onPromocion, onGastos }) {
   const [indiceDia, setIndiceDia] = useState(0);
   const [elegida, setElegida] = useState(null);
   const [agregando, setAgregando] = useState(false);
+  const [proponiendo, setProponiendo] = useState(false);
   const editable = confirmado && propuesta.puede_modificar;
   const [promociones, setPromociones] = useState({});
 
@@ -98,6 +103,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
               <Pressable style={estilos.tarjeta} disabled={!editable} onPress={() => setElegida(a)}>
                 <Text style={estilos.horario}>{a.hora_inicio_prevista} – {a.hora_fin_prevista}</Text>
                 <Text style={estilos.nombre}>{a.nombre}</Text>
+                {!!a.estado && <View style={estilos.estado}><Etiqueta texto={a.estado} /></View>}
                 {!!a.descripcion && <Text style={estilos.descripcion}>{a.descripcion}</Text>}
                 {(promociones[a.id_actividad] || []).map((p) => (
                   <Pressable key={`${p.cuit}-${p.id_promocion}`} style={estilos.promo} onPress={() => onPromocion(p, `Día ${dia.dia} · ${a.hora_inicio_prevista}`)}>
@@ -115,6 +121,12 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
             <Text style={estilos.textoAgregar}>Agregar actividad</Text>
           </Pressable>
         )}
+        {confirmado && propuesta.es_grupal && (
+          <Pressable style={estilos.agregar} onPress={() => setProponiendo(true)}>
+            <Feather name="thumbs-up" size={18} color={colores.bordo} />
+            <Text style={estilos.textoAgregar}>Proponer actividad</Text>
+          </Pressable>
+        )}
       </ScrollView>
 
       <HojaAgregarActividad
@@ -126,7 +138,15 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
         onActualizado={onDiaActualizado}
         onSesionVencida={onSesionVencida}
       />
-
+      <HojaProponerActividad
+        visible={proponiendo}
+        dia={dia}
+        idItinerario={idItinerario}
+        token={token}
+        onCerrar={() => setProponiendo(false)}
+        onActualizado={onDiaActualizado}
+        onSesionVencida={onSesionVencida}
+      />
       <HojaModificarActividad
         actividad={elegida}
         dia={dia}
@@ -230,6 +250,7 @@ const estilos = StyleSheet.create({
     borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: colores.bordo,
   },
   textoAgregar: { fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.bordo },
+  estado: { alignSelf: "flex-start", marginTop: 6 },
   
   filaActividad: { flexDirection: "row" },
   riel: { width: 24, alignItems: "flex-start" },
