@@ -21,7 +21,7 @@ function fechaLarga(iso) {
   return `${fecha.getDate()} de ${MESES[fecha.getMonth()]}`;
 }
 
-export default function InvitarPersonas({ grupo, onVolver }) {
+export default function InvitarPersonas({ grupo, onVolver, textoVolver }) {
   const dias = cantidadDeDias(grupo.fecha_inicio, grupo.fecha_fin);
   const detalle = [grupo.descripcion, `${grupo.nombre_ciudad}`, `${dias} ${dias === 1 ? "día" : "días"}`].filter(Boolean).join(" · ");
 
@@ -113,7 +113,7 @@ export default function InvitarPersonas({ grupo, onVolver }) {
 
       <View style={estilos.pie}>
         <Pressable style={estilos.botonPrimario} onPress={onVolver}>
-          <Text style={estilos.textoBotonPrimario}>Volver al viaje</Text>
+          <Text style={estilos.textoBotonPrimario}>{textoVolver || "Volver al viaje"}</Text>
         </Pressable>
       </View>
     </View>

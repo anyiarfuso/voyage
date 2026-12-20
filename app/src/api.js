@@ -503,6 +503,41 @@ export async function agregarActividad(idItinerario, fecha, idPoi, horaInicio, t
   return datos;
 }
 
+export async function misViajes(token) {
+  const respuesta = await pedir(`${API_URL}/viajes`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function unirseAViaje(codigo, token) {
+  const respuesta = await pedir(`${API_URL}/viajes/unirse`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ codigo }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function verViajeGrupal(idGrupo, token) {
+  const respuesta = await pedir(`${API_URL}/viajes-grupales/${idGrupo}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
 // Si FastAPI rechaza los datos antes de llegar al controlador, viene una lista.
 
 function errorDelBackend(datos) {

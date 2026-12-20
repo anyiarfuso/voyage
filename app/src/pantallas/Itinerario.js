@@ -26,7 +26,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
           </Pressable>
           <View style={{ flex: 1, marginLeft: 12 }}>
             <Text style={estilos.titulo}>{viaje.ciudad}</Text>
-            <Text style={estilos.subtitulo}>{rangoCorto(primerDia.fecha, ultimoDia.fecha)} · Individual</Text>
+            <Text style={estilos.subtitulo}>{rangoCorto(primerDia.fecha, ultimoDia.fecha)} · {viaje.tipo || "Individual"}</Text>
           </View>
         </View>
 

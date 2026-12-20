@@ -13,7 +13,7 @@ import { colores, fuentes } from "../tema";
 const PRESUPUESTOS = ["Bajo", "Medio", "Alto"];
 
 
-export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarError, onPerfil, onGrupoCreado  }) {
+export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarError, onPerfil, onGrupoCreado, onMisViajes }) {
   const [ciudad, setCiudad] = useState(null);
   const [fechaInicio, setFechaInicio] = useState(null);
   const [fechaFin, setFechaFin] = useState(null);
@@ -67,9 +67,9 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
       <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
         {/* encabezado */}
         <View style={estilos.encabezado}>
-          <View style={estilos.botonRedondo}>
+          <Pressable style={estilos.botonRedondo} onPress={onMisViajes}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
-          </View>
+          </Pressable>
           <Text style={estilos.titulo}>Nuevo viaje</Text>
           <Pressable style={[estilos.botonRedondo, { marginLeft: "auto" }]} onPress={onPerfil}>
             <Feather name="user" size={20} color={colores.texto} />

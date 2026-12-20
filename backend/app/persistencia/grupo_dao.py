@@ -89,3 +89,101 @@ class GrupoDao:
                 return grupo
         finally:
             conexion.close()
+
+    
+    def listar_viajes(self, id_usuario):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT i.id_itinerario, i.fecha_inicio, i.fecha_fin, i.estado, c.nombre_ciudad, "
+                    "g.id_grupo, g.nombre_grupo, "
+                    "(SELECT COUNT(*) FROM DIA_ITINERARIO d WHERE d.id_itinerario = i.id_itinerario) AS cant_dias, "
+                    "(SELECT COUNT(*) FROM DIA_ACT da WHERE da.id_itinerario = i.id_itinerario) AS cant_actividades, "
+                    "(SELECT COUNT(*) FROM DIA_ACT da WHERE da.id_itinerario = i.id_itinerario "
+                    " AND da.estado = 'En votación') AS en_votacion "
+                    "FROM ITINERARIOS i JOIN CIUDADES c ON c.id_ciudad = i.id_ciudad "
+                    "LEFT JOIN GRUPO_VIAJE g ON g.id_itinerario = i.id_itinerario "
+                    "WHERE (g.id_grupo IS NULL AND i.id_usuario_creador = %s) "
+                    "OR g.id_grupo IN (SELECT id_grupo FROM GRUPOS_USUARIO WHERE id_usuario = %s) "
+                    "ORDER BY i.fecha_inicio, i.id_itinerario",
+                    (id_usuario, id_usuario),
+                )
+                viajes = cursor.fetchall()
+                grupos = [v["id_grupo"] for v in viajes if v["id_grupo"] is not None]
+                integrantes = {}
+                if grupos:
+                    marcas = ", ".join(["%s"] * len(grupos))
+                    cursor.execute(
+                        "SELECT gu.id_grupo, u.nombre_completo FROM GRUPOS_USUARIO gu "
+                        f"JOIN USUARIOS u ON u.id_usuario = gu.id_usuario WHERE gu.id_grupo IN ({marcas}) "
+                        "ORDER BY gu.id_usuario = gu.id_usuario_creador DESC, u.nombre_completo",
+                        grupos,
+                    )
+                    for f in cursor.fetchall():
+                        integrantes.setdefault(f["id_grupo"], []).append(f["nombre_completo"])
+                for v in viajes:
+                    v["integrantes"] = integrantes.get(v["id_grupo"], [])
+                return viajes
+        finally:
+            conexion.close()
+
+    def get_por_codigo(self, codigo):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT g.id_grupo, g.nombre_grupo, i.fecha_fin, i.estado, i.id_usuario_creador "
+                    "FROM GRUPO_VIAJE g JOIN ITINERARIOS i ON i.id_itinerario = g.id_itinerario "
+                    "WHERE g.codigo_invitacion = %s",
+                    (codigo,),
+                )
+                return cursor.fetchone()
+        finally:
+            conexion.close()
+
+    def es_integrante(self, id_grupo, id_usuario):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT 1 FROM GRUPOS_USUARIO WHERE id_grupo = %s AND id_usuario = %s", (id_grupo, id_usuario)
+                )
+                return cursor.fetchone() is not None
+        finally:
+            conexion.close()
+
+    def unirse(self, id_grupo, id_usuario, id_creador, titulo, mensaje, fecha):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO GRUPOS_USUARIO (id_grupo, id_usuario, id_usuario_creador) VALUES (%s, %s, %s)",
+                    (id_grupo, id_usuario, id_creador),
+                )
+                cursor.execute("SELECT COUNT(*) AS cantidad FROM GRUPOS_USUARIO WHERE id_grupo = %s", (id_grupo,))
+                cantidad = cursor.fetchone()["cantidad"]
+                cursor.execute(
+                    "SELECT t.id_tipo FROM TIPOS_NOTIFICACION t "
+                    "LEFT JOIN CONFIG_NOTIF c ON c.id_tipo = t.id_tipo AND c.id_usuario = %s "
+                    "WHERE t.nombre = 'Cambios en el itinerario' AND t.destinatario = 'Viajero' "
+                    "AND COALESCE(c.activa, TRUE) = TRUE",
+                    (id_creador,),
+                )
+                tipo = cursor.fetchone()
+                if tipo is not None:
+                    cursor.execute(
+                        "INSERT INTO NOTIFICACIONES (titulo, mensaje, fecha_hora, leida, id_usuario, id_tipo) "
+                        "VALUES (%s, %s, %s, FALSE, %s, %s)",
+                        (titulo, mensaje.format(cantidad=cantidad), fecha, id_creador, tipo["id_tipo"]),
+                    )
+            conexion.commit()
+            return cantidad
+        except pymysql.err.IntegrityError:
+            conexion.rollback()
+            return None
+        except Exception:
+            conexion.rollback()
+            raise
+        finally:
+            conexion.close()
