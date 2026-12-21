@@ -44,6 +44,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
         onIndividual={() => setTipo("Individual")}
         onPerfil={onPerfil}
         onNotificaciones={onNotificaciones}
+        visible={visible}
         onCreado={(grupo) => { setTipo("Individual"); onGrupoCreado(grupo); }}
       />
     );
@@ -389,7 +390,7 @@ function aPesos(monto) {
   return `$ ${Math.round(monto).toLocaleString("es-AR")}`;
 }
 
-function FormularioGrupal({ token, onIndividual, onPerfil, onNotificaciones, onCreado }) {
+function FormularioGrupal({ token, onIndividual, onPerfil, onNotificaciones, onCreado, visible }) {
   const [nombre, setNombre] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [ciudad, setCiudad] = useState(null);
