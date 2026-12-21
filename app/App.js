@@ -15,6 +15,7 @@ import PromocionesComercio from "./src/pantallas/PromocionesComercio";
 import CanjesComercio from "./src/pantallas/CanjesComercio";
 import BandejaNotificaciones from "./src/pantallas/BandejaNotificaciones";
 import MisCupones from "./src/pantallas/MisCupones";
+import ItinerarioCompartido from "./src/pantallas/ItinerarioCompartido";
 import InvitarPersonas from "./src/pantallas/InvitarPersonas";
 import RegistrarUsuario from "./src/pantallas/RegistrarUsuario";
 import Generando from "./src/pantallas/Generando";
@@ -68,6 +69,7 @@ export default function App() {
   const [volverDePreferencias, setVolverDePreferencias] = useState("nuevo");
   const [grupoCreado, setGrupoCreado] = useState(null);
   const [volverInvitar, setVolverInvitar] = useState(null);
+  const [compartido, setCompartido] = useState(null);
   const [nombreUsuario, setNombreUsuario] = useState("");
   const [formularioAlta, setFormularioAlta] = useState(null);
   const [altaEnviada, setAltaEnviada] = useState(null);
@@ -79,6 +81,16 @@ export default function App() {
       return;
     }
     const parametros = new URLSearchParams(window.location.search);
+    const itinerarioCompartido = parametros.get("itinerario");
+    if (itinerarioCompartido) {
+      setCompartido({
+        codigo: itinerarioCompartido.slice(0, 40),
+        costos: parametros.get("costos") === "1",
+        promociones: parametros.get("promociones") === "1",
+      });
+      setPantalla("compartido");
+      return;
+    }
     const unirse = parametros.get("unirse");
     if (unirse) {
       window.history.replaceState(null, "", "/");
@@ -296,6 +308,15 @@ export default function App() {
             onOlvide={() => setPantalla("recuperar")}
           />
 
+        )}
+
+        {pantalla === "compartido" && (
+          <ItinerarioCompartido
+            codigo={compartido.codigo}
+            costos={compartido.costos}
+            promociones={compartido.promociones}
+            onIngresar={() => { window.history.replaceState(null, "", "/"); setPantalla("login"); }}
+          />
         )}
 
         {pantalla === "registro" && <RegistrarUsuario onVolver={() => setPantalla("login")} />}

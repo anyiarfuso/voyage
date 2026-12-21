@@ -893,3 +893,26 @@ export async function generarPropuestaGrupal(idGrupo, presupuesto, token) {
   }
   return datos;
 }
+
+
+export async function compartirItinerario(idItinerario, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/compartir`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function verItinerarioCompartido(codigo, costos, promociones) {
+  const parametros = new URLSearchParams({ costos: costos ? "true" : "false", promociones: promociones ? "true" : "false" });
+  const respuesta = await pedir(`${API_URL}/compartido/${encodeURIComponent(codigo)}?${parametros}`);
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
