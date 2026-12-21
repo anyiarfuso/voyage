@@ -94,7 +94,8 @@ class ItinerarioDao:
                     "FROM DIA_ACT da JOIN ACTIVIDADES a ON a.id_actividad = da.id_actividad "
                     "JOIN PUNTO_DE_INTERES p ON p.id_poi = a.id_poi "
                     "JOIN CATEGORIAS cat ON cat.id_categoria = p.id_categoria "
-                    "WHERE da.id_itinerario = %s ORDER BY da.fecha, da.orden_secuencia",
+                    "WHERE da.id_itinerario = %s AND (da.estado IS NULL OR da.estado <> 'Rechazada') "
+                    "ORDER BY da.fecha, da.orden_secuencia",
                     (id_itinerario,),
                 )
                 actividades = cursor.fetchall()

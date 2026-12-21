@@ -40,4 +40,6 @@ def test_expira_codigos_de_mas_de_24_horas(cliente, entrar, bd):
 def test_correr_dos_veces_no_cambia_nada(cliente, entrar, bd):
     con_promocion(cliente, entrar, bd)
     ejecutar_tareas()
-    assert ejecutar_tareas() == {"promociones_activadas": 0, "promociones_finalizadas": 0, "canjes_expirados": 0}
+    segunda = ejecutar_tareas()
+    assert set(segunda.values()) == {0}
+    assert "canjes_expirados" in segunda

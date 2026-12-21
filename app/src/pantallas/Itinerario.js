@@ -6,8 +6,9 @@ import HojaAgregarActividad from "../componentes/HojaAgregarActividad";
 import HojaModificarActividad from "../componentes/HojaModificarActividad";
 import HojaProponerActividad from "../componentes/HojaProponerActividad";
 import Etiqueta from "../componentes/Etiqueta";
+import VotacionActividad from "../componentes/VotacionActividad";
 
-import { promocionesDelItinerario } from "../api";
+import { promocionesDelItinerario, votacionesDelItinerario } from "../api";
 import { diaCorto, distancia, rangoCorto } from "../formato";
 import { colores, fuentes } from "../tema";
 
@@ -19,6 +20,20 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
   const [proponiendo, setProponiendo] = useState(false);
   const editable = confirmado && propuesta.puede_modificar;
   const [promociones, setPromociones] = useState({});
+  const [votaciones, setVotaciones] = useState({});
+  const [votando, setVotando] = useState(null);
+
+  function cargarVotaciones() {
+    if (!confirmado || !idItinerario || !propuesta.es_grupal) {
+      setVotaciones({});
+      return;
+    }
+    votacionesDelItinerario(idItinerario, token)
+      .then((lista) => setVotaciones(Object.fromEntries(lista.map((v) => [v.id_actividad, v]))))
+      .catch(() => setVotaciones({}));
+  }
+
+  useEffect(cargarVotaciones, [confirmado, idItinerario]);
 
   useEffect(() => {
     if (!confirmado || !idItinerario) {
@@ -100,10 +115,15 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
                 {i < dia.actividades.length - 1 && <View style={estilos.linea} />}
                 <View style={estilos.punto} />
               </View>
-              <Pressable style={estilos.tarjeta} disabled={!editable} onPress={() => setElegida(a)}>
+              <Pressable style={estilos.tarjeta} disabled={!editable && !votaciones[a.id_actividad]} onPress={() => (votaciones[a.id_actividad] ? setVotando(a.id_actividad) : setElegida(a))}>
                 <Text style={estilos.horario}>{a.hora_inicio_prevista} – {a.hora_fin_prevista}</Text>
                 <Text style={estilos.nombre}>{a.nombre}</Text>
                 {!!a.estado && <View style={estilos.estado}><Etiqueta texto={a.estado} /></View>}
+                {!!votaciones[a.id_actividad] && (
+                  <Text style={estilos.votos}>
+                    {votaciones[a.id_actividad].recuento.a_favor} a favor · {votaciones[a.id_actividad].recuento.en_contra} en contra · cierra el {votaciones[a.id_actividad].fecha_cierre_votacion.slice(8, 10)}/{votaciones[a.id_actividad].fecha_cierre_votacion.slice(5, 7)} a las {votaciones[a.id_actividad].fecha_cierre_votacion.slice(11, 16)} · Tocá para votar
+                  </Text>
+                )}
                 {!!a.descripcion && <Text style={estilos.descripcion}>{a.descripcion}</Text>}
                 {(promociones[a.id_actividad] || []).map((p) => (
                   <Pressable key={`${p.cuit}-${p.id_promocion}`} style={estilos.promo} onPress={() => onPromocion(p, `Día ${dia.dia} · ${a.hora_inicio_prevista}`)}>
@@ -144,7 +164,15 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
         idItinerario={idItinerario}
         token={token}
         onCerrar={() => setProponiendo(false)}
-        onActualizado={onDiaActualizado}
+        onActualizado={(d) => { onDiaActualizado(d); cargarVotaciones(); }}
+        onSesionVencida={onSesionVencida}
+      />
+      <VotacionActividad
+        idItinerario={idItinerario}
+        idActividad={votando}
+        token={token}
+        onCerrar={() => setVotando(null)}
+        onVotado={cargarVotaciones}
         onSesionVencida={onSesionVencida}
       />
       <HojaModificarActividad
@@ -204,6 +232,7 @@ function Traslado({ traslado }) {
 }
 
 const estilos = StyleSheet.create({
+  votos: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 6 },
   pantalla: { flex: 1, backgroundColor: colores.fondo },
   contenido: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24 },
   encabezado: { flexDirection: "row", alignItems: "center", marginBottom: 18 },

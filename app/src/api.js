@@ -844,3 +844,39 @@ function errorDelBackend(datos) {
   }
   return { codigo: "datos", mensaje: "Revisá los datos ingresados", opciones: null };
 }
+
+
+export async function votacionesDelItinerario(idItinerario, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/votaciones`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function panelVotacion(idItinerario, idActividad, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/votaciones/${idActividad}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function registrarVoto(idItinerario, idActividad, valorVoto, comentario, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/votaciones/${idActividad}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ valor_voto: valorVoto, comentario }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}

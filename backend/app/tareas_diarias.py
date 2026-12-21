@@ -3,17 +3,20 @@ import logging
 from datetime import datetime, timedelta
 
 from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO
+from app.controladores.controlador_registrar_voto import ControladorRegistrarVoto
 from app.persistencia.tareas_dao import TareasDao
 
 CADA_CUANTO = timedelta(hours=1)
 
 registro = logging.getLogger("voyage.tareas")
+votaciones = ControladorRegistrarVoto()
 tareas_dao = TareasDao()
 
 
 def ejecutar_tareas(ahora=None):
     ahora = ahora or datetime.now()
     resultado = {}
+    resultado.update(votaciones.cerrar_vencidas(ahora))
     resultado.update(tareas_dao.actualizar_promociones(ahora.date()))
     resultado.update(tareas_dao.expirar_canjes(ahora - VALIDEZ_CODIGO))
     return resultado
