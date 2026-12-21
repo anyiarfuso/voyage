@@ -916,3 +916,13 @@ export async function verItinerarioCompartido(codigo, costos, promociones) {
   }
   return datos;
 }
+
+export async function exportarPdf(idItinerario, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/pdf`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!respuesta.ok) {
+    throw errorDelBackend(await respuesta.json());
+  }
+  return await respuesta.blob();
+}

@@ -8,5 +8,6 @@ bcrypt
 pyjwt
 python-multipart
 pillow
+reportlab
 pytest
 httpx

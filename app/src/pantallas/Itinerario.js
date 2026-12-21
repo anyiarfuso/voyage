@@ -8,6 +8,7 @@ import HojaProponerActividad from "../componentes/HojaProponerActividad";
 import Etiqueta from "../componentes/Etiqueta";
 import VotacionActividad from "../componentes/VotacionActividad";
 import HojaCompartir from "../componentes/HojaCompartir";
+import ExportarPdf from "../componentes/ExportarPdf";
 
 import { promocionesDelItinerario, votacionesDelItinerario } from "../api";
 import { diaCorto, distancia, rangoCorto } from "../formato";
@@ -24,6 +25,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
   const [votaciones, setVotaciones] = useState({});
   const [votando, setVotando] = useState(null);
   const [compartiendo, setCompartiendo] = useState(false);
+  const [exportando, setExportando] = useState(false);
 
   function cargarVotaciones() {
     if (!confirmado || !idItinerario || !propuesta.es_grupal) {
@@ -60,6 +62,11 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
             <Text style={estilos.titulo}>{viaje.ciudad}</Text>
             <Text style={estilos.subtitulo}>{rangoCorto(primerDia.fecha, ultimoDia.fecha)} · {viaje.tipo || "Individual"}</Text>
           </View>
+          {confirmado && !!idItinerario && (
+            <Pressable style={[estilos.botonRedondo, { marginRight: 8 }]} onPress={() => setExportando(true)} accessibilityLabel="Exportar PDF">
+              <Feather name="file-text" size={18} color={colores.texto} />
+            </Pressable>
+          )}
           {confirmado && !!idItinerario && (
             <Pressable style={estilos.botonRedondo} onPress={() => setCompartiendo(true)} accessibilityLabel="Compartir itinerario">
               <Feather name="share-2" size={18} color={colores.texto} />
@@ -180,6 +187,14 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
         token={token}
         onCerrar={() => setProponiendo(false)}
         onActualizado={(d) => { onDiaActualizado(d); cargarVotaciones(); }}
+        onSesionVencida={onSesionVencida}
+      />
+      <ExportarPdf
+        visible={exportando}
+        idItinerario={idItinerario}
+        titulo={viaje.ciudad}
+        token={token}
+        onCerrar={() => setExportando(false)}
         onSesionVencida={onSesionVencida}
       />
       <HojaCompartir
