@@ -39,7 +39,7 @@ import GastosGrupo from "./src/pantallas/GastosGrupo";
 import AgregarGasto from "./src/pantallas/AgregarGasto";
 import CuentasViaje from "./src/pantallas/CuentasViaje";
 
-import { confirmarPropuesta, generarPropuesta, misViajes, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
+import { confirmarPropuesta, generarPropuesta, generarPropuestaGrupal, misViajes, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
 import { useMedidas } from "./src/medidas";
@@ -67,6 +67,7 @@ export default function App() {
   const [tokenRecuperacion, setTokenRecuperacion] = useState(null);
   const [volverDePreferencias, setVolverDePreferencias] = useState("nuevo");
   const [grupoCreado, setGrupoCreado] = useState(null);
+  const [volverInvitar, setVolverInvitar] = useState(null);
   const [nombreUsuario, setNombreUsuario] = useState("");
   const [formularioAlta, setFormularioAlta] = useState(null);
   const [altaEnviada, setAltaEnviada] = useState(null);
@@ -187,6 +188,40 @@ export default function App() {
       }
     }
   }
+
+  async function abrirInvitacion() {
+    try {
+      setGrupoCreado(await verViajeGrupal(gastos.idGrupo, sesion.token_sesion));
+      setVolverInvitar("itinerario");
+      setPantalla("invitar");
+    } catch (e) {
+      if (e.codigo === "sesion") {
+        volverAlLogin(e.mensaje);
+      } else {
+        avisar("Viaje grupal", e.mensaje);
+      }
+    }
+  }
+
+  async function alGenerarGrupal(presupuesto) {
+    const grupo = grupoCreado;
+    setViaje({ ciudad: grupo.nombre_grupo, fechas: rangoDeFechas(grupo.fecha_inicio, grupo.fecha_fin), presupuesto, tipo: "Grupal" });
+    setGastos({ idGrupo: grupo.id_grupo, volverA: "itinerario" });
+    setPantalla("generando");
+    try {
+      setPropuesta(await generarPropuestaGrupal(grupo.id_grupo, presupuesto, sesion.token_sesion));
+      setConfirmado(false);
+      setPantalla("itinerario");
+    } catch (error) {
+      if (error.codigo === "sesion") {
+        volverAlLogin(error.mensaje);
+        return;
+      }
+      avisar("No se pudo generar el itinerario", error.mensaje);
+      setPantalla("invitar");
+    }
+  }
+
   async function alGenerar(solicitud, nombreCiudad) {
     setGastos(null);
     setDesdeViajes(false);
@@ -379,9 +414,10 @@ export default function App() {
         {pantalla === "invitar" && (
           <InvitarPersonas
             grupo={grupoCreado}
-            onVolver={() => setPantalla(desdeViajes ? "misViajes" : "nuevo")}
-            textoVolver={desdeViajes ? "Volver a Mis viajes" : null}
+            onVolver={() => { setPantalla(volverInvitar || (desdeViajes ? "misViajes" : "nuevo")); setVolverInvitar(null); }}
+            textoVolver={volverInvitar ? "Volver al itinerario" : desdeViajes ? "Volver a Mis viajes" : null}
             onGastos={() => { setGastos({ idGrupo: grupoCreado.id_grupo, volverA: "invitar" }); setPantalla("gastos"); }}
+            onGenerar={volverInvitar ? null : alGenerarGrupal}
           />
         )}
         {pantalla === "gastos" && (
@@ -417,7 +453,7 @@ export default function App() {
             codigoInicial={codigoInvitacion}
             onVolver={() => setPantalla("nuevo")}
             onAbrirViaje={abrirViaje}
-            onAbrirGrupo={(grupo) => { setCodigoInvitacion(""); setGrupoCreado(grupo); setDesdeViajes(true); setPantalla("invitar"); }}
+            onAbrirGrupo={(grupo) => { setCodigoInvitacion(""); abrirNotificacion(`grupo:${grupo.id_grupo}`); }}
             onSesionVencida={volverAlLogin}
           />
         )}
@@ -431,13 +467,14 @@ export default function App() {
             confirmado={confirmado}
             confirmando={confirmando}
             onConfirmar={alConfirmar}
-            onEditar={() => setPantalla("nuevo")}
+            onEditar={() => setPantalla(viaje?.tipo === "Grupal" ? "invitar" : "nuevo")}
             onTerminar={() => setPantalla(desdeViajes ? "misViajes" : "nuevo")}
             token={sesion?.token_sesion}
             idItinerario={idItinerario}
             onDiaActualizado={(dia) => setPropuesta({ ...propuesta, dias: propuesta.dias.map((d) => (d.fecha === dia.fecha ? { ...dia, titulo: d.titulo } : d)) })}
             onPromocion={(promo, enItinerario) => { setPromocionElegida({ promo, enItinerario }); setPantalla("promocion"); }}
             onGastos={confirmado && viaje?.tipo === "Grupal" && gastos ? () => setPantalla("gastos") : null}
+            onInvitar={confirmado && viaje?.tipo === "Grupal" && gastos ? abrirInvitacion : null}
             onSesionVencida={volverAlLogin}
           />
         )}

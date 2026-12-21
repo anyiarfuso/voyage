@@ -13,7 +13,7 @@ import { diaCorto, distancia, rangoCorto } from "../formato";
 import { colores, fuentes } from "../tema";
 
 
-export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida, onPromocion, onGastos }) {
+export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida, onPromocion, onGastos, onInvitar }) {
   const [indiceDia, setIndiceDia] = useState(0);
   const [elegida, setElegida] = useState(null);
   const [agregando, setAgregando] = useState(false);
@@ -84,6 +84,14 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
           <Pressable style={estilos.gastos} onPress={onGastos}>
             <Feather name="dollar-sign" size={18} color={colores.bordo} />
             <Text style={estilos.textoGastos}>Gastos del grupo</Text>
+            <Feather name="chevron-right" size={20} color={colores.textoSuave} />
+          </Pressable>
+        )}
+
+        {!!onInvitar && (
+          <Pressable style={estilos.gastos} onPress={onInvitar}>
+            <Feather name="user-plus" size={18} color={colores.bordo} />
+            <Text style={estilos.textoGastos}>Integrantes e invitación</Text>
             <Feather name="chevron-right" size={20} color={colores.textoSuave} />
           </Pressable>
         )}

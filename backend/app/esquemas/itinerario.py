@@ -10,3 +10,6 @@ class SolicitudItinerario(BaseModel):
     fecha_inicio: date
     fecha_fin: date
     presupuesto_maximo: Literal["Bajo", "Medio", "Alto"]
+
+class SolicitudItinerarioGrupal(BaseModel):
+    presupuesto_maximo: Literal["Bajo", "Medio", "Alto"]

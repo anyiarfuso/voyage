@@ -42,7 +42,8 @@ class ControladorItinerario:
         self.api_mapas = ApiMapas()
         self.api_guia = ApiGuiaViaje()
         self.motor_ia = MotorIA()
-        self.propuestas_pendientes = {}  
+        self.propuestas_pendientes = {}
+        self.propuestas_grupales = {}  
 
     def generar_propuesta(self, id_usuario, id_ciudad, f_ini, f_fin, presupuesto):
  
@@ -100,6 +101,19 @@ class ControladorItinerario:
             "dias": [self.detalle_dia(dia, d) for dia, d in zip(itinerario.dias, datos_opt)],
         }
 
+    def generar_propuesta_grupal(self, id_usuario, id_grupo, presupuesto):
+        grupo = self.itinerario_dao.get_itinerario_de_grupo(id_grupo)
+        if grupo is None:
+            raise ErrorCasoDeUso("grupo", "El viaje grupal no existe")
+        if grupo["id_usuario_creador"] != id_usuario:
+            raise ErrorCasoDeUso("permiso", "Solo quien creó el viaje puede generar el itinerario (RN18)")
+        if grupo["estado"] != "Pendiente" or grupo["cant_dias"] > 0:
+            raise ErrorCasoDeUso("generado", "El viaje grupal ya tiene un itinerario")
+        propuesta = self.generar_propuesta(id_usuario, grupo["id_ciudad"], grupo["fecha_inicio"],
+                                           grupo["fecha_fin"], presupuesto)
+        self.propuestas_grupales[propuesta["id_propuesta"]] = grupo["id_itinerario"]
+        return propuesta
+
     def detalle_dia(self, dia, datos_dia):
         """detalle-dia: fecha + distancia_total_recorrida + tiempo_total_traslado + actividades."""
         return {
@@ -126,7 +140,15 @@ class ControladorItinerario:
         if itinerario is None or itinerario.id_usuario_creador != id_usuario:
             raise ErrorCasoDeUso("propuesta", "La propuesta no existe o ya fue confirmada")
         itinerario.set_estado("Confirmado")
-        self.itinerario_dao.save(itinerario)
+        id_grupal = self.propuestas_grupales.get(id_propuesta)
+        if id_grupal is None:
+            self.itinerario_dao.save(itinerario)
+        elif not self.itinerario_dao.guardar_en_grupo(itinerario, id_grupal):
+            del self.propuestas_pendientes[id_propuesta]
+            del self.propuestas_grupales[id_propuesta]
+            raise ErrorCasoDeUso("generado", "El viaje grupal ya tiene un itinerario")
+        else:
+            del self.propuestas_grupales[id_propuesta]
         del self.propuestas_pendientes[id_propuesta]
         return {"id_itinerario": itinerario.id_itinerario,
                 "estado": itinerario.estado,

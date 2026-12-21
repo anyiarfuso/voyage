@@ -52,6 +52,66 @@ class ItinerarioDao:
             conexion.close()
 
     
+    def get_itinerario_de_grupo(self, id_grupo):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT i.id_itinerario, i.fecha_inicio, i.fecha_fin, i.estado, i.id_ciudad, i.id_usuario_creador, "
+                    "(SELECT COUNT(*) FROM DIA_ITINERARIO d WHERE d.id_itinerario = i.id_itinerario) AS cant_dias "
+                    "FROM GRUPO_VIAJE g JOIN ITINERARIOS i ON i.id_itinerario = g.id_itinerario "
+                    "WHERE g.id_grupo = %s",
+                    (id_grupo,),
+                )
+                return cursor.fetchone()
+        finally:
+            conexion.close()
+
+    def guardar_en_grupo(self, itinerario, id_itinerario):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT estado FROM ITINERARIOS WHERE id_itinerario = %s FOR UPDATE",
+                    (id_itinerario,),
+                )
+                actual = cursor.fetchone()
+                cursor.execute("SELECT 1 FROM DIA_ITINERARIO WHERE id_itinerario = %s LIMIT 1", (id_itinerario,))
+                if actual is None or actual["estado"] != "Pendiente" or cursor.fetchone() is not None:
+                    conexion.rollback()
+                    return False
+                cursor.execute(
+                    "UPDATE ITINERARIOS SET presupuesto_maximo = %s, estado = %s WHERE id_itinerario = %s",
+                    (itinerario.presupuesto_maximo, itinerario.estado, id_itinerario),
+                )
+                itinerario.id_itinerario = id_itinerario
+                for dia in itinerario.dias:
+                    cursor.execute(
+                        "INSERT INTO DIA_ITINERARIO (id_itinerario, fecha, distancia_total_recorrida, tiempo_total_traslado, dia) "
+                        "VALUES (%s, %s, %s, %s, %s)",
+                        (id_itinerario, dia.fecha, dia.distancia_total_recorrida, dia.tiempo_total_traslado, dia.dia),
+                    )
+                    for dia_act in dia.actividades:
+                        actividad = dia_act.actividad
+                        cursor.execute(
+                            "INSERT INTO ACTIVIDADES (descripcion, id_poi) VALUES (%s, %s)",
+                            (actividad.descripcion, actividad.poi.id_poi),
+                        )
+                        actividad.id_actividad = cursor.lastrowid
+                        cursor.execute(
+                            "INSERT INTO DIA_ACT (id_itinerario, fecha, id_actividad, orden_secuencia, "
+                            "hora_inicio_prevista, hora_fin_prevista) VALUES (%s, %s, %s, %s, %s, %s)",
+                            (id_itinerario, dia.fecha, actividad.id_actividad, dia_act.orden_secuencia,
+                             dia_act.hora_inicio_prevista, dia_act.hora_fin_prevista),
+                        )
+            conexion.commit()
+            return True
+        except Exception:
+            conexion.rollback()
+            raise
+        finally:
+            conexion.close()
+
     def get_itinerario(self, id_itinerario):
         conexion = obtener_conexion()
         try:

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
@@ -21,7 +22,8 @@ function fechaLarga(iso) {
   return `${fecha.getDate()} de ${MESES[fecha.getMonth()]}`;
 }
 
-export default function InvitarPersonas({ grupo, onVolver, textoVolver, onGastos }) {
+export default function InvitarPersonas({ grupo, onVolver, textoVolver, onGastos, onGenerar }) {
+  const [presupuesto, setPresupuesto] = useState("Medio");
   const dias = cantidadDeDias(grupo.fecha_inicio, grupo.fecha_fin);
   const detalle = [grupo.descripcion, `${grupo.nombre_ciudad}`, `${dias} ${dias === 1 ? "día" : "días"}`].filter(Boolean).join(" · ");
 
@@ -85,6 +87,28 @@ export default function InvitarPersonas({ grupo, onVolver, textoVolver, onGastos
           </View>
         </View>
 
+        {!!onGenerar && (
+          <View style={estilos.tarjetaItinerario}>
+            <Text style={estilos.tituloSeccion}>Itinerario del viaje</Text>
+            {grupo.soy_creador ? (
+              <>
+                <Text style={estilos.textoItinerario}>Todavía no tiene itinerario. Elegí el presupuesto y la IA lo arma con tus preferencias.</Text>
+                <View style={estilos.chips}>
+                  {["Bajo", "Medio", "Alto"].map((opcion) => (
+                    <Pressable key={opcion} style={[estilos.chip, presupuesto === opcion && estilos.chipActivo]} onPress={() => setPresupuesto(opcion)}>
+                      <Text style={[estilos.textoChip, presupuesto === opcion && { color: colores.sobreBordo }]}>{opcion}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <Pressable style={[estilos.botonPrimario, { marginTop: 14 }]} onPress={() => onGenerar(presupuesto)}>
+                  <Text style={estilos.textoBotonPrimario}>Generar itinerario</Text>
+                </Pressable>
+              </>
+            ) : (
+              <Text style={estilos.textoItinerario}>Todavía no tiene itinerario. Lo genera quien creó el viaje.</Text>
+            )}
+          </View>
+        )}
         <View style={estilos.filaEntre}>
           <Text style={estilos.tituloSeccion}>Integrantes</Text>
           <Text style={estilos.cantidad}>
@@ -156,6 +180,9 @@ const estilos = StyleSheet.create({
     borderRadius: 17, borderWidth: 1, borderColor: colores.bordo,
   },
   textoChip: { fontFamily: fuentes.negrita, fontSize: 13.5, color: colores.bordo },
+  chipActivo: { backgroundColor: colores.bordo },
+  tarjetaItinerario: { padding: 18, borderRadius: 20, marginBottom: 22, backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde },
+  textoItinerario: { fontFamily: fuentes.normal, fontSize: 13, lineHeight: 19, color: colores.textoSuave, marginTop: 4, marginBottom: 12 },
   filaEntre: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },
   tituloSeccion: { fontFamily: fuentes.titulo, fontSize: 18, color: colores.texto },
   cantidad: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave },

@@ -64,13 +64,13 @@ class GrupoDao:
             with conexion.cursor() as cursor:
                 cursor.execute(
                     "SELECT g.id_grupo, g.nombre_grupo, g.descripcion, g.codigo_invitacion, g.presupuesto_medio, "
-                    "i.id_itinerario, i.fecha_inicio, i.fecha_fin, c.nombre_ciudad, c.pais "
+                    "i.id_itinerario, i.fecha_inicio, i.fecha_fin, c.nombre_ciudad, c.pais, (i.id_usuario_creador = %s) AS soy_creador "
                     "FROM GRUPO_VIAJE g "
                     "JOIN ITINERARIOS i ON i.id_itinerario = g.id_itinerario "
                     "JOIN CIUDADES c ON c.id_ciudad = i.id_ciudad "
                     "JOIN GRUPOS_USUARIO yo ON yo.id_grupo = g.id_grupo AND yo.id_usuario = %s "
                     "WHERE g.id_grupo = %s",
-                    (id_usuario, id_grupo),
+                    (id_usuario, id_usuario, id_grupo),
                 )
                 grupo = cursor.fetchone()
                 if grupo is None:

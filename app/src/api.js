@@ -880,3 +880,16 @@ export async function registrarVoto(idItinerario, idActividad, valorVoto, coment
   }
   return datos;
 }
+
+export async function generarPropuestaGrupal(idGrupo, presupuesto, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/propuesta-grupal/${idGrupo}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ presupuesto_maximo: presupuesto }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
