@@ -62,7 +62,7 @@ class ControladorItinerario:
         self.actualizar_pois_si_vencidos(id_ciudad)
 
         pois = self.poi_dao.get_pois_por_preferencias(id_ciudad, id_usuario)
-        if len(pois) < 4 * cant_dias:
+        if len(pois) < min(4 * cant_dias, MAX_CANDIDATOS):
             raise ErrorCasoDeUso("1.c", "No hay POIs suficientes para esta ciudad")
 
         candidatos = self.elegir_candidatos(pois)

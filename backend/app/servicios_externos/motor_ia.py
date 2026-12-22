@@ -38,15 +38,15 @@ class MotorIA:
         return datos_opt
 
     def _reparto(self, pois, cant_dias):
-        por_dia = max(4, min(7, len(pois) // cant_dias))
+        por_dia = max(1, min(7, len(pois) // cant_dias))
         gastronomia = sum(1 for p in pois if p.categoria == "Gastronomía")
-        hay_comidas = gastronomia >= 2 * cant_dias           
-        hay_bares = sum(1 for p in pois if p.categoria == "Vida nocturna") >= cant_dias 
-        manana = 2
+        hay_comidas = gastronomia >= 2 * cant_dias and por_dia >= 4
+        hay_bares = sum(1 for p in pois if p.categoria == "Vida nocturna") >= cant_dias
+        manana = 2 if por_dia >= 3 else 1
         comidas = 2 if hay_comidas else 0
-        noche = 1 if hay_bares or not hay_comidas else 0       
+        noche = 1 if (hay_bares or not hay_comidas) and por_dia - manana - comidas >= 1 else 0
         tarde = max(0, por_dia - manana - comidas - noche)
-        return {"manana": manana, "tarde": tarde, "noche": noche, "comidas": hay_comidas}
+        return {"manana": manana, "tarde": tarde, "noche": noche, "comidas": hay_comidas, "por_dia": por_dia}
 
     def _armar_prompt(self, pois, geo_datos, presupuesto, cant_dias, reparto, comida_tipica):
         lugares = [{"id": p.id_poi, "nombre": p.nombre, "categoria": p.categoria,
@@ -144,8 +144,10 @@ Respondé solo con JSON con esta forma (los números son ids de la lista):
         if not isinstance(respuesta, dict):
             raise ErrorMotorIA("la IA devolvió un formato inesperado")
         dias = respuesta.get("dias", [])
-        if len(dias) != cant_dias:
-            raise ErrorMotorIA(f"la IA devolvió {len(dias)} días en lugar de {cant_dias}")
+        if not isinstance(dias, list) or not dias:
+            raise ErrorMotorIA("la IA no devolvió ningún día")
+        dias = [d if isinstance(d, dict) else {} for d in dias[:cant_dias]]
+        dias += [{} for _ in range(cant_dias - len(dias))]
 
         usados = set()
         datos_opt = []
@@ -161,24 +163,45 @@ Respondé solo con JSON con esta forma (los números son ids de la lista):
                 for id_poi in ids:
                     poi = por_id.get(id_poi)
                     if poi is None:
-                        raise ErrorMotorIA("la IA nombró un lugar que no está en la lista")
+                        continue
                     es_comida = clave in ("almuerzo", "cena")
                     if es_comida and (poi.id_poi in usados or poi.categoria != "Gastronomía"):
                         poi = self._otro_lugar_para_comer(pois, usados)
                         if poi is None:
-                            raise ErrorMotorIA("no alcanzan los lugares de Gastronomía")
+                            continue
                     elif poi.id_poi in usados:
                         continue 
                     usados.add(poi.id_poi)
                     actividades.append({"poi": poi, "momento": momento,
                                         "descripcion": descripciones.get(str(id_poi), "")})
-            if reparto["comidas"] and (dia.get("almuerzo") is None or dia.get("cena") is None):
-                raise ErrorMotorIA("la IA no puso almuerzo y cena")
-            if not actividades:
-                raise ErrorMotorIA("la IA devolvió un día sin actividades")
             datos_opt.append({"dia": numero, "titulo": dia.get("titulo", ""),
                               "actividades": actividades})
+        self._completar_dias_vacios(datos_opt, pois, usados, reparto)
+        if any(not d["actividades"] for d in datos_opt):
+            raise ErrorMotorIA("no hay lugares suficientes para todos los días")
         return datos_opt
+
+    def _completar_dias_vacios(self, datos_opt, pois, usados, reparto):
+        de_dia = [p for p in pois if p.categoria not in ("Gastronomía", "Vida nocturna")] or list(pois)
+        cantidad = max(1, min(3, reparto["por_dia"]))
+        veces = {p.id_poi: 0 for p in de_dia}
+        for dia in datos_opt:
+            for a in dia["actividades"]:
+                if a["poi"].id_poi in veces:
+                    veces[a["poi"].id_poi] += 1
+        for dia in datos_opt:
+            if dia["actividades"]:
+                continue
+            libres = [p for p in de_dia if p.id_poi not in usados]
+            repetidos = sorted((p for p in de_dia if p.id_poi in usados), key=lambda p: veces[p.id_poi])
+            elegidos = (libres + repetidos)[:cantidad]
+            for i, poi in enumerate(elegidos):
+                usados.add(poi.id_poi)
+                veces[poi.id_poi] += 1
+                dia["actividades"].append({"poi": poi, "momento": "mañana" if i == 0 else "tarde",
+                                           "descripcion": (poi.descripcion or "")[:150]})
+            if not dia["titulo"]:
+                dia["titulo"] = "Recorrido libre por la ciudad"
 
     def _otro_lugar_para_comer(self, pois, usados):
         """El primer lugar de Gastronomía que todavía no se usó (vienen ordenados por relevancia)."""
