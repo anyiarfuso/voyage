@@ -69,7 +69,8 @@ class ControladorRegistrarVoto(ControladorModificarItinerario):
         }
 
     def votar(self, id_usuario, id_itinerario, id_actividad, valor, comentario):
-        self.preparar(id_usuario, id_itinerario)
+        if self.preparar(id_usuario, id_itinerario)["estado"] == "Cancelado":
+            raise ErrorCasoDeUso("precondicion", "El viaje fue cancelado")
         actividad = self.voto_dao.get_actividad(id_itinerario, id_actividad)
         if actividad is None or actividad["estado"] is None:
             raise ErrorCasoDeUso("actividad", "La actividad no está en votación")

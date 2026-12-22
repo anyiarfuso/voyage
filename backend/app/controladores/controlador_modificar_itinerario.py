@@ -50,6 +50,7 @@ class ControladorModificarItinerario:
             "es_grupal": itinerario["id_grupo"] is not None,
             "nombre_grupo": itinerario["nombre_grupo"],
             "puede_modificar": self.motivo_no_modificable(itinerario, id_usuario) is None,
+                        "puede_cancelar": itinerario["estado"] != "Cancelado" and itinerario["fecha_fin"] >= date.today(),
             "dias": [self.detalle_dia(d) for d in dias],
         }
 

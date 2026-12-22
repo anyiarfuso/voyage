@@ -106,7 +106,7 @@ class VotoDao:
                                       "(SELECT v.valor_voto FROM VOTO_ACTIVIDAD v WHERE v.id_actividad = da.id_actividad "
                                       "AND v.id_usuario = i.id_usuario_creador) AS voto_creador "
                                       "FROM DIA_ACT da JOIN ITINERARIOS i ON i.id_itinerario = da.id_itinerario", 1)
-                    + "WHERE da.estado = 'En votación' AND da.fecha_cierre_votacion <= %s",
+                    + "WHERE da.estado = 'En votación' AND da.fecha_cierre_votacion <= %s AND i.estado <> 'Cancelado'",
                     (ahora,),
                 )
                 return cursor.fetchall()

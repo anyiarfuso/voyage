@@ -965,3 +965,26 @@ export async function informeAdmin(filtro, token) {
   }
   return await respuesta.blob();
 }
+
+export async function prepararCancelacion(idItinerario, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/cancelar`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function cancelarViaje(idItinerario, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/cancelar`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}

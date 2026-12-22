@@ -9,13 +9,14 @@ import Etiqueta from "../componentes/Etiqueta";
 import VotacionActividad from "../componentes/VotacionActividad";
 import HojaCompartir from "../componentes/HojaCompartir";
 import ExportarPdf from "../componentes/ExportarPdf";
+import HojaCancelarViaje from "../componentes/HojaCancelarViaje";
 
 import { promocionesDelItinerario, votacionesDelItinerario } from "../api";
 import { diaCorto, distancia, rangoCorto } from "../formato";
 import { colores, fuentes } from "../tema";
 
 
-export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida, onPromocion, onGastos, onInvitar, onClima }) {
+export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida, onPromocion, onGastos, onInvitar, onClima, onCancelado }) {
   const [indiceDia, setIndiceDia] = useState(0);
   const [elegida, setElegida] = useState(null);
   const [agregando, setAgregando] = useState(false);
@@ -26,6 +27,8 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
   const [votando, setVotando] = useState(null);
   const [compartiendo, setCompartiendo] = useState(false);
   const [exportando, setExportando] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
+  const cancelado = propuesta.estado === "Cancelado";
 
   function cargarVotaciones() {
     if (!confirmado || !idItinerario || !propuesta.es_grupal) {
@@ -62,12 +65,12 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
             <Text style={estilos.titulo}>{viaje.ciudad}</Text>
             <Text style={estilos.subtitulo}>{rangoCorto(primerDia.fecha, ultimoDia.fecha)} · {viaje.tipo || "Individual"}</Text>
           </View>
-          {confirmado && !!idItinerario && (
+          {confirmado && !!idItinerario && !cancelado && (
             <Pressable style={[estilos.botonRedondo, { marginRight: 8 }]} onPress={() => setExportando(true)} accessibilityLabel="Exportar PDF">
               <Feather name="file-text" size={18} color={colores.texto} />
             </Pressable>
           )}
-          {confirmado && !!idItinerario && (
+          {confirmado && !!idItinerario && !cancelado && (
             <Pressable style={estilos.botonRedondo} onPress={() => setCompartiendo(true)} accessibilityLabel="Compartir itinerario">
               <Feather name="share-2" size={18} color={colores.texto} />
             </Pressable>
@@ -81,7 +84,14 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
           </View>
         )}
 
-        {confirmado && (
+        {cancelado && (
+          <View style={estilos.cancelado}>
+            <Feather name="x-circle" size={18} color={colores.error} />
+            <Text style={estilos.textoCancelado}>Este viaje fue cancelado</Text>
+          </View>
+        )}
+
+        {confirmado && !cancelado && (
           <View style={estilos.exito}>
             <Feather name="check-circle" size={18} color={colores.sobreBordo} />
             <Text style={estilos.textoExito}>Itinerario confirmado y guardado</Text>
@@ -112,6 +122,14 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
           <Pressable style={estilos.gastos} onPress={onInvitar}>
             <Feather name="user-plus" size={18} color={colores.bordo} />
             <Text style={estilos.textoGastos}>Integrantes e invitación</Text>
+            <Feather name="chevron-right" size={20} color={colores.textoSuave} />
+          </Pressable>
+        )}
+        
+        {confirmado && !!idItinerario && propuesta.puede_cancelar && !!onCancelado && (
+          <Pressable style={estilos.gastos} onPress={() => setCancelando(true)}>
+            <Feather name="x-circle" size={18} color={colores.error} />
+            <Text style={[estilos.textoGastos, { color: colores.error }]}>Cancelar viaje</Text>
             <Feather name="chevron-right" size={20} color={colores.textoSuave} />
           </Pressable>
         )}
@@ -201,6 +219,14 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
         titulo={viaje.ciudad}
         token={token}
         onCerrar={() => setExportando(false)}
+        onSesionVencida={onSesionVencida}
+      />
+      <HojaCancelarViaje
+        visible={cancelando}
+        idItinerario={idItinerario}
+        token={token}
+        onCerrar={() => setCancelando(false)}
+        onCancelado={onCancelado}
         onSesionVencida={onSesionVencida}
       />
       <HojaCompartir
@@ -340,6 +366,8 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
   },
   textoGastos: { flex: 1, fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.texto },
+  cancelado: { flexDirection: "row", alignItems: "center", gap: 8, padding: 14, borderRadius: 16, backgroundColor: "#f3dcd6", marginBottom: 14 },
+  textoCancelado: { fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.error },
   promo: {
     flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", maxWidth: "100%",
     marginTop: 8, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12, backgroundColor: colores.bordo,
