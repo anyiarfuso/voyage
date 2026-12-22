@@ -30,6 +30,7 @@ import BuscarLocal from "./src/pantallas/BuscarLocal";
 import AltaComercio from "./src/pantallas/AltaComercio";
 import SolicitudEnviada from "./src/pantallas/SolicitudEnviada";
 import SolicitudesAlta from "./src/pantallas/SolicitudesAlta";
+import PanelAdmin from "./src/pantallas/PanelAdmin";
 import DetalleSolicitud from "./src/pantallas/DetalleSolicitud";
 import NuevaPromocion from "./src/pantallas/NuevaPromocion";
 import MisViajes from "./src/pantallas/MisViajes";
@@ -146,7 +147,7 @@ export default function App() {
       obtenerDatosPersonales(datos.token_sesion)
         .then((personales) => setNombreUsuario(personales.nombre_completo))
         .catch(() => {});
-      setPantalla({ registrar_comercio: "comercioLocal", validacion_codigos: "comercioPanel", panel_administracion: "adminSolicitudes" }[datos.pantalla]);
+      setPantalla({ registrar_comercio: "comercioLocal", validacion_codigos: "comercioPanel", panel_administracion: "adminPanel" }[datos.pantalla]);
       return;
     }
     const pendientes = {
@@ -206,6 +207,9 @@ export default function App() {
         avisar("Notificaciones", e.mensaje);
       }
     }
+  }
+  function irAdmin(destino) {
+    setPantalla({ Panel: "adminPanel", Solicitudes: "adminSolicitudes" }[destino]);
   }
 
   async function abrirInvitacion() {
@@ -297,7 +301,7 @@ export default function App() {
   }
 
   const fondo = pantalla === "generando" ? colores.bordo : colores.fondo;
-  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "adminSolicitudes", "adminDetalle"].includes(pantalla);
+  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel","adminPanel", "adminSolicitudes", "adminDetalle"].includes(pantalla);
   const acceso = ["login", "registro", "recuperar", "nuevaContrasenia"].includes(pantalla);
   const conPanel = acceso && ancho >= 768;
   const tarjeta = acceso && ancho >= 600 && !conPanel;
@@ -583,6 +587,16 @@ export default function App() {
           <PanelComercio token={sesion.token_sesion} nombre={nombreUsuario} onSesionVencida={volverAlLogin} onIr={irComercio} />
         )}
 
+        {pantalla === "adminPanel" && (
+          <PanelAdmin
+            token={sesion.token_sesion}
+            nombre={nombreUsuario}
+            pendientes={pendientesAdmin}
+            onIr={irAdmin}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+
         {pantalla === "adminSolicitudes" && (
           <SolicitudesAlta
             token={sesion.token_sesion}
@@ -590,6 +604,7 @@ export default function App() {
             onPendientes={setPendientesAdmin}
             onRevisar={(cuit) => { setSolicitudElegida(cuit); setPantalla("adminDetalle"); }}
             onSesionVencida={volverAlLogin}
+            onIr={irAdmin}
           />
         )}
 
@@ -601,6 +616,7 @@ export default function App() {
             pendientes={pendientesAdmin}
             onVolver={() => setPantalla("adminSolicitudes")}
             onSesionVencida={volverAlLogin}
+            onIr={irAdmin}
           />
         )}
 

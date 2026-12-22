@@ -937,3 +937,31 @@ export async function climaDelViaje(idItinerario, token) {
   }
   return datos;
 }
+function consultaPanel(filtro) {
+  const partes = [`periodo=${encodeURIComponent(filtro.periodo)}`];
+  if (filtro.periodo === "rango") {
+    partes.push(`desde=${encodeURIComponent(filtro.desde)}`, `hasta=${encodeURIComponent(filtro.hasta)}`);
+  }
+  return partes.join("&");
+}
+
+export async function panelAdmin(filtro, token) {
+  const respuesta = await pedir(`${API_URL}/admin/panel?${consultaPanel(filtro)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function informeAdmin(filtro, token) {
+  const respuesta = await pedir(`${API_URL}/admin/panel/informe?${consultaPanel(filtro)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!respuesta.ok) {
+    throw errorDelBackend(await respuesta.json());
+  }
+  return await respuesta.blob();
+}

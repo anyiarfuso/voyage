@@ -37,7 +37,7 @@ function Dato({ etiqueta, valor, ultimo }) {
   );
 }
 
-export default function DetalleSolicitud({ token, nombre, cuit, pendientes, onVolver, onSesionVencida }) {
+export default function DetalleSolicitud({ token, nombre, cuit, pendientes, onVolver, onSesionVencida, onIr }) {
   const [solicitud, setSolicitud] = useState(null);
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState(null);
@@ -93,7 +93,7 @@ export default function DetalleSolicitud({ token, nombre, cuit, pendientes, onVo
 
   if (!solicitud) {
     return (
-      <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida}>
+      <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
         {error ? (
           <View style={estilos.error}>
             <Feather name="alert-triangle" size={18} color={colores.error} />
@@ -113,7 +113,7 @@ export default function DetalleSolicitud({ token, nombre, cuit, pendientes, onVo
     : `${solicitud.direccion_fisica}, ${solicitud.nombre_ciudad}`;
 
   return (
-    <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={pendientes}>
+    <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
       <Pressable onPress={onVolver} hitSlop={8}>
         <Text style={estilos.migas}>Solicitudes › Altas comerciales</Text>
       </Pressable>

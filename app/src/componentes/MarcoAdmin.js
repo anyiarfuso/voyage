@@ -22,15 +22,19 @@ function noProgramado(nombre) {
   avisarInfo(nombre, "Es otro caso de uso y todavía no está programado.");
 }
 
-function abrirDestino(destino) {
-  if (destino.startsWith("promocion:")) {
+const NAVEGABLES = ["Panel", "Solicitudes"];
+
+function abrirDestino(destino, onIr) {
+  if (destino === "admin:panel" && onIr) {
+    onIr("Panel");
+  } else if (destino.startsWith("promocion:")) {
     avisarInfo("Promoción reportada", "Moderar una promoción reportada es el CU25 y todavía no está programado.");
   } else if (destino.startsWith("consulta:")) {
     avisarInfo("Consulta de soporte", "Responder consultas de soporte todavía no está programado.");
   }
 }
 
-export default function MarcoAdmin({ nombre, actual, pendientes, children, token, onSesionVencida }) {
+export default function MarcoAdmin({ nombre, actual, pendientes, children, token, onSesionVencida, onIr }) {
   const primerNombre = (nombre || "").split(" ")[0];
   const { menuArriba } = useMedidas();
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -49,7 +53,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
               <Pressable
                 key={item.titulo}
                 style={[estilos.item, activo && estilos.itemActivo]}
-                onPress={() => !activo && noProgramado(item.titulo)}
+                onPress={() => !activo && (onIr && NAVEGABLES.includes(item.titulo) ? onIr(item.titulo) : noProgramado(item.titulo))}
               >
                 <Feather name={item.icono} size={18} color={activo ? colores.sobreBordo : colores.textoSuave} />
                 <Text style={[estilos.textoItem, activo && estilos.textoItemActivo]}>{item.titulo}</Text>
@@ -83,7 +87,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
               <Text style={estilos.voyageArriba}>Voyage</Text>
             </Pressable>
           )}
-          {!!token && <Campanita token={token} onSesionVencida={onSesionVencida} onDestino={abrirDestino} estilo={{ marginRight: 12 }} />}
+          {!!token && <Campanita token={token} onSesionVencida={onSesionVencida} onDestino={(d) => abrirDestino(d, onIr)} estilo={{ marginRight: 12 }} />}
           <View style={estilos.usuario}>
             <View style={estilos.avatarChico}>
               <Text style={estilos.textoAvatarChico}>{iniciales(nombre)}</Text>

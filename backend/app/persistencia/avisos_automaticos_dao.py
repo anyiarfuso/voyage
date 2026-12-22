@@ -128,7 +128,7 @@ class AvisosAutomaticosDao:
             destinatarios = []
             for admin in cursor.fetchall():
                 if notificar(cursor, admin["id_usuario"], "Resumen diario por correo", "Administrador",
-                             "Resumen del día", mensaje, ahora, sin_repetir_desde=inicio_del_dia):
+                             "Resumen del día", mensaje, ahora, "admin:panel", sin_repetir_desde=inicio_del_dia):
                     destinatarios.append(admin)
             return destinatarios, mensaje
         return self._ejecutar(trabajo)

@@ -18,7 +18,7 @@ const FILTROS = [
 
 const ESTADO_CORTO = { "Pendiente de revisión": "Pendiente", "Aprobada": "Aprobada", "Rechazada": "Rechazada" };
 
-export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar, onSesionVencida }) {
+export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar, onSesionVencida, onIr }) {
   const [estado, setEstado] = useState("Pendiente de revisión");
   const [texto, setTexto] = useState("");
   const [datos, setDatos] = useState(null);
@@ -50,7 +50,7 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
   const sinDetalle = ancho < 1100;
 
   return (
-    <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={datos?.pendientes || 0} token={token} onSesionVencida={onSesionVencida}>
+    <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={datos?.pendientes || 0} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
       <Text style={estilos.titulo}>Solicitudes</Text>
       <Text style={estilos.subtitulo}>Altas de comercios aliados y locales que no figuran en el mapa</Text>
 
