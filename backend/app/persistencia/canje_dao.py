@@ -1,4 +1,7 @@
+from datetime import datetime
+
 from app.persistencia.conexion import obtener_conexion
+from app.persistencia.notificador import notificar
 
 SUSCRIPCION_ACTIVA = (
     "EXISTS (SELECT 1 FROM SUSCRIPCION_COMERCIO s WHERE s.cuit = ca.cuit AND s.estado = 'Activa' "
@@ -134,6 +137,9 @@ class CanjeDao:
                     conexion.commit()
                     return "vencido", canje
                 cursor.execute("UPDATE CANJES SET estado_canje = 'Utilizado' WHERE id_canje = %s", (canje["id_canje"],))
+                cursor.execute("SELECT id_usuario_responsable FROM COMERCIOS_ALIADOS WHERE cuit = %s", (cuit,))
+                notificar(cursor, cursor.fetchone()["id_usuario_responsable"], "Cada canje validado", "Comercio",
+                          "Código validado", f"{codigo} · {canje['titulo_promo']}", datetime.now(), "comercio:canjes")
             conexion.commit()
             return "valido", canje
         except Exception:

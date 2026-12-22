@@ -39,6 +39,7 @@ import ReportarPromocion from "./src/pantallas/ReportarPromocion";
 import GastosGrupo from "./src/pantallas/GastosGrupo";
 import AgregarGasto from "./src/pantallas/AgregarGasto";
 import CuentasViaje from "./src/pantallas/CuentasViaje";
+import ClimaViaje from "./src/pantallas/ClimaViaje";
 
 import { confirmarPropuesta, generarPropuesta, generarPropuestaGrupal, misViajes, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
@@ -70,6 +71,7 @@ export default function App() {
   const [grupoCreado, setGrupoCreado] = useState(null);
   const [volverInvitar, setVolverInvitar] = useState(null);
   const [compartido, setCompartido] = useState(null);
+  const [climaDe, setClimaDe] = useState(null);
   const [nombreUsuario, setNombreUsuario] = useState("");
   const [formularioAlta, setFormularioAlta] = useState(null);
   const [altaEnviada, setAltaEnviada] = useState(null);
@@ -182,6 +184,11 @@ export default function App() {
   }
   async function abrirNotificacion(destino) {
     const [tipo, valor] = destino.split(":");
+    if (tipo === "clima") {
+      setClimaDe({ idItinerario: valor, volverA: pantalla });
+      setPantalla("clima");
+      return;
+    }
     if (tipo !== "itinerario" && tipo !== "grupo") return;
     try {
       const viajes = await misViajes(sesion.token_sesion);
@@ -384,7 +391,14 @@ export default function App() {
             onSesionVencida={volverAlLogin}
           />
         )}
-
+        {pantalla === "clima" && (
+          <ClimaViaje
+            idItinerario={climaDe.idItinerario}
+            token={sesion.token_sesion}
+            onVolver={() => setPantalla(climaDe.volverA)}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
         {pantalla === "bandeja" && (
           <BandejaNotificaciones
             token={sesion.token_sesion}
@@ -496,6 +510,7 @@ export default function App() {
             onPromocion={(promo, enItinerario) => { setPromocionElegida({ promo, enItinerario }); setPantalla("promocion"); }}
             onGastos={confirmado && viaje?.tipo === "Grupal" && gastos ? () => setPantalla("gastos") : null}
             onInvitar={confirmado && viaje?.tipo === "Grupal" && gastos ? abrirInvitacion : null}
+            onClima={confirmado && idItinerario ? () => { setClimaDe({ idItinerario, volverA: "itinerario" }); setPantalla("clima"); } : null}
             onSesionVencida={volverAlLogin}
           />
         )}

@@ -59,6 +59,13 @@ class ServicioCorreo:
             )
         self.enviar(mail, f"Tu solicitud de alta fue {resultado.lower()}", cuerpo)
 
+    def enviar_resumen_diario(self, mail, nombre, resumen):
+        cuerpo = (
+            f"Hola {nombre}:\n\n"
+            f"{resumen}\n\n"
+            "Podés revisarlos desde el panel de administración de Voyage.\n"
+        )
+        self.enviar(mail, "Resumen diario de Voyage", cuerpo)
     def enviar(self, mail, asunto, cuerpo):
         if not config.SMTP_USUARIO:
             print(f"\n[CORREO SIMULADO] Para: {mail}\nAsunto: {asunto}\n{cuerpo}", flush=True)

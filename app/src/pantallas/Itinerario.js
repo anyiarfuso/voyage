@@ -15,7 +15,7 @@ import { diaCorto, distancia, rangoCorto } from "../formato";
 import { colores, fuentes } from "../tema";
 
 
-export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida, onPromocion, onGastos, onInvitar }) {
+export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida, onPromocion, onGastos, onInvitar, onClima }) {
   const [indiceDia, setIndiceDia] = useState(0);
   const [elegida, setElegida] = useState(null);
   const [agregando, setAgregando] = useState(false);
@@ -93,7 +93,13 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
           <Dato icono="walk" valor={distancia(dia.distancia_total_recorrida)} detalle={`Día ${dia.dia}`} />
           <Dato icono="clock-outline" valor={`${dia.tiempo_total_traslado} min`} detalle="traslados" />
         </View>
-        
+        {!!onClima && (
+          <Pressable style={estilos.gastos} onPress={onClima}>
+            <MaterialCommunityIcons name="weather-partly-cloudy" size={19} color={colores.bordo} />
+            <Text style={estilos.textoGastos}>Clima del viaje</Text>
+            <Feather name="chevron-right" size={20} color={colores.textoSuave} />
+          </Pressable>
+        )}
         {!!onGastos && (
           <Pressable style={estilos.gastos} onPress={onGastos}>
             <Feather name="dollar-sign" size={18} color={colores.bordo} />

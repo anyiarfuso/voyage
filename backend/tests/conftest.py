@@ -1,6 +1,7 @@
 import os
 import re
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 
 CARPETA_TEMPORAL = tempfile.mkdtemp()
@@ -18,6 +19,7 @@ from pymysql.constants import CLIENT
 from app import config
 from app.controladores import controlador_iniciar_sesion
 from app.main import app
+from app.servicios_externos.api_clima import ApiClima
 from app.servicios_externos.servicio_correo import ServicioCorreo
 
 CARPETA_DB = Path(__file__).resolve().parent.parent / "db"
@@ -89,6 +91,18 @@ def correos(monkeypatch):
     )
     return enviados
 
+@pytest.fixture(autouse=True)
+def clima(monkeypatch):
+    pedidos = []
+
+    def pronostico(self, latitud, longitud, zona_horaria, desde, hasta):
+        pedidos.append((desde, hasta))
+        dias = (hasta - desde).days + 1
+        return [{"fecha": (desde + timedelta(days=i)).isoformat(), "codigo": 61, "maxima": 30.4, "minima": 18.2, "lluvia": 80}
+                for i in range(dias)]
+
+    monkeypatch.setattr(ApiClima, "pronostico", pronostico)
+    return pedidos
 
 @pytest.fixture
 def cliente():

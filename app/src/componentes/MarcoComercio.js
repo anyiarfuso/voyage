@@ -21,6 +21,12 @@ const MENU = [
 export default function MarcoComercio({ nombre, actual, children, onIr, token, onSesionVencida }) {
   const { menuArriba, celular } = useMedidas();
   const [menuAbierto, setMenuAbierto] = useState(false);
+  
+  function abrirDestino(destino) {
+    if (destino === "comercio:panel") onIr?.("Panel");
+    else if (destino === "comercio:canjes") onIr?.("Canjes");
+    else if (destino.startsWith("comercio:promocion")) onIr?.("Promociones");
+  }
   return (
     <View style={[estilos.marco, menuArriba && { flexDirection: "column" }]}>
       {menuArriba && menuAbierto && <Pressable style={estilos.fondoMenu} onPress={() => setMenuAbierto(false)} />}
@@ -70,7 +76,7 @@ export default function MarcoComercio({ nombre, actual, children, onIr, token, o
           {!!token && (
             <BuscadorComercio token={token} onSesionVencida={onSesionVencida} estilo={menuArriba ? estilos.buscadorArriba : estilos.buscador} />
           )}
-          {!!token && <Campanita token={token} onSesionVencida={onSesionVencida} onDestino={(d) => d === "comercio:panel" && onIr?.("Panel")} />}
+          {!!token && <Campanita token={token} onSesionVencida={onSesionVencida} onDestino={abrirDestino} />}
           <View style={estilos.avatarChico}>
             <Text style={estilos.textoAvatarChico}>{iniciales(nombre)}</Text>
           </View>

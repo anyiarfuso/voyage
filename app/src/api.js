@@ -926,3 +926,14 @@ export async function exportarPdf(idItinerario, token) {
   }
   return await respuesta.blob();
 }
+
+export async function climaDelViaje(idItinerario, token) {
+  const respuesta = await pedir(`${API_URL}/itinerarios/${idItinerario}/clima`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
