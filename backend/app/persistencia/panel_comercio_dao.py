@@ -134,3 +134,17 @@ class PanelComercioDao:
                 return {f["id_usuario"]: f["canjes"] for f in cursor.fetchall()}
         finally:
             conexion.close()
+
+    def canjes_por_franja(self, cuit, desde):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT WEEKDAY(fecha) AS dia, HOUR(fecha) AS hora, COUNT(*) AS cantidad FROM CANJES "
+                    "WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s "
+                    "GROUP BY WEEKDAY(fecha), HOUR(fecha)",
+                    (cuit, desde),
+                )
+                return cursor.fetchall()
+        finally:
+            conexion.close()

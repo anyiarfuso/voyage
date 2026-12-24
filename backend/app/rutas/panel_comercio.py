@@ -58,3 +58,12 @@ def perfiles_clientes(ses: Sesion = Depends(sesion_comercio)):
         return controlador.perfiles_clientes(ses.id_usuario)
     except ErrorCasoDeUso as e:
         raise error_http(e)
+
+
+
+@router.get("/canjes/horas-pico")
+def horas_pico(ses: Sesion = Depends(sesion_comercio)):
+    try:
+        return controlador.horas_pico(ses.id_usuario)
+    except ErrorCasoDeUso as e:
+        raise error_http(e)

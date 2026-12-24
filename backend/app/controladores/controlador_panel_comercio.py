@@ -43,7 +43,13 @@ SUGERENCIAS = {
     "Vida nocturna": "Tus clientes salen de noche: probá un after office o un 2x1 en tragos después de las 20 h.",
     "Naturaleza": "Tus clientes van de excursión: algo para llevar o un descuento temprano antes de salir les sirve.",
 }
+DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
+FRANJAS = [("Mañana", 6, 12), ("Mediodía", 12, 16), ("Tarde", 16, 20), ("Noche", 20, 24), ("Madrugada", 0, 6)]
+MINIMO_HORAS_PICO = 10
 
+
+def franja_de(hora):
+    return next(i for i, (_, desde, hasta) in enumerate(FRANJAS) if desde <= hora < hasta)
 class ControladorPanelComercio:
 
     def __init__(self):
@@ -178,6 +184,25 @@ class ControladorPanelComercio:
         resultado["sin_perfil"] = len(clientes) - con_perfil
         if segmentos:
             resultado["sugerencia"] = SUGERENCIAS.get(segmentos[0]["principal"])
+        return resultado
+    def horas_pico(self, id_usuario, ahora=None):
+        comercio = self.verificar_comercio(id_usuario)
+        ahora = ahora or datetime.now()
+        matriz = [[0] * len(FRANJAS) for _ in DIAS_SEMANA]
+        for fila in self.panel_dao.canjes_por_franja(comercio["cuit"], ahora - timedelta(days=DIAS_CLIENTES)):
+            matriz[fila["dia"]][franja_de(fila["hora"])] += fila["cantidad"]
+        total = sum(map(sum, matriz))
+        resultado = {"dias": DIAS_SEMANA, "franjas": [f"{n} {d}–{h} h" for n, d, h in FRANJAS], "matriz": matriz,
+                     "total": total, "dias_analizados": DIAS_CLIENTES, "minimo": MINIMO_HORAS_PICO,
+                     "pico": None, "flojo": None}
+        if total < MINIMO_HORAS_PICO:
+            return resultado
+        dia, franja = max(((d, f) for d in range(7) for f in range(len(FRANJAS))), key=lambda c: matriz[c[0]][c[1]])
+        resultado["pico"] = {"dia": DIAS_SEMANA[dia], "franja": resultado["franjas"][franja], "cantidad": matriz[dia][franja]}
+        totales = [sum(f) for f in matriz]
+        flojo = min(range(7), key=lambda d: (totales[d], d))
+        if totales[flojo] < max(totales):
+            resultado["flojo"] = {"dia": DIAS_SEMANA[flojo], "cantidad": totales[flojo]}
         return resultado
     def verificar_comercio(self, id_usuario):
         comercio = self.promocion_dao.get_comercio(id_usuario)
