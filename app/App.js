@@ -43,7 +43,7 @@ import AgregarGasto from "./src/pantallas/AgregarGasto";
 import CuentasViaje from "./src/pantallas/CuentasViaje";
 import ClimaViaje from "./src/pantallas/ClimaViaje";
 
-import { confirmarPropuesta, generarPropuesta, generarPropuestaGrupal, misViajes, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
+import { confirmarPropuesta, generarPropuesta, generarPropuestaGrupal, misViajes, noFuiYo, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
 import { useMedidas } from "./src/medidas";
@@ -101,6 +101,17 @@ export default function App() {
       setCodigoInvitacion(unirse.slice(0, 20));
       return;
     }
+    const alerta = parametros.get("no_fui_yo");
+    if (alerta) {
+      window.history.replaceState(null, "", "/");
+      noFuiYo(alerta.slice(0, 100))
+        .then((respuesta) => {
+          avisarExito(respuesta.mensaje, respuesta.recomendacion);
+          setPantalla("recuperar");
+        })
+        .catch((error) => avisar("Cerrar sesiones", error.mensaje));
+      return;
+    }
     const recuperar = parametros.get("recuperar");
     if (recuperar) {
       window.history.replaceState(null, "", "/");
@@ -131,6 +142,9 @@ export default function App() {
   }
 
   function alIniciarSesion(datos) {
+    if (datos.dispositivo_nuevo) {
+      avisarInfo("Dispositivo nuevo", "Iniciaste sesión desde un dispositivo nuevo. Te enviamos un aviso a tu correo por seguridad.");
+    }
     if (datos.pantalla === "planificacion") {
       setSesion(datos);
       setPantalla(codigoInvitacion ? "misViajes" : "nuevo");

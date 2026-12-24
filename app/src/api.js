@@ -101,6 +101,18 @@ export async function verificarCuenta(token) {
   }
   return datos;
 }
+export async function noFuiYo(token) {
+  const respuesta = await pedir(`${API_URL}/sesion/no-fui-yo`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
 export async function obtenerPreferencias(token) {
   const respuesta = await pedir(`${API_URL}/preferencias`, {
     headers: { Authorization: `Bearer ${token}` },

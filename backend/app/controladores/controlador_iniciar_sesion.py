@@ -2,6 +2,7 @@ import math
 import re
 import time
 from app import config
+from app.controladores.controlador_alerta_dispositivo import ControladorAlertaDispositivo
 from app.dominio.sesion import Sesion
 from app.persistencia.usuario_dao import UsuarioDao
 
@@ -30,7 +31,8 @@ class ControladorIniciarSesion:
 
     def __init__(self):
         self.usuario_dao = UsuarioDao()
-    def iniciar_sesion(self, mail, contrasenia, ip):
+        self.alerta = ControladorAlertaDispositivo()
+    def iniciar_sesion(self, mail, contrasenia, ip, user_agent=""):
         clave = ((mail or "").strip().lower(), ip)
         self.verificar_intentos(clave)
 
@@ -57,6 +59,7 @@ class ControladorIniciarSesion:
 
         ses = Sesion.create(u.id_usuario, u.get_rol())
         token = ses.generar_token()
+        acceso = self.alerta.revisar_acceso(u.id_usuario, mail.strip().lower(), u.nombre_completo, user_agent, ip)
 
         respuesta = {
             "id_usuario": ses.id_usuario,
@@ -65,6 +68,7 @@ class ControladorIniciarSesion:
             "fecha_hora_acceso": ses.fecha_hora_acceso,
             "expiracion_sesion": ses.expiracion_sesion,
             "pantalla": PANTALLA_POR_ROL[ses.rol],
+            "dispositivo_nuevo": acceso == "nuevo",
         }
         if ses.rol == "Viajero":
             preferencias = self.usuario_dao.get_preferencias(u.id_usuario)

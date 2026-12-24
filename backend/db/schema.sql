@@ -580,3 +580,18 @@ CREATE TABLE IF NOT EXISTS IMPRESIONES_ANUNCIO (
     FOREIGN KEY (id_anuncio) REFERENCES ANUNCIOS (id_anuncio),
     FOREIGN KEY (id_usuario) REFERENCES USUARIOS (id_usuario)
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS DISPOSITIVOS_CONOCIDOS (
+    id_dispositivo      INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario          INT NOT NULL,
+    huella              CHAR(64) NOT NULL,
+    descripcion         VARCHAR(60) NOT NULL,
+    ip                  VARCHAR(45),
+    primera_vez         DATETIME NOT NULL,
+    ultima_vez          DATETIME NOT NULL,
+    estado              VARCHAR(12) NOT NULL DEFAULT 'Confiable',
+    token_alerta        CHAR(64),
+    vencimiento_alerta  DATETIME,
+    UNIQUE (id_usuario, huella),
+    CHECK (estado IN ('Confiable', 'Bloqueado')),
+    FOREIGN KEY (id_usuario) REFERENCES USUARIOS (id_usuario)
+) ENGINE=InnoDB;

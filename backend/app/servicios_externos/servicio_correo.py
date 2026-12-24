@@ -66,6 +66,19 @@ class ServicioCorreo:
             "Podés revisarlos desde el panel de administración de Voyage.\n"
         )
         self.enviar(mail, "Resumen diario de Voyage", cuerpo)
+    def enviar_alerta_inicio(self, mail, nombre, dispositivo, ip, cuando, enlace):
+        cuerpo = (
+            f"Hola {nombre}:\n\n"
+            "Alguien inició sesión en tu cuenta de Voyage desde un dispositivo nuevo:\n\n"
+            f"Dispositivo: {dispositivo}\n"
+            f"IP aproximada: {ip}\n"
+            f"Fecha: {cuando}\n\n"
+            "Si fuiste vos, no tenés que hacer nada.\n\n"
+            "Si no fuiste vos, abrí este enlace para cerrar todas las sesiones de tu cuenta:\n"
+            f"{enlace}\n\n"
+            "Después te recomendamos crear una contraseña nueva. El enlace vence en 7 días.\n"
+        )
+        self.enviar(mail, "¿Fuiste vos? Nuevo inicio de sesión en Voyage", cuerpo)
     def enviar(self, mail, asunto, cuerpo):
         if not config.SMTP_USUARIO:
             print(f"\n[CORREO SIMULADO] Para: {mail}\nAsunto: {asunto}\n{cuerpo}", flush=True)

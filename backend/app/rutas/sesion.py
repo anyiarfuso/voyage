@@ -3,12 +3,14 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from app import config
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.controladores.controlador_iniciar_sesion import ControladorIniciarSesion, ErrorCasoDeUso
+from app.controladores.controlador_alerta_dispositivo import ControladorAlertaDispositivo, ErrorCasoDeUso as ErrorAlerta
 from app.dominio.sesion import Sesion
-from app.esquemas.sesion import CredencialesAcceso
+from app.esquemas.sesion import CredencialesAcceso, EnlaceAlerta
 from app.persistencia.usuario_dao import UsuarioDao
 
 router = APIRouter(prefix="/sesion", tags=["Sesión"])
 controlador = ControladorIniciarSesion()
+controlador_alerta = ControladorAlertaDispositivo()
 usuario_dao = UsuarioDao()
 CODIGO_HTTP = {"1.a": 401, "1.b": 403, "1.c": 403, "1.d": 429}
 log_accesos = logging.getLogger("accesos")
@@ -29,8 +31,8 @@ def registrar_acceso(request, mail, resultado):
 def iniciar_sesion(credenciales: CredencialesAcceso, request: Request):
     try:
         ip = request.client.host if request.client else "desconocida"
-        respuesta = controlador.iniciar_sesion(credenciales.mail, credenciales.contrasenia, ip)
-        registrar_acceso(request, credenciales.mail, "EXITOSO")
+        respuesta = controlador.iniciar_sesion(credenciales.mail, credenciales.contrasenia, ip, request.headers.get("user-agent", ""))
+        registrar_acceso(request, credenciales.mail, "EXITOSO DISPOSITIVO NUEVO" if respuesta["dispositivo_nuevo"] else "EXITOSO")
         return respuesta
     except ErrorCasoDeUso as e:
         registrar_acceso(request, credenciales.mail, f"FALLIDO {e.codigo}")
@@ -39,7 +41,12 @@ def iniciar_sesion(credenciales: CredencialesAcceso, request: Request):
             detail={"codigo": e.codigo, "mensaje": e.mensaje, "opciones": e.opciones, **e.datos},
         )
 
-
+@router.post("/no-fui-yo")
+def no_fui_yo(datos: EnlaceAlerta):
+    try:
+        return controlador_alerta.no_fui_yo(datos.token)
+    except ErrorAlerta as e:
+        raise HTTPException(status_code=400, detail={"codigo": e.codigo, "mensaje": e.mensaje, "opciones": None})
 
 esquema_token = HTTPBearer(auto_error=False)
 
