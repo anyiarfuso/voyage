@@ -4,7 +4,8 @@ import { Feather } from "@expo/vector-icons";
 
 import Etiqueta from "../componentes/Etiqueta";
 import MarcoComercio from "../componentes/MarcoComercio";
-import TendenciaCanjes from "../componentes/TendenciaCanjes";
+
+
 import { ultimosCanjes, validarCodigoCanje } from "../api";
 import { avisarExito } from "../avisar";
 import { useMedidas } from "../medidas";
@@ -72,6 +73,10 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
           <Text style={estilos.titulo}>Hola, {primerNombre}</Text>
           {datos && <Text style={estilos.subtitulo}>{datos.nombre_local} · Comercio activo</Text>}
         </View>
+        <Pressable style={estilos.botonMetricas} onPress={() => onIr("Métricas")}>
+          <Feather name="bar-chart-2" size={18} color={colores.bordo} />
+          <Text style={estilos.textoBotonMetricas}>Ver métricas</Text>
+        </Pressable>
         <Pressable style={estilos.botonNueva} onPress={() => onIr("Nueva promoción")}>
           <Feather name="plus" size={18} color={colores.sobreBordo} />
           <Text style={estilos.textoBotonNueva}>Nueva promoción</Text>
@@ -85,7 +90,8 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
         </View>
       ) : (
         <>
-          <View style={estilos.filaTarjetas}>
+          
+          
           <View style={estilos.validar}>
             <Text style={estilos.tituloTarjeta}>Validar código de cliente</Text>
             <Text style={estilos.ayuda}>Pedile el código al viajero e ingresalo antes de cobrar.</Text>
@@ -130,8 +136,6 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
               </View>
             )}
           </View>
-          <TendenciaCanjes token={token} onSesionVencida={onSesionVencida} />
-          </View>
           <Text style={estilos.tituloSeccion}>Últimos canjes</Text>
           <View style={estilos.tabla}>
             <View style={estilos.filaTitulos}>
@@ -163,12 +167,13 @@ const estilos = StyleSheet.create({
   subtitulo: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave, marginTop: 4 },
   botonNueva: { flexDirection: "row", alignItems: "center", gap: 8, height: 46, paddingHorizontal: 22, borderRadius: 23, backgroundColor: colores.bordo },
   textoBotonNueva: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.sobreBordo },
+  botonMetricas: { flexDirection: "row", alignItems: "center", gap: 8, height: 46, paddingHorizontal: 20, borderRadius: 23, borderWidth: 1.5, borderColor: colores.bordo },
+  textoBotonMetricas: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.bordo },
   validar: {
     width: 520, maxWidth: "100%", padding: 24, borderRadius: 20, marginBottom: 32,
     backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
   },
   tituloTarjeta: { fontFamily: fuentes.titulo, fontSize: 19, color: colores.texto },
-    filaTarjetas: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 20 },
   ayuda: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 6, marginBottom: 16 },
   filaCodigo: { flexDirection: "row", gap: 12 },
   entrada: {

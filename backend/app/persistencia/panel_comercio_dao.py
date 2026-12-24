@@ -108,48 +108,48 @@ class PanelComercioDao:
         finally:
             conexion.close()
 
-    def canjes_por_mes(self, cuit, desde):
+    def canjes_por_mes(self, cuit, desde, hasta):
         conexion = obtener_conexion()
         try:
             with conexion.cursor() as cursor:
                 cursor.execute(
                     "SELECT DATE_FORMAT(fecha, '%%Y-%%m') AS mes, COUNT(*) AS cantidad FROM CANJES "
-                    "WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s "
+                    "WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s AND fecha < %s "
                     "GROUP BY DATE_FORMAT(fecha, '%%Y-%%m')",
-                    (cuit, desde),
+                    (cuit, desde, hasta),
                 )
                 return {f["mes"]: f["cantidad"] for f in cursor.fetchall()}
         finally:
             conexion.close()
 
-    def clientes(self, cuit, desde):
+    def clientes(self, cuit, desde, hasta):
         conexion = obtener_conexion()
         try:
             with conexion.cursor() as cursor:
                 cursor.execute(
                     "SELECT id_usuario, COUNT(*) AS canjes FROM CANJES "
-                    "WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s GROUP BY id_usuario",
-                    (cuit, desde),
+                    "WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s AND fecha < %s GROUP BY id_usuario",
+                    (cuit, desde, hasta),
                 )
                 return {f["id_usuario"]: f["canjes"] for f in cursor.fetchall()}
         finally:
             conexion.close()
 
-    def canjes_por_franja(self, cuit, desde):
+    def canjes_por_franja(self, cuit, desde, hasta):
         conexion = obtener_conexion()
         try:
             with conexion.cursor() as cursor:
                 cursor.execute(
                     "SELECT WEEKDAY(fecha) AS dia, HOUR(fecha) AS hora, COUNT(*) AS cantidad FROM CANJES "
-                    "WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s "
+                    "WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s AND fecha < %s "
                     "GROUP BY WEEKDAY(fecha), HOUR(fecha)",
-                    (cuit, desde),
+                    (cuit, desde, hasta),
                 )
                 return cursor.fetchall()
         finally:
             conexion.close()
 
-    def resumen_reciente(self, cuit, desde, anterior):
+    def resumen_periodo(self, cuit, desde, hasta, anterior):
         conexion = obtener_conexion()
         try:
             with conexion.cursor() as cursor:
@@ -157,16 +157,16 @@ class PanelComercioDao:
                     "SELECT SUM(fecha >= %s) AS canjes, SUM(fecha < %s) AS anteriores, "
                     "COUNT(DISTINCT IF(fecha >= %s, id_usuario, NULL)) AS clientes, "
                     "(SELECT COUNT(*) FROM PROMOCIONES WHERE cuit = %s AND estado = 'Activa') AS activas "
-                    "FROM CANJES WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s",
-                    (desde, desde, desde, cuit, cuit, anterior),
+                    "FROM CANJES WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s AND fecha < %s",
+                    (desde, desde, desde, cuit, cuit, anterior, hasta),
                 )
                 resumen = cursor.fetchone()
                 cursor.execute(
                     "SELECT p.titulo_promo, COUNT(*) AS canjes FROM CANJES k "
                     "JOIN PROMOCIONES p ON p.cuit = k.cuit AND p.id_promocion = k.id_promocion "
-                    "WHERE k.cuit = %s AND k.estado_canje = 'Utilizado' AND k.fecha >= %s "
+                    "WHERE k.cuit = %s AND k.estado_canje = 'Utilizado' AND k.fecha >= %s AND k.fecha < %s "
                     "GROUP BY p.id_promocion, p.titulo_promo ORDER BY canjes DESC, p.titulo_promo LIMIT 1",
-                    (cuit, desde),
+                    (cuit, desde, hasta),
                 )
                 return resumen, cursor.fetchone()
         finally:

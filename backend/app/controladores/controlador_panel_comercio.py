@@ -3,7 +3,8 @@ from datetime import datetime, time, timedelta
 from app import perfiles
 from app.persistencia.panel_admin_dao import PanelAdminDao
 from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO, texto_beneficio
-from app.controladores.controlador_panel_admin import MESES as MESES_CORTOS, proyectar, restar_meses
+from app.controladores.controlador_panel_admin import MESES as MESES_CORTOS, a_fecha, proyectar, restar_meses, texto_fecha, texto_rango
+from app.pdf_informe_comercio import generar_informe
 from app.persistencia.panel_comercio_dao import PanelComercioDao
 from app.persistencia.promocion_dao import PromocionDao
 
@@ -35,7 +36,8 @@ def rango(periodo, ahora):
     siguiente = (inicio + timedelta(days=32)).replace(day=1)
     return inicio, siguiente, anterior, f"vs. {MESES[anterior.month - 1]}"
 
-DIAS_CLIENTES = 90
+PERIODOS_METRICAS = ("30", "90", "anio", "rango")
+MAX_DIAS_METRICAS = 366
 MINIMO_CLIENTES = 5
 SUGERENCIAS = {
     "Cultura": "Tus clientes son muy culturales: probá una promo de mediodía o un descuento mostrando la entrada de un museo.",
@@ -144,31 +146,69 @@ class ControladorPanelComercio:
                 "estado": c["estado"],
             } for c in filas],
         }
-    def proyeccion(self, id_usuario, ahora=None):
-        comercio = self.verificar_comercio(id_usuario)
-        ahora = ahora or datetime.now()
-        meses = [restar_meses(ahora.date(), i) for i in range(5, -1, -1)]
-        por_mes = self.panel_dao.canjes_por_mes(comercio["cuit"], datetime.combine(meses[0], time.min))
+    def periodo_metricas(self, periodo, desde, hasta, ahora):
+        hoy = ahora.date()
+        if periodo not in PERIODOS_METRICAS:
+            raise ErrorCasoDeUso("periodo", "El período tiene que ser 30 días, 90 días, este año o un rango de fechas")
+        if periodo == "30":
+            inicio = hoy - timedelta(days=29)
+        elif periodo == "90":
+            inicio = hoy - timedelta(days=89)
+        elif periodo == "anio":
+            inicio = hoy.replace(month=1, day=1)
+        fin = hoy
+        if periodo == "rango":
+            try:
+                inicio, fin = a_fecha(desde, "desde"), a_fecha(hasta, "hasta")
+            except Exception as e:
+                raise ErrorCasoDeUso("fechas", getattr(e, "mensaje", "Las fechas no son válidas"))
+            if inicio > fin:
+                raise ErrorCasoDeUso("fechas", "La fecha desde tiene que ser anterior o igual a la fecha hasta")
+            if fin > hoy:
+                raise ErrorCasoDeUso("fechas", "La fecha hasta no puede ser posterior a hoy")
+            if (fin - inicio).days + 1 > MAX_DIAS_METRICAS:
+                raise ErrorCasoDeUso("fechas", "El rango puede abarcar como máximo un año")
+        dias = (fin - inicio).days + 1
+        d_desde = datetime.combine(inicio, time.min)
+        return {"periodo": periodo, "inicio": inicio, "fin": fin, "dias": dias, "desde": d_desde,
+                "hasta": datetime.combine(fin + timedelta(days=1), time.min),
+                "anterior": d_desde - timedelta(days=dias), "texto": texto_rango(inicio, fin)}
+
+    def meses_tendencia(self, p):
+        if p["periodo"] == "rango":
+            meses, actual = [], p["inicio"].replace(day=1)
+            while actual <= p["fin"]:
+                meses.append(actual)
+                actual = restar_meses(actual, -1)
+            return meses
+        cantidad = max(6, p["fin"].month) if p["periodo"] == "anio" else 6
+        return [restar_meses(p["fin"], i) for i in range(cantidad - 1, -1, -1)]
+
+    def tendencia(self, cuit, p, hoy):
+        meses = self.meses_tendencia(p)
+        desde = p["desde"] if p["periodo"] == "rango" else datetime.combine(meses[0], time.min)
+        por_mes = self.panel_dao.canjes_por_mes(cuit, desde, p["hasta"])
         cantidades = [por_mes.get(m.strftime("%Y-%m"), 0) for m in meses]
-        proyeccion = proyectar(meses, cantidades, ahora.date())
+        proyeccion = proyectar(meses, cantidades, hoy)
         if proyeccion:
             for clave in ("valor", "minimo", "maximo"):
                 proyeccion[clave] = round(proyeccion[clave])
             if proyeccion["acumulado"] is not None:
                 proyeccion["acumulado"] = round(proyeccion["acumulado"])
+        varios_anios = meses[0].year != meses[-1].year
         return {
-            "meses": [{"mes": MESES_CORTOS[m.month - 1], "clave": m.strftime("%Y-%m"), "canjes": c} for m, c in zip(meses, cantidades)],
+            "meses": [{"mes": MESES_CORTOS[m.month - 1] + (f" {str(m.year)[2:]}" if varios_anios else ""),
+                       "clave": m.strftime("%Y-%m"), "canjes": c} for m, c in zip(meses, cantidades)],
             "proyeccion": proyeccion,
         }
-    def perfiles_clientes(self, id_usuario, ahora=None):
-        comercio = self.verificar_comercio(id_usuario)
-        ahora = ahora or datetime.now()
-        clientes = self.panel_dao.clientes(comercio["cuit"], ahora - timedelta(days=DIAS_CLIENTES))
-        resultado = {"clientes": len(clientes), "canjes": sum(clientes.values()), "dias": DIAS_CLIENTES,
-                     "minimo": MINIMO_CLIENTES, "segmentos": [], "sin_perfil": 0, "sugerencia": None}
+
+    def perfiles_clientes(self, cuit, p, hoy):
+        clientes = self.panel_dao.clientes(cuit, p["desde"], p["hasta"])
+        resultado = {"clientes": len(clientes), "canjes": sum(clientes.values()), "minimo": MINIMO_CLIENTES,
+                     "segmentos": [], "sin_perfil": 0, "sugerencia": None}
         if len(clientes) < MINIMO_CLIENTES:
             return resultado
-        viajeros, categorias = PanelAdminDao().datos_para_perfiles(ahora.date())
+        viajeros, categorias = PanelAdminDao().datos_para_perfiles(hoy)
         agrupados = perfiles.segmentar(viajeros, categorias, con_ids=True)
         segmentos = []
         for s in agrupados["segmentos"]:
@@ -185,16 +225,14 @@ class ControladorPanelComercio:
         if segmentos:
             resultado["sugerencia"] = SUGERENCIAS.get(segmentos[0]["principal"])
         return resultado
-    def horas_pico(self, id_usuario, ahora=None):
-        comercio = self.verificar_comercio(id_usuario)
-        ahora = ahora or datetime.now()
+
+    def horas_pico(self, cuit, p):
         matriz = [[0] * len(FRANJAS) for _ in DIAS_SEMANA]
-        for fila in self.panel_dao.canjes_por_franja(comercio["cuit"], ahora - timedelta(days=DIAS_CLIENTES)):
+        for fila in self.panel_dao.canjes_por_franja(cuit, p["desde"], p["hasta"]):
             matriz[fila["dia"]][franja_de(fila["hora"])] += fila["cantidad"]
         total = sum(map(sum, matriz))
         resultado = {"dias": DIAS_SEMANA, "franjas": [f"{n} {d}–{h} h" for n, d, h in FRANJAS], "matriz": matriz,
-                     "total": total, "dias_analizados": DIAS_CLIENTES, "minimo": MINIMO_HORAS_PICO,
-                     "pico": None, "flojo": None}
+                     "total": total, "minimo": MINIMO_HORAS_PICO, "pico": None, "flojo": None}
         if total < MINIMO_HORAS_PICO:
             return resultado
         dia, franja = max(((d, f) for d in range(7) for f in range(len(FRANJAS))), key=lambda c: matriz[c[0]][c[1]])
@@ -204,21 +242,42 @@ class ControladorPanelComercio:
         if totales[flojo] < max(totales):
             resultado["flojo"] = {"dia": DIAS_SEMANA[flojo], "cantidad": totales[flojo]}
         return resultado
-    def resumen_reciente(self, id_usuario, ahora=None):
-        comercio = self.verificar_comercio(id_usuario)
-        ahora = ahora or datetime.now()
-        desde = ahora - timedelta(days=30)
-        resumen, estrella = self.panel_dao.resumen_reciente(comercio["cuit"], desde, desde - timedelta(days=30))
-        canjes, anteriores = int(resumen["canjes"] or 0), int(resumen["anteriores"] or 0)
+
+    def resumen(self, cuit, p):
+        datos, estrella = self.panel_dao.resumen_periodo(cuit, p["desde"], p["hasta"], p["anterior"])
+        canjes, anteriores = int(datos["canjes"] or 0), int(datos["anteriores"] or 0)
         return {
-            "dias": 30,
             "canjes": canjes,
             "variacion": round((canjes - anteriores) * 100 / anteriores) if anteriores else None,
-            "clientes": resumen["clientes"],
-            "promos_activas": resumen["activas"],
+            "clientes": datos["clientes"],
+            "promos_activas": datos["activas"],
             "estrella": {"titulo": estrella["titulo_promo"], "canjes": estrella["canjes"],
                          "porcentaje": round(estrella["canjes"] * 100 / canjes)} if estrella else None,
         }
+
+    def metricas(self, id_usuario, periodo="90", desde=None, hasta=None, ahora=None):
+        comercio = self.verificar_comercio(id_usuario)
+        ahora = ahora or datetime.now()
+        p = self.periodo_metricas(periodo, desde, hasta, ahora)
+        return {
+            "periodo": periodo,
+            "desde": p["inicio"].isoformat(),
+            "hasta": p["fin"].isoformat(),
+            "dias": p["dias"],
+            "texto_periodo": p["texto"],
+            "nombre_local": comercio.get("nombre_local") or comercio.get("razon_social"),
+            "resumen": self.resumen(comercio["cuit"], p),
+            "tendencia": self.tendencia(comercio["cuit"], p, ahora.date()),
+            "perfiles": self.perfiles_clientes(comercio["cuit"], p, ahora.date()),
+            "horas_pico": self.horas_pico(comercio["cuit"], p),
+        }
+
+    def informe(self, id_usuario, periodo="90", desde=None, hasta=None, ahora=None):
+        ahora = ahora or datetime.now()
+        datos = self.metricas(id_usuario, periodo, desde, hasta, ahora)
+        datos["generado"] = f"{texto_fecha(ahora.date())}, {ahora.strftime('%H:%M')} h"
+        return generar_informe(datos), f"metricas-voyage-{datos['desde']}_a_{datos['hasta']}.pdf"    
+    
     def verificar_comercio(self, id_usuario):
         comercio = self.promocion_dao.get_comercio(id_usuario)
         if comercio is None:

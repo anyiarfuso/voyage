@@ -3,6 +3,7 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, Vi
 import { Feather } from "@expo/vector-icons";
 
 import MarcoAdmin from "../componentes/MarcoAdmin";
+import PerfilesViajeros from "../componentes/PerfilesViajeros";
 import { informeAdmin, panelAdmin } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
@@ -386,6 +387,7 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
               ))}
             </Tarjeta>
           </View>
+        <PerfilesViajeros perfiles={datos.perfiles} />
         </>
       )}
     </MarcoAdmin>

@@ -989,8 +989,17 @@ export async function cancelarViaje(idItinerario, token) {
   return datos;
 }
 
-export async function proyeccionCanjes(token) {
-  const respuesta = await pedir(`${API_URL}/comercios/canjes/proyeccion`, {
+
+function consultaMetricas(filtro) {
+  const partes = [`periodo=${encodeURIComponent(filtro.periodo)}`];
+  if (filtro.periodo === "rango") {
+    partes.push(`desde=${encodeURIComponent(filtro.desde)}`, `hasta=${encodeURIComponent(filtro.hasta)}`);
+  }
+  return partes.join("&");
+}
+
+export async function metricasComercio(filtro, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/metricas?${consultaMetricas(filtro)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   const datos = await respuesta.json();
@@ -998,4 +1007,14 @@ export async function proyeccionCanjes(token) {
     throw errorDelBackend(datos);
   }
   return datos;
+}
+
+export async function informeComercio(filtro, token) {
+  const respuesta = await pedir(`${API_URL}/comercios/metricas/informe?${consultaMetricas(filtro)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!respuesta.ok) {
+    throw errorDelBackend(await respuesta.json());
+  }
+  return await respuesta.blob();
 }

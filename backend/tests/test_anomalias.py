@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 from app.anomalias import aumento_de_reportes, detectar, picos_de_canjes
 from tests.test_canjes import con_promocion
@@ -58,24 +58,3 @@ def test_el_panel_del_admin_muestra_la_anomalia(cliente, entrar, bd):
     assert alerta["destino"].endswith(f":{id_promocion}")
     assert "12 canjes hoy, lo habitual es 0 por día" in alerta["detalle"]
 
-
-def test_proyeccion_de_canjes_del_comercio(cliente, entrar, bd):
-    cabecera, id_promocion = con_promocion(cliente, entrar, bd)
-    vacia = cliente.get("/comercios/canjes/proyeccion", headers=cabecera).json()
-    assert len(vacia["meses"]) == 6 and vacia["proyeccion"] is None
-    primero = date.today().replace(day=1)
-    for atras, cantidad in ((5, 2), (4, 4), (3, 6), (2, 8), (1, 10)):
-        mes = primero
-        for _ in range(atras):
-            mes = (mes - timedelta(days=1)).replace(day=1)
-        for i in range(cantidad):
-            bd("INSERT INTO CANJES (codigo_temporal, estado_canje, fecha, cuit, id_promocion, id_usuario) "
-               "SELECT %s, 'Utilizado', %s, cuit, id_promocion, (SELECT id_usuario FROM USUARIOS WHERE mail = 'ana@voyage.test') "
-               "FROM PROMOCIONES WHERE id_promocion = %s",
-               (f"MES-{atras}-{i}", datetime.combine(mes + timedelta(days=3), datetime.min.time()), id_promocion))
-    datos = cliente.get("/comercios/canjes/proyeccion", headers=cabecera).json()
-    assert [m["canjes"] for m in datos["meses"]][:5] == [2, 4, 6, 8, 10]
-    assert datos["proyeccion"]["valor"] == 12
-    assert datos["proyeccion"]["tendencia"] > 0
-    assert cliente.get("/comercios/canjes/proyeccion", headers=entrar("ana@voyage.test")).status_code == 403
-    assert cliente.get("/comercios/canjes/proyeccion").status_code == 401

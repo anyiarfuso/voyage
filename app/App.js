@@ -35,6 +35,7 @@ import DetalleSolicitud from "./src/pantallas/DetalleSolicitud";
 import NuevaPromocion from "./src/pantallas/NuevaPromocion";
 import MisViajes from "./src/pantallas/MisViajes";
 import PanelComercio from "./src/pantallas/PanelComercio";
+import MetricasComercio from "./src/pantallas/MetricasComercio";
 import PromocionCanje from "./src/pantallas/PromocionCanje";
 import ReportarPromocion from "./src/pantallas/ReportarPromocion";
 import GastosGrupo from "./src/pantallas/GastosGrupo";
@@ -119,7 +120,7 @@ export default function App() {
       .catch((error) => avisar("Verificación de cuenta", error.mensaje));
   }, []);
   function irComercio(destino) {
-    setPantalla({ Panel: "comercioPanel", Promociones: "comercioPromociones", "Nueva promoción": "comercioPromocion", Canjes: "comercioCanjes" }[destino]);
+    setPantalla({ Panel: "comercioPanel", Promociones: "comercioPromociones", "Nueva promoción": "comercioPromocion", Canjes: "comercioCanjes", "Métricas": "comercioMetricas" }[destino]);
   }
 
 
@@ -301,7 +302,7 @@ export default function App() {
   }
 
   const fondo = pantalla === "generando" ? colores.bordo : colores.fondo;
-  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel","adminPanel", "adminSolicitudes", "adminDetalle"].includes(pantalla);
+  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "comercioMetricas","adminPanel", "adminSolicitudes", "adminDetalle"].includes(pantalla);
   const acceso = ["login", "registro", "recuperar", "nuevaContrasenia"].includes(pantalla);
   const conPanel = acceso && ancho >= 768;
   const tarjeta = acceso && ancho >= 600 && !conPanel;
@@ -583,7 +584,9 @@ export default function App() {
         {pantalla === "comercioCanjes" && (
           <CanjesComercio token={sesion.token_sesion} nombre={nombreUsuario} onSesionVencida={volverAlLogin} onIr={irComercio} />
         )}
-
+        {pantalla === "comercioMetricas" && (
+          <MetricasComercio token={sesion.token_sesion} nombre={nombreUsuario} onSesionVencida={volverAlLogin} onIr={irComercio} />
+        )}
         {pantalla === "comercioPanel" && (
           <PanelComercio token={sesion.token_sesion} nombre={nombreUsuario} onSesionVencida={volverAlLogin} onIr={irComercio} />
         )}

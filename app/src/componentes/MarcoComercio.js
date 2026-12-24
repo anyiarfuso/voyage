@@ -9,7 +9,7 @@ import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
 
-const DESTINOS = ["Panel", "Promociones", "Canjes"];
+const DESTINOS = ["Panel", "Promociones", "Canjes", "Métricas"];
 const MENU = [
   { titulo: "Panel", icono: "grid" },
   { titulo: "Promociones", icono: "tag" },

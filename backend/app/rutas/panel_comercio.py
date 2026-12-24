@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.controladores.controlador_panel_comercio import ControladorPanelComercio, ErrorCasoDeUso
 from app.dominio.sesion import Sesion
@@ -7,7 +8,7 @@ from app.rutas.sesion import sesion_comercio
 router = APIRouter(prefix="/comercios", tags=["Panel del comercio"])
 controlador = ControladorPanelComercio()
 
-CODIGO_HTTP = {"comercio": 404, "aprobacion": 403, "promocion": 404}
+CODIGO_HTTP = {"comercio": 404, "aprobacion": 403, "promocion": 404, "fechas": 422}
 
 
 def error_http(e):
@@ -42,37 +43,21 @@ def resumen_canjes(periodo: str = Query("Hoy", max_length=10), estado: str = Que
         raise error_http(e)
 
 
-
-@router.get("/canjes/proyeccion")
-def proyeccion_canjes(ses: Sesion = Depends(sesion_comercio)):
+@router.get("/metricas")
+def metricas(periodo: str = Query("90", max_length=5), desde: Optional[str] = Query(None, max_length=10),
+             hasta: Optional[str] = Query(None, max_length=10), ses: Sesion = Depends(sesion_comercio)):
     try:
-        return controlador.proyeccion(ses.id_usuario)
+        return controlador.metricas(ses.id_usuario, periodo, desde, hasta)
     except ErrorCasoDeUso as e:
         raise error_http(e)
 
 
-
-@router.get("/clientes/perfiles")
-def perfiles_clientes(ses: Sesion = Depends(sesion_comercio)):
+@router.get("/metricas/informe")
+def informe_metricas(periodo: str = Query("90", max_length=5), desde: Optional[str] = Query(None, max_length=10),
+                     hasta: Optional[str] = Query(None, max_length=10), ses: Sesion = Depends(sesion_comercio)):
     try:
-        return controlador.perfiles_clientes(ses.id_usuario)
+        contenido, nombre = controlador.informe(ses.id_usuario, periodo, desde, hasta)
     except ErrorCasoDeUso as e:
         raise error_http(e)
-
-
-
-@router.get("/canjes/horas-pico")
-def horas_pico(ses: Sesion = Depends(sesion_comercio)):
-    try:
-        return controlador.horas_pico(ses.id_usuario)
-    except ErrorCasoDeUso as e:
-        raise error_http(e)
-
-
-
-@router.get("/canjes/ultimos-30-dias")
-def resumen_reciente(ses: Sesion = Depends(sesion_comercio)):
-    try:
-        return controlador.resumen_reciente(ses.id_usuario)
-    except ErrorCasoDeUso as e:
-        raise error_http(e)
+    return Response(content=contenido, media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})

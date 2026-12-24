@@ -1,21 +1,11 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
-import { proyeccionCanjes } from "../api";
 import { colores, fuentes } from "../tema";
 
 const ALTO = 110;
 
-export default function TendenciaCanjes({ token, onSesionVencida }) {
-  const [datos, setDatos] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    proyeccionCanjes(token)
-      .then(setDatos)
-      .catch((e) => (e.codigo === "sesion" ? onSesionVencida(e.mensaje) : setError(e.mensaje)));
-  }, []);
+export default function TendenciaCanjes({ datos }) {
 
   const proy = datos?.proyeccion;
   const columnas = datos ? [...datos.meses] : [];
@@ -33,9 +23,6 @@ export default function TendenciaCanjes({ token, onSesionVencida }) {
           <Text style={estilos.textoInsignia}>Ciencia de datos</Text>
         </View>
       </View>
-
-      {error && <Text style={estilos.ayuda}>{error}</Text>}
-      {!datos && !error && <ActivityIndicator style={{ marginTop: 30 }} color={colores.bordo} />}
 
       {datos && (
         <>
@@ -83,7 +70,7 @@ export default function TendenciaCanjes({ token, onSesionVencida }) {
 
 const estilos = StyleSheet.create({
   tarjeta: {
-    flexGrow: 1, flexBasis: 320, maxWidth: 560, padding: 24, borderRadius: 20, marginBottom: 32,
+    padding: 24, borderRadius: 20,
     backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
   },
   cabecera: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
