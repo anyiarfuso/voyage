@@ -106,7 +106,31 @@ class PanelAdminDao:
             )
             return pendientes, cursor.fetchall()
         return self._consultar(trabajo)
+    def canjes_diarios(self, desde):
+        def trabajo(cursor):
+            cursor.execute(
+                "SELECT k.cuit, k.id_promocion, DATE(k.fecha) AS dia, COUNT(*) AS cantidad, p.titulo_promo, c.razon_social "
+                "FROM CANJES k JOIN PROMOCIONES p ON p.cuit = k.cuit AND p.id_promocion = k.id_promocion "
+                "JOIN COMERCIOS_ALIADOS c ON c.cuit = k.cuit "
+                "WHERE k.fecha >= %s AND k.estado_canje IN ('Utilizado', 'Pendiente') "
+                "GROUP BY k.cuit, k.id_promocion, DATE(k.fecha), p.titulo_promo, c.razon_social",
+                (desde,),
+            )
+            return cursor.fetchall()
+        return self._consultar(trabajo)
 
+    def reportes_recientes(self, semana, desde):
+        def trabajo(cursor):
+            cursor.execute(
+                "SELECT r.cuit, r.id_promocion, p.titulo_promo, c.razon_social, "
+                "SUM(r.fecha >= %s) AS semana, SUM(r.fecha < %s) AS anteriores "
+                "FROM REPORTES_PROMOCION r JOIN PROMOCIONES p ON p.cuit = r.cuit AND p.id_promocion = r.id_promocion "
+                "JOIN COMERCIOS_ALIADOS c ON c.cuit = r.cuit WHERE r.fecha >= %s "
+                "GROUP BY r.cuit, r.id_promocion, p.titulo_promo, c.razon_social",
+                (semana, semana, desde),
+            )
+            return [{**f, "semana": int(f["semana"] or 0), "anteriores": int(f["anteriores"] or 0)} for f in cursor.fetchall()]
+        return self._consultar(trabajo)
     def nombre_administrador(self, id_usuario):
         def trabajo(cursor):
             cursor.execute("SELECT nombre_completo FROM USUARIOS WHERE id_usuario = %s", (id_usuario,))

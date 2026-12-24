@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import Etiqueta from "../componentes/Etiqueta";
 import MarcoComercio from "../componentes/MarcoComercio";
+import TendenciaCanjes from "../componentes/TendenciaCanjes";
 import { ultimosCanjes, validarCodigoCanje } from "../api";
 import { avisarExito } from "../avisar";
 import { useMedidas } from "../medidas";
@@ -84,6 +85,7 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
         </View>
       ) : (
         <>
+          <View style={estilos.filaTarjetas}>
           <View style={estilos.validar}>
             <Text style={estilos.tituloTarjeta}>Validar código de cliente</Text>
             <Text style={estilos.ayuda}>Pedile el código al viajero e ingresalo antes de cobrar.</Text>
@@ -128,7 +130,8 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
               </View>
             )}
           </View>
-
+          <TendenciaCanjes token={token} onSesionVencida={onSesionVencida} />
+          </View>
           <Text style={estilos.tituloSeccion}>Últimos canjes</Text>
           <View style={estilos.tabla}>
             <View style={estilos.filaTitulos}>
@@ -165,6 +168,7 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
   },
   tituloTarjeta: { fontFamily: fuentes.titulo, fontSize: 19, color: colores.texto },
+    filaTarjetas: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 20 },
   ayuda: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 6, marginBottom: 16 },
   filaCodigo: { flexDirection: "row", gap: 12 },
   entrada: {

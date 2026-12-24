@@ -107,3 +107,17 @@ class PanelComercioDao:
                 return cursor.fetchone()["cantidad"]
         finally:
             conexion.close()
+
+    def canjes_por_mes(self, cuit, desde):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT DATE_FORMAT(fecha, '%%Y-%%m') AS mes, COUNT(*) AS cantidad FROM CANJES "
+                    "WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s "
+                    "GROUP BY DATE_FORMAT(fecha, '%%Y-%%m')",
+                    (cuit, desde),
+                )
+                return {f["mes"]: f["cantidad"] for f in cursor.fetchall()}
+        finally:
+            conexion.close()

@@ -40,3 +40,12 @@ def resumen_canjes(periodo: str = Query("Hoy", max_length=10), estado: str = Que
         return controlador.canjes(ses.id_usuario, periodo, estado, pagina)
     except ErrorCasoDeUso as e:
         raise error_http(e)
+
+
+
+@router.get("/canjes/proyeccion")
+def proyeccion_canjes(ses: Sesion = Depends(sesion_comercio)):
+    try:
+        return controlador.proyeccion(ses.id_usuario)
+    except ErrorCasoDeUso as e:
+        raise error_http(e)

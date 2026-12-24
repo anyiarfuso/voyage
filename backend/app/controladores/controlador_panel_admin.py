@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta
 from math import sqrt
-
+from app import anomalias
 from app.pdf_informe_admin import generar_informe
 from app.persistencia.panel_admin_dao import PanelAdminDao
 
@@ -176,7 +176,7 @@ class ControladorPanelAdmin:
              "detalle": f"{r['titulo_promo']} · {r['razon_social']}", "cantidad": r["reportes"],
              "destino": f"promocion:{r['cuit']}:{r['id_promocion']}"}
             for r in reportadas
-        ]
+        ] + self.anomalias(ahora)
         return {
             "periodo": periodo,
             "desde": inicio.isoformat(),
@@ -205,7 +205,12 @@ class ControladorPanelAdmin:
             },
             "para_revisar": para_revisar,
         }
-
+    def anomalias(self, ahora):
+        hoy = ahora.date()
+        inicio = datetime.combine(hoy - timedelta(days=anomalias.DIAS_BASE + 1), datetime.min.time())
+        semana = datetime.combine(hoy - timedelta(days=6), datetime.min.time())
+        reportes = self.dao.reportes_recientes(semana, semana - timedelta(days=anomalias.DIAS_BASE))
+        return anomalias.detectar(self.dao.canjes_diarios(inicio), reportes, hoy)
     def panel(self, periodo, desde=None, hasta=None, ahora=None):
         return self.calcular(periodo, desde, hasta, ahora)
 

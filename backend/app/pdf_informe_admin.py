@@ -394,7 +394,7 @@ def generar_informe(datos):
         estado["y"] = y - 34
 
     estado["y"] -= 4
-    espacio(68)
+    espacio(92)
     y = estado["y"]
     c.setFillColor(SUAVE)
     c.setFont("Helvetica-Bold", 8)
@@ -407,6 +407,7 @@ def generar_informe(datos):
         "Los ingresos incluyen solo pagos aprobados. Los importes están expresados en dólares estadounidenses.",
         "Los destinos se cuentan por los viajes no cancelados cuya fecha de inicio cae dentro del período.",
         "La proyección usa una regresión lineal simple sobre los ingresos mensuales; no contempla estacionalidad.",
+        "Las anomalías comparan los canjes del día con los 28 días anteriores (puntaje z de 3 o más) y los reportes de la semana con el promedio semanal.",
     ]
     for i, nota in enumerate(notas):
         c.drawString(MARGEN, y - 13 - i * 11, f"· {nota}")

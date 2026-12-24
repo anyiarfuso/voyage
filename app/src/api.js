@@ -988,3 +988,14 @@ export async function cancelarViaje(idItinerario, token) {
   }
   return datos;
 }
+
+export async function proyeccionCanjes(token) {
+  const respuesta = await pedir(`${API_URL}/comercios/canjes/proyeccion`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}

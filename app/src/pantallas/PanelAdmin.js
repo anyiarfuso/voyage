@@ -282,10 +282,13 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
               {datos.para_revisar.map((f, i) => (
                 <Pressable key={`${f.tipo}-${i}`} style={estilos.revisar} onPress={() => revisar(f)}>
                   <View style={{ flex: 1 }}>
-                    <Text style={estilos.tituloRevisar}>{f.titulo}</Text>
-                    <Text style={estilos.detalle} numberOfLines={1}>{f.detalle}</Text>
+                    <View style={estilos.filaAlerta}>
+                      {f.tipo === "anomalia" && <Feather name="alert-triangle" size={14} color={MOSTAZA} />}
+                      <Text style={estilos.tituloRevisar}>{f.titulo}</Text>
+                    </View>
+                    <Text style={estilos.detalle} numberOfLines={f.tipo === "anomalia" ? 2 : 1}>{f.detalle}</Text>
                   </View>
-                  <View style={[estilos.cantidad, !f.cantidad && estilos.cantidadCero]}>
+                  <View style={[estilos.cantidad, !f.cantidad && estilos.cantidadCero, f.tipo === "anomalia" && { backgroundColor: MOSTAZA }]}>
                     <Text style={[estilos.textoCantidad, !f.cantidad && { color: colores.textoSuave }]}>{f.cantidad}</Text>
                   </View>
                   <Feather name="chevron-right" size={18} color={colores.textoSuave} />
@@ -436,6 +439,7 @@ const estilos = StyleSheet.create({
   textoLeyenda: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto },
   revisar: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colores.borde },
   tituloRevisar: { fontFamily: fuentes.negrita, fontSize: 13.5, color: colores.texto },
+  filaAlerta: { flexDirection: "row", alignItems: "center", gap: 6 },
   cantidad: { minWidth: 28, height: 28, borderRadius: 14, paddingHorizontal: 8, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
   cantidadCero: { backgroundColor: colores.segmento },
   textoCantidad: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.sobreBordo },

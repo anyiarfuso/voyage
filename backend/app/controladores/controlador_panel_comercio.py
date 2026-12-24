@@ -2,6 +2,7 @@ import math
 from datetime import datetime, time, timedelta
 
 from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO, texto_beneficio
+from app.controladores.controlador_panel_admin import MESES as MESES_CORTOS, proyectar, restar_meses
 from app.persistencia.panel_comercio_dao import PanelComercioDao
 from app.persistencia.promocion_dao import PromocionDao
 
@@ -128,7 +129,22 @@ class ControladorPanelComercio:
                 "estado": c["estado"],
             } for c in filas],
         }
-
+    def proyeccion(self, id_usuario, ahora=None):
+        comercio = self.verificar_comercio(id_usuario)
+        ahora = ahora or datetime.now()
+        meses = [restar_meses(ahora.date(), i) for i in range(5, -1, -1)]
+        por_mes = self.panel_dao.canjes_por_mes(comercio["cuit"], datetime.combine(meses[0], time.min))
+        cantidades = [por_mes.get(m.strftime("%Y-%m"), 0) for m in meses]
+        proyeccion = proyectar(meses, cantidades, ahora.date())
+        if proyeccion:
+            for clave in ("valor", "minimo", "maximo"):
+                proyeccion[clave] = round(proyeccion[clave])
+            if proyeccion["acumulado"] is not None:
+                proyeccion["acumulado"] = round(proyeccion["acumulado"])
+        return {
+            "meses": [{"mes": MESES_CORTOS[m.month - 1], "clave": m.strftime("%Y-%m"), "canjes": c} for m, c in zip(meses, cantidades)],
+            "proyeccion": proyeccion,
+        }
     def verificar_comercio(self, id_usuario):
         comercio = self.promocion_dao.get_comercio(id_usuario)
         if comercio is None:
