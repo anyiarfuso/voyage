@@ -40,3 +40,17 @@ def test_encuentra_el_pico_y_el_dia_flojo(cliente, entrar, bd):
 def test_solo_lo_ve_el_comercio(cliente, entrar):
     assert cliente.get("/comercios/canjes/horas-pico", headers=entrar("ana@voyage.test")).status_code == 403
     assert cliente.get("/comercios/canjes/horas-pico").status_code == 401
+
+
+
+def test_resumen_de_los_ultimos_30_dias(cliente, entrar, bd):
+    cabecera, id_promocion = con_promocion(cliente, entrar, bd)
+    vacio = cliente.get("/comercios/canjes/ultimos-30-dias", headers=cabecera).json()
+    assert vacio["canjes"] == 0 and vacio["variacion"] is None and vacio["estrella"] is None
+    canjes_en(bd, id_promocion, datetime.now() - timedelta(days=2), 6, "R")
+    canjes_en(bd, id_promocion, datetime.now() - timedelta(days=40), 4, "ANT")
+    datos = cliente.get("/comercios/canjes/ultimos-30-dias", headers=cabecera).json()
+    assert datos["canjes"] == 6 and datos["variacion"] == 50 and datos["clientes"] == 1
+    assert datos["promos_activas"] >= 1
+    assert datos["estrella"]["canjes"] == 6 and datos["estrella"]["porcentaje"] == 100
+    assert cliente.get("/comercios/canjes/ultimos-30-dias", headers=entrar("ana@voyage.test")).status_code == 403

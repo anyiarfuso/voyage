@@ -148,3 +148,26 @@ class PanelComercioDao:
                 return cursor.fetchall()
         finally:
             conexion.close()
+
+    def resumen_reciente(self, cuit, desde, anterior):
+        conexion = obtener_conexion()
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute(
+                    "SELECT SUM(fecha >= %s) AS canjes, SUM(fecha < %s) AS anteriores, "
+                    "COUNT(DISTINCT IF(fecha >= %s, id_usuario, NULL)) AS clientes, "
+                    "(SELECT COUNT(*) FROM PROMOCIONES WHERE cuit = %s AND estado = 'Activa') AS activas "
+                    "FROM CANJES WHERE cuit = %s AND estado_canje = 'Utilizado' AND fecha >= %s",
+                    (desde, desde, desde, cuit, cuit, anterior),
+                )
+                resumen = cursor.fetchone()
+                cursor.execute(
+                    "SELECT p.titulo_promo, COUNT(*) AS canjes FROM CANJES k "
+                    "JOIN PROMOCIONES p ON p.cuit = k.cuit AND p.id_promocion = k.id_promocion "
+                    "WHERE k.cuit = %s AND k.estado_canje = 'Utilizado' AND k.fecha >= %s "
+                    "GROUP BY p.id_promocion, p.titulo_promo ORDER BY canjes DESC, p.titulo_promo LIMIT 1",
+                    (cuit, desde),
+                )
+                return resumen, cursor.fetchone()
+        finally:
+            conexion.close()

@@ -204,6 +204,21 @@ class ControladorPanelComercio:
         if totales[flojo] < max(totales):
             resultado["flojo"] = {"dia": DIAS_SEMANA[flojo], "cantidad": totales[flojo]}
         return resultado
+    def resumen_reciente(self, id_usuario, ahora=None):
+        comercio = self.verificar_comercio(id_usuario)
+        ahora = ahora or datetime.now()
+        desde = ahora - timedelta(days=30)
+        resumen, estrella = self.panel_dao.resumen_reciente(comercio["cuit"], desde, desde - timedelta(days=30))
+        canjes, anteriores = int(resumen["canjes"] or 0), int(resumen["anteriores"] or 0)
+        return {
+            "dias": 30,
+            "canjes": canjes,
+            "variacion": round((canjes - anteriores) * 100 / anteriores) if anteriores else None,
+            "clientes": resumen["clientes"],
+            "promos_activas": resumen["activas"],
+            "estrella": {"titulo": estrella["titulo_promo"], "canjes": estrella["canjes"],
+                         "porcentaje": round(estrella["canjes"] * 100 / canjes)} if estrella else None,
+        }
     def verificar_comercio(self, id_usuario):
         comercio = self.promocion_dao.get_comercio(id_usuario)
         if comercio is None:
