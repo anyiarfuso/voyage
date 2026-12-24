@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta
 from math import sqrt
-from app import anomalias
+from app import anomalias, perfiles
 from app.pdf_informe_admin import generar_informe
 from app.persistencia.panel_admin_dao import PanelAdminDao
 
@@ -204,6 +204,7 @@ class ControladorPanelAdmin:
                 "consultas": datos["consultas"],
             },
             "para_revisar": para_revisar,
+            "perfiles": perfiles.segmentar(*self.dao.datos_para_perfiles(ahora.date())),
         }
     def anomalias(self, ahora):
         hoy = ahora.date()

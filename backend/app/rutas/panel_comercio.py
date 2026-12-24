@@ -49,3 +49,12 @@ def proyeccion_canjes(ses: Sesion = Depends(sesion_comercio)):
         return controlador.proyeccion(ses.id_usuario)
     except ErrorCasoDeUso as e:
         raise error_http(e)
+
+
+
+@router.get("/clientes/perfiles")
+def perfiles_clientes(ses: Sesion = Depends(sesion_comercio)):
+    try:
+        return controlador.perfiles_clientes(ses.id_usuario)
+    except ErrorCasoDeUso as e:
+        raise error_http(e)

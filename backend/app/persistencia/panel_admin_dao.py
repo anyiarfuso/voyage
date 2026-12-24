@@ -131,6 +131,59 @@ class PanelAdminDao:
             )
             return [{**f, "semana": int(f["semana"] or 0), "anteriores": int(f["anteriores"] or 0)} for f in cursor.fetchall()]
         return self._consultar(trabajo)
+    def datos_para_perfiles(self, hoy):
+        def trabajo(cursor):
+            cursor.execute("SELECT nombre_categoria FROM CATEGORIAS WHERE activa = 'Sí' ORDER BY id_categoria")
+            categorias = [f["nombre_categoria"] for f in cursor.fetchall()]
+            cursor.execute(
+                "SELECT u.id_usuario, EXISTS (SELECT 1 FROM SUSCRIPCIONES s JOIN PLANES p ON p.id_plan = s.id_plan "
+                "WHERE s.id_usuario = u.id_usuario AND s.estado_suscripcion IN ('Activa', 'Cancelada') "
+                "AND s.fecha_vencimiento >= %s AND p.destinatario = 'Viajero') AS premium "
+                "FROM USUARIOS u WHERE u.rol = 'Viajero' AND u.estado_usuario = 'Activo'",
+                (hoy,),
+            )
+            viajeros = {f["id_usuario"]: {"id_usuario": f["id_usuario"], "preferencias": {}, "actividades": {},
+                                          "viajes": 0, "viajes_grupales": 0, "premium": bool(f["premium"])}
+                        for f in cursor.fetchall()}
+            cursor.execute(
+                "SELECT pu.id_usuario, pu.tipo_preferencia, pu.valor, c.nombre_categoria FROM PREFERENCIAS_USUARIO pu "
+                "LEFT JOIN CATEGORIAS c ON c.id_categoria = pu.id_categoria WHERE pu.valor IS NOT NULL"
+            )
+            for f in cursor.fetchall():
+                v = viajeros.get(f["id_usuario"])
+                if v is None:
+                    continue
+                if f["tipo_preferencia"] == "Categoría de interés" and f["nombre_categoria"]:
+                    v["preferencias"][f["nombre_categoria"]] = f["valor"]
+                elif f["tipo_preferencia"] == "Presupuesto":
+                    v["presupuesto"] = f["valor"]
+                elif f["tipo_preferencia"] == "Ritmo de viaje":
+                    v["ritmo"] = f["valor"]
+            participaciones = (
+                "SELECT i.id_itinerario, i.id_usuario_creador AS id_usuario, FALSE AS grupal FROM ITINERARIOS i "
+                "LEFT JOIN GRUPO_VIAJE g ON g.id_itinerario = i.id_itinerario WHERE g.id_grupo IS NULL AND i.estado <> 'Cancelado' "
+                "UNION SELECT g.id_itinerario, gu.id_usuario, TRUE FROM GRUPO_VIAJE g "
+                "JOIN GRUPOS_USUARIO gu ON gu.id_grupo = g.id_grupo JOIN ITINERARIOS i ON i.id_itinerario = g.id_itinerario "
+                "WHERE i.estado <> 'Cancelado'"
+            )
+            cursor.execute(f"SELECT id_usuario, COUNT(*) AS viajes, SUM(grupal) AS grupales FROM ({participaciones}) x GROUP BY id_usuario")
+            for f in cursor.fetchall():
+                v = viajeros.get(f["id_usuario"])
+                if v is not None:
+                    v["viajes"], v["viajes_grupales"] = f["viajes"], int(f["grupales"] or 0)
+            cursor.execute(
+                f"SELECT x.id_usuario, c.nombre_categoria, COUNT(*) AS cantidad FROM ({participaciones}) x "
+                "JOIN DIA_ACT da ON da.id_itinerario = x.id_itinerario AND (da.estado IS NULL OR da.estado <> 'Rechazada') "
+                "JOIN ACTIVIDADES a ON a.id_actividad = da.id_actividad "
+                "JOIN PUNTO_DE_INTERES p ON p.id_poi = a.id_poi JOIN CATEGORIAS c ON c.id_categoria = p.id_categoria "
+                "GROUP BY x.id_usuario, c.nombre_categoria"
+            )
+            for f in cursor.fetchall():
+                v = viajeros.get(f["id_usuario"])
+                if v is not None:
+                    v["actividades"][f["nombre_categoria"]] = f["cantidad"]
+            return list(viajeros.values()), categorias
+        return self._consultar(trabajo)
     def nombre_administrador(self, id_usuario):
         def trabajo(cursor):
             cursor.execute("SELECT nombre_completo FROM USUARIOS WHERE id_usuario = %s", (id_usuario,))

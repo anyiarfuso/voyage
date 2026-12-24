@@ -1,6 +1,7 @@
 import math
 from datetime import datetime, time, timedelta
-
+from app import perfiles
+from app.persistencia.panel_admin_dao import PanelAdminDao
 from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO, texto_beneficio
 from app.controladores.controlador_panel_admin import MESES as MESES_CORTOS, proyectar, restar_meses
 from app.persistencia.panel_comercio_dao import PanelComercioDao
@@ -34,6 +35,14 @@ def rango(periodo, ahora):
     siguiente = (inicio + timedelta(days=32)).replace(day=1)
     return inicio, siguiente, anterior, f"vs. {MESES[anterior.month - 1]}"
 
+DIAS_CLIENTES = 90
+MINIMO_CLIENTES = 5
+SUGERENCIAS = {
+    "Cultura": "Tus clientes son muy culturales: probá una promo de mediodía o un descuento mostrando la entrada de un museo.",
+    "Gastronomía": "Tus clientes aman comer bien: un menú degustación o un 2x1 en platos principales suele funcionar.",
+    "Vida nocturna": "Tus clientes salen de noche: probá un after office o un 2x1 en tragos después de las 20 h.",
+    "Naturaleza": "Tus clientes van de excursión: algo para llevar o un descuento temprano antes de salir les sirve.",
+}
 
 class ControladorPanelComercio:
 
@@ -145,6 +154,31 @@ class ControladorPanelComercio:
             "meses": [{"mes": MESES_CORTOS[m.month - 1], "clave": m.strftime("%Y-%m"), "canjes": c} for m, c in zip(meses, cantidades)],
             "proyeccion": proyeccion,
         }
+    def perfiles_clientes(self, id_usuario, ahora=None):
+        comercio = self.verificar_comercio(id_usuario)
+        ahora = ahora or datetime.now()
+        clientes = self.panel_dao.clientes(comercio["cuit"], ahora - timedelta(days=DIAS_CLIENTES))
+        resultado = {"clientes": len(clientes), "canjes": sum(clientes.values()), "dias": DIAS_CLIENTES,
+                     "minimo": MINIMO_CLIENTES, "segmentos": [], "sin_perfil": 0, "sugerencia": None}
+        if len(clientes) < MINIMO_CLIENTES:
+            return resultado
+        viajeros, categorias = PanelAdminDao().datos_para_perfiles(ahora.date())
+        agrupados = perfiles.segmentar(viajeros, categorias, con_ids=True)
+        segmentos = []
+        for s in agrupados["segmentos"]:
+            propios = [i for i in s["ids"] if i in clientes]
+            if propios:
+                segmentos.append({"nombre": s["nombre"], "principal": s["principal"], "clientes": len(propios),
+                                  "canjes": sum(clientes[i] for i in propios)})
+        con_perfil = sum(s["clientes"] for s in segmentos)
+        for s in segmentos:
+            s["porcentaje"] = round(s["clientes"] * 100 / len(clientes))
+        segmentos.sort(key=lambda s: (-s["clientes"], -s["canjes"]))
+        resultado["segmentos"] = segmentos
+        resultado["sin_perfil"] = len(clientes) - con_perfil
+        if segmentos:
+            resultado["sugerencia"] = SUGERENCIAS.get(segmentos[0]["principal"])
+        return resultado
     def verificar_comercio(self, id_usuario):
         comercio = self.promocion_dao.get_comercio(id_usuario)
         if comercio is None:

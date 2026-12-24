@@ -372,6 +372,18 @@ def generar_informe(datos):
         c.drawString(x + 12, y - 53, detalle)
     estado["y"] = y - 86
 
+
+    perfiles = datos.get("perfiles")
+    if perfiles:
+        if perfiles["segmentos"]:
+            bajada = f"k-means · k = {perfiles['k']} · silhouette {str(perfiles['silhouette']).replace('.', ',')}"
+        else:
+            bajada = "Ciencia de datos · k-means"
+        titulo_seccion("Perfiles de viajeros", bajada)
+        tabla([("SEGMENTO", 150, False), ("VIAJEROS", 70, True), ("RASGOS", 214, False), ("PREMIUM", 65, True)],
+              [[s["nombre"], f"{s['cantidad']} ({s['porcentaje']}%)", " · ".join(s["rasgos"][:3]), f"{s['premium']}%"]
+               for s in perfiles["segmentos"]],
+              f"Hacen falta al menos {perfiles['minimo']} viajeros con preferencias o actividades para segmentar")
     espacio(60 + 34 * len(datos["para_revisar"]) + 60)
     titulo_seccion("Para revisar", "Pendientes al momento de generar el informe")
     for fila in datos["para_revisar"]:
@@ -394,7 +406,7 @@ def generar_informe(datos):
         estado["y"] = y - 34
 
     estado["y"] -= 4
-    espacio(92)
+    espacio(104)
     y = estado["y"]
     c.setFillColor(SUAVE)
     c.setFont("Helvetica-Bold", 8)
@@ -408,6 +420,7 @@ def generar_informe(datos):
         "Los destinos se cuentan por los viajes no cancelados cuya fecha de inicio cae dentro del período.",
         "La proyección usa una regresión lineal simple sobre los ingresos mensuales; no contempla estacionalidad.",
         "Las anomalías comparan los canjes del día con los 28 días anteriores (puntaje z de 3 o más) y los reportes de la semana con el promedio semanal.",
+        "Los perfiles agrupan a los viajeros por intereses, presupuesto, ritmo y viajes grupales con k-means; k se elige por silhouette.",
     ]
     for i, nota in enumerate(notas):
         c.drawString(MARGEN, y - 13 - i * 11, f"· {nota}")
