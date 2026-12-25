@@ -1,8 +1,9 @@
 import smtplib
+import time
 from email.message import EmailMessage
 from html import escape
 
-from app import config
+from app import config, monitoreo
 
 BORDO = "#4e1a1c"
 FONDO = "#e2d5b5"
@@ -190,10 +191,13 @@ class ServicioCorreo:
         mensaje.set_content(str(cuerpo))
         if getattr(cuerpo, "html", None):
             mensaje.add_alternative(cuerpo.html, subtype="html")
+        inicio = time.perf_counter()
         try:
             with smtplib.SMTP(config.SMTP_SERVIDOR, config.SMTP_PUERTO, timeout=20) as servidor:
                 servidor.starttls()
                 servidor.login(config.SMTP_USUARIO, config.SMTP_CONTRASENIA)
                 servidor.send_message(mensaje)
         except (smtplib.SMTPException, OSError) as e:
+            monitoreo.registrar("Correo", inicio, False, "No se pudo enviar el correo")
             raise ErrorCorreo(str(e))
+        monitoreo.registrar("Correo", inicio, True)

@@ -5,7 +5,9 @@ from app.controladores.controlador_avisos_automaticos import ControladorAvisosAu
 from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO
 from app.controladores.controlador_registrar_voto import ControladorRegistrarVoto
 from app.controladores.controlador_calidad import ControladorCalidad
+from app.controladores.controlador_servicios import ControladorServicios
 from app.persistencia.tareas_dao import TareasDao
+
 
 CADA_CUANTO = timedelta(hours=1)
 
@@ -14,6 +16,7 @@ votaciones = ControladorRegistrarVoto()
 tareas_dao = TareasDao()
 avisos = ControladorAvisosAutomaticos()
 calidad = ControladorCalidad()
+servicios = ControladorServicios()
 
 
 def ejecutar_tareas(ahora=None):
@@ -24,6 +27,7 @@ def ejecutar_tareas(ahora=None):
     resultado.update(tareas_dao.expirar_canjes(ahora - VALIDEZ_CODIGO))
     resultado.update(avisos.ejecutar(ahora))
     resultado.update(calidad.avisar(ahora))
+    resultado.update(servicios.avisar(ahora))
     return resultado
 
 

@@ -82,6 +82,7 @@ INSERT INTO TIPOS_NOTIFICACION (nombre, descripcion, destinatario, configurable)
     ('Pagos de campañas', 'Cuando un anunciante paga', 'Administrador', TRUE),
     ('Resumen diario por correo', 'Métricas del día a las 8:00', 'Administrador', TRUE);
     ('Calidad de datos', 'Problemas importantes en la base de datos', 'Administrador', TRUE);
+    ('Servicios externos', 'Cuando una API externa falla seguido', 'Administrador', TRUE);
 
 
 

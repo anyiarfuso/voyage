@@ -595,3 +595,18 @@ CREATE TABLE IF NOT EXISTS DISPOSITIVOS_CONOCIDOS (
     CHECK (estado IN ('Confiable', 'Bloqueado')),
     FOREIGN KEY (id_usuario) REFERENCES USUARIOS (id_usuario)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS LLAMADAS_SERVICIOS (
+    id_llamada    INT AUTO_INCREMENT PRIMARY KEY,
+    servicio      VARCHAR(30) NOT NULL,
+    fecha_hora    DATETIME NOT NULL,
+    duracion_ms   INT NOT NULL,
+    exitosa       BOOLEAN NOT NULL,
+    detalle       VARCHAR(60),
+    INDEX (servicio, fecha_hora),
+    INDEX (fecha_hora)
+) ENGINE=InnoDB;
+
+INSERT INTO TIPOS_NOTIFICACION (nombre, descripcion, destinatario, configurable)
+SELECT 'Servicios externos', 'Cuando una API externa falla seguido', 'Administrador', TRUE
+WHERE NOT EXISTS (SELECT 1 FROM TIPOS_NOTIFICACION WHERE nombre = 'Servicios externos' AND destinatario = 'Administrador');

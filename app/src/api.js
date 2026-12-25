@@ -1065,3 +1065,14 @@ export async function calidadDatos(token) {
   }
   return datos;
 }
+
+export async function serviciosExternos(token) {
+  const respuesta = await pedir(`${API_URL}/admin/servicios`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}

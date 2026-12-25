@@ -6,9 +6,9 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from fastapi.middleware.cors import CORSMiddleware
-from app import config
+from app import config, monitoreo
 from app.tareas_diarias import correr_tareas_diarias
-from app.rutas import ciudades, comercios, solicitudes, itinerarios, canjes, preferencias, recuperacion, cuenta, notificaciones, soporte,registro, sesion, viajes_grupales, promociones, modificacion_itinerario, viajes, reportes, gastos, liquidaciones, propuestas, visibilidad_promociones, panel_comercio, bandeja, cupones, votos, compartir, exportar_pdf, clima, panel_admin, cancelar_viaje, mapa_admin, riesgo, calidad
+from app.rutas import ciudades, comercios, solicitudes, itinerarios, canjes, preferencias, recuperacion, cuenta, notificaciones, soporte,registro, sesion, viajes_grupales, promociones, modificacion_itinerario, viajes, reportes, gastos, liquidaciones, propuestas, visibilidad_promociones, panel_comercio, bandeja, cupones, votos, compartir, exportar_pdf, clima, panel_admin, cancelar_viaje, mapa_admin, riesgo, calidad, servicios
 
 @asynccontextmanager
 async def ciclo_de_vida(app):
@@ -16,7 +16,7 @@ async def ciclo_de_vida(app):
     yield
     tarea.cancel()
 
-
+monitoreo.instalar()
 app = FastAPI(title="Voyage", lifespan=ciclo_de_vida)
 
 # Permite que la app abierta en el navegador de la compu (Expo web, puerto 8081) llame al backend
@@ -68,6 +68,7 @@ app.include_router(cancelar_viaje.router)
 app.include_router(mapa_admin.router)
 app.include_router(riesgo.router)
 app.include_router(calidad.router)
+app.include_router(servicios.router)
 
 os.makedirs(config.CARPETA_FOTOS, exist_ok=True)
 app.mount("/fotos", StaticFiles(directory=config.CARPETA_FOTOS), name="fotos")
