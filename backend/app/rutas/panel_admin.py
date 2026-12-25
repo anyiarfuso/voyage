@@ -32,3 +32,15 @@ def descargar_informe(periodo: str = "mes", desde: Optional[str] = None, hasta: 
         raise error(e)
     return Response(content=contenido, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
+
+
+
+@router.get("/excel")
+def descargar_excel(periodo: str = "mes", desde: Optional[str] = None, hasta: Optional[str] = None,
+                    ses: Sesion = Depends(sesion_administrador)):
+    try:
+        contenido, nombre = controlador.excel(periodo, desde, hasta)
+    except ErrorCasoDeUso as e:
+        raise error(e)
+    return Response(content=contenido, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})

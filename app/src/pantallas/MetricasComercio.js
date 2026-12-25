@@ -7,7 +7,8 @@ import MarcoComercio from "../componentes/MarcoComercio";
 import PerfilesClientes from "../componentes/PerfilesClientes";
 import ResumenPeriodo from "../componentes/ResumenPeriodo";
 import TendenciaCanjes from "../componentes/TendenciaCanjes";
-import { informeComercio, metricasComercio } from "../api";
+import BotonExcel from "../componentes/BotonExcel";
+import { excelComercio, informeComercio, metricasComercio } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
 import { useMedidas } from "../medidas";
 import { colores, fuentes } from "../tema";
@@ -136,6 +137,8 @@ export default function MetricasComercio({ token, nombre, onSesionVencida, onIr 
             {descargando ? <ActivityIndicator size="small" color={colores.sobreBordo} /> : <Feather name="download" size={16} color={colores.sobreBordo} />}
             <Text style={estilos.textoBoton}>Descargar informe</Text>
           </Pressable>
+          <BotonExcel obtener={() => excelComercio(filtro, token)} nombre={datos ? `metricas-voyage-${datos.desde}_a_${datos.hasta}.xlsx` : ""}
+            deshabilitado={!datos} onError={(e) => fallo(e, "Excel")} />
         </View>
       </View>
 

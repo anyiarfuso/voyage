@@ -4,7 +4,8 @@ import { Feather } from "@expo/vector-icons";
 
 import MarcoAdmin from "../componentes/MarcoAdmin";
 import MapaCalor from "../componentes/MapaCalor";
-import { mapaAdmin } from "../api";
+import BotonExcel from "../componentes/BotonExcel";
+import { excelMapa, mapaAdmin } from "../api";
 import { avisar } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
@@ -29,6 +30,9 @@ function plural(cantidad, uno, varios) {
 }
 function normalizar(texto) {
   return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+function paraArchivo(texto) {
+  return normalizar(texto).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "ciudad";
 }
 function Selector({ opciones, activo, onElegir }) {
   return (
@@ -100,7 +104,13 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
             {datos ? (datos.ciudad ? `${datos.ciudad.nombre} · ${datos.texto_periodo}` : datos.texto_periodo) : " "}
           </Text>
         </View>
-        <Selector opciones={PERIODOS} activo={filtro.periodo} onElegir={(periodo) => setFiltro({ ...filtro, periodo })} />
+        <View style={estilos.acciones}>
+          <Selector opciones={PERIODOS} activo={filtro.periodo} onElegir={(periodo) => setFiltro({ ...filtro, periodo })} />
+          <BotonExcel obtener={() => excelMapa({ periodo: filtro.periodo, ciudad: datos?.ciudad?.id_ciudad }, token)}
+            nombre={datos?.ciudad ? `mapa-voyage-${paraArchivo(datos.ciudad.nombre)}.xlsx` : ""}
+            deshabilitado={!datos?.ciudad}
+            onError={(e) => (e.codigo === "sesion" ? onSesionVencida(e.mensaje) : avisar("Excel", e.mensaje))} />
+        </View>
       </View>
 
       {!datos ? (
@@ -244,6 +254,7 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
 const estilos = StyleSheet.create({
   cabecera: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16, gap: 16, flexWrap: "wrap" },
   titulo: { fontFamily: fuentes.titulo, fontSize: 32, color: colores.texto },
+  acciones: { flexDirection: "row", alignItems: "center", gap: 10, flexWrap: "wrap" },
   subtitulo: { fontFamily: fuentes.normal, fontSize: 15, color: colores.textoSuave, marginTop: 4 },
   selector: { flexDirection: "row", flexWrap: "wrap", padding: 4, borderRadius: 14, backgroundColor: colores.segmento, borderWidth: 1, borderColor: colores.borde },
   opcion: { paddingHorizontal: 14, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },

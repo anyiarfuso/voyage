@@ -1,8 +1,10 @@
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from math import sqrt
 from app import anomalias, perfiles
 from app.pdf_informe_admin import generar_informe
 from app.persistencia.panel_admin_dao import PanelAdminDao
+from app import exportar_excel
+from app.persistencia.detalle_dao import DetalleDao
 
 PERIODOS = ("hoy", "semana", "mes", "rango")
 MAX_DIAS_RANGO = 366
@@ -93,6 +95,7 @@ class ControladorPanelAdmin:
 
     def __init__(self):
         self.dao = PanelAdminDao()
+        self.detalle = DetalleDao()
 
     def rango(self, periodo, ahora, desde=None, hasta=None):
         hoy = ahora.date()
@@ -214,6 +217,14 @@ class ControladorPanelAdmin:
         return anomalias.detectar(self.dao.canjes_diarios(inicio), reportes, hoy)
     def panel(self, periodo, desde=None, hasta=None, ahora=None):
         return self.calcular(periodo, desde, hasta, ahora)
+
+    def excel(self, periodo, desde=None, hasta=None, ahora=None):
+        ahora = ahora or datetime.now()
+        datos = self.calcular(periodo, desde, hasta, ahora)
+        inicio = datetime.combine(date.fromisoformat(datos["desde"]), time.min)
+        fin = datetime.combine(date.fromisoformat(datos["hasta"]) + timedelta(days=1), time.min)
+        return exportar_excel.panel_admin(datos, f"{texto_fecha(ahora.date())}, {ahora.strftime('%H:%M')} h",
+                                          self.detalle.pagos(inicio, fin), self.detalle.canjes(inicio, fin))
 
     def informe(self, id_administrador, periodo, desde=None, hasta=None, ahora=None):
         ahora = ahora or datetime.now()

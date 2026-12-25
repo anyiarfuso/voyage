@@ -51,6 +51,15 @@ def metricas(periodo: str = Query("90", max_length=5), desde: Optional[str] = Qu
     except ErrorCasoDeUso as e:
         raise error_http(e)
 
+@router.get("/metricas/excel")
+def excel_metricas(periodo: str = Query("90", max_length=5), desde: Optional[str] = Query(None, max_length=10),
+                   hasta: Optional[str] = Query(None, max_length=10), ses: Sesion = Depends(sesion_comercio)):
+    try:
+        contenido, nombre = controlador.excel(ses.id_usuario, periodo, desde, hasta)
+    except ErrorCasoDeUso as e:
+        raise error_http(e)
+    return Response(content=contenido, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 
 @router.get("/metricas/informe")
 def informe_metricas(periodo: str = Query("90", max_length=5), desde: Optional[str] = Query(None, max_length=10),

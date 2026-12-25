@@ -1,12 +1,14 @@
 import math
 from datetime import datetime, time, timedelta
-from app import perfiles
+from app import exportar_excel, perfiles
 from app.persistencia.panel_admin_dao import PanelAdminDao
 from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO, texto_beneficio
 from app.controladores.controlador_panel_admin import MESES as MESES_CORTOS, a_fecha, proyectar, restar_meses, texto_fecha, texto_rango
 from app.pdf_informe_comercio import generar_informe
 from app.persistencia.panel_comercio_dao import PanelComercioDao
 from app.persistencia.promocion_dao import PromocionDao
+from app.persistencia.detalle_dao import DetalleDao
+
 
 PERIODOS = ["Hoy", "Semana", "Mes"]
 ESTADOS = ["Todos", "Utilizado", "Pendiente", "Expirado"]
@@ -57,6 +59,7 @@ class ControladorPanelComercio:
     def __init__(self):
         self.promocion_dao = PromocionDao()
         self.panel_dao = PanelComercioDao()
+        self.detalle = DetalleDao()
 
     def detalle_promocion(self, id_usuario, id_promocion):
         comercio = self.verificar_comercio(id_usuario)
@@ -277,7 +280,13 @@ class ControladorPanelComercio:
         datos = self.metricas(id_usuario, periodo, desde, hasta, ahora)
         datos["generado"] = f"{texto_fecha(ahora.date())}, {ahora.strftime('%H:%M')} h"
         return generar_informe(datos), f"metricas-voyage-{datos['desde']}_a_{datos['hasta']}.pdf"    
-    
+    def excel(self, id_usuario, periodo="90", desde=None, hasta=None, ahora=None):
+        ahora = ahora or datetime.now()
+        datos = self.metricas(id_usuario, periodo, desde, hasta, ahora)
+        comercio = self.verificar_comercio(id_usuario)
+        p = self.periodo_metricas(periodo, desde, hasta, ahora)
+        canjes = self.detalle.canjes(p["desde"], p["hasta"], comercio["cuit"])
+        return exportar_excel.metricas_comercio(datos, f"{texto_fecha(ahora.date())}, {ahora.strftime('%H:%M')} h", canjes)
     def verificar_comercio(self, id_usuario):
         comercio = self.promocion_dao.get_comercio(id_usuario)
         if comercio is None:

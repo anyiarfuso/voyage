@@ -1,7 +1,9 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from math import floor
 
 from app.persistencia.mapa_admin_dao import MapaAdminDao
+from app import exportar_excel
+from app.persistencia.detalle_dao import DetalleDao
 
 PERIODOS = {"30": 30, "90": 90, "anio": 365, "todo": None}
 TEXTO_PERIODO = {
@@ -64,6 +66,7 @@ class ControladorMapaAdmin:
 
     def __init__(self):
         self.dao = MapaAdminDao()
+        self.detalle = DetalleDao()
 
     def mapa(self, periodo, id_ciudad=None, hoy=None):
         if periodo not in PERIODOS:
@@ -139,3 +142,9 @@ class ControladorMapaAdmin:
                 "cobertura": round(cubiertas * 100 / total_actividades) if total_actividades else None,
             },
         }
+    def excel(self, periodo, id_ciudad=None):
+        datos = self.mapa(periodo, id_ciudad)
+        if datos["ciudad"] is None:
+            raise ErrorCasoDeUso("sin_datos", "No hay actividad para exportar en este período")
+        visitas = self.detalle.visitas(datos["ciudad"]["id_ciudad"], datos["desde"])
+        return exportar_excel.mapa_actividad(datos, datetime.now().strftime("%d/%m/%Y %H:%M"), visitas)

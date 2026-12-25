@@ -1076,3 +1076,27 @@ export async function serviciosExternos(token) {
   }
   return datos;
 }
+
+async function descargarExcel(url, token) {
+  const respuesta = await pedir(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!respuesta.ok) {
+    throw errorDelBackend(await respuesta.json());
+  }
+  return await respuesta.blob();
+}
+
+export function excelAdmin(filtro, token) {
+  return descargarExcel(`${API_URL}/admin/panel/excel?${consultaPanel(filtro)}`, token);
+}
+
+export function excelComercio(filtro, token) {
+  return descargarExcel(`${API_URL}/comercios/metricas/excel?${consultaMetricas(filtro)}`, token);
+}
+
+export function excelMapa(filtro, token) {
+  const consulta = new URLSearchParams({ periodo: filtro.periodo });
+  if (filtro.ciudad) consulta.set("ciudad", filtro.ciudad);
+  return descargarExcel(`${API_URL}/admin/mapa/excel?${consulta}`, token);
+}

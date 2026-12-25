@@ -5,7 +5,9 @@ import { Feather } from "@expo/vector-icons";
 import MarcoAdmin from "../componentes/MarcoAdmin";
 import PerfilesViajeros from "../componentes/PerfilesViajeros";
 import RiesgoSuscriptores from "../componentes/RiesgoSuscriptores";
-import { informeAdmin, panelAdmin } from "../api";
+import BotonExcel from "../componentes/BotonExcel";
+
+import {excelAdmin, informeAdmin, panelAdmin } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
@@ -206,6 +208,8 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
             {descargando ? <ActivityIndicator size="small" color={colores.sobreBordo} /> : <Feather name="download" size={16} color={colores.sobreBordo} />}
             <Text style={estilos.textoBotonInforme}>Descargar informe</Text>
           </Pressable>
+          <BotonExcel obtener={() => excelAdmin(filtro, token)} nombre={datos ? `panel-voyage-${datos.desde}_a_${datos.hasta}.xlsx` : ""}
+            deshabilitado={!datos} onError={(e) => fallo(e, "Excel")} />
         </View>
       </View>
 
