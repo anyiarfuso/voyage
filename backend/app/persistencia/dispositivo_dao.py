@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from app.persistencia.conexion import obtener_conexion
 
@@ -65,7 +65,7 @@ class DispositivoDao:
                 )
                 cursor.execute(
                     "UPDATE USUARIOS SET sesiones_desde = %s WHERE id_usuario = %s",
-                    (datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None), dispositivo["id_usuario"]),
+                    ((datetime.now(timezone.utc) + timedelta(seconds=1)).replace(microsecond=0, tzinfo=None), dispositivo["id_usuario"]),
                 )
             conexion.commit()
             return dispositivo["id_usuario"]
