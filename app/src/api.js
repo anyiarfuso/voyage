@@ -1043,3 +1043,14 @@ export async function mapaAdmin(filtro, token) {
   }
   return datos;
 }
+
+export async function riesgoSuscriptores(token) {
+  const respuesta = await pedir(`${API_URL}/admin/riesgo`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}

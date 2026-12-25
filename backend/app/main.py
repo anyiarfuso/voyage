@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from app import config
 from app.tareas_diarias import correr_tareas_diarias
-from app.rutas import ciudades, comercios, solicitudes, itinerarios, canjes, preferencias, recuperacion, cuenta, notificaciones, soporte,registro, sesion, viajes_grupales, promociones, modificacion_itinerario, viajes, reportes, gastos, liquidaciones, propuestas, visibilidad_promociones, panel_comercio, bandeja, cupones, votos, compartir, exportar_pdf, clima, panel_admin, cancelar_viaje, mapa_admin
+from app.rutas import ciudades, comercios, solicitudes, itinerarios, canjes, preferencias, recuperacion, cuenta, notificaciones, soporte,registro, sesion, viajes_grupales, promociones, modificacion_itinerario, viajes, reportes, gastos, liquidaciones, propuestas, visibilidad_promociones, panel_comercio, bandeja, cupones, votos, compartir, exportar_pdf, clima, panel_admin, cancelar_viaje, mapa_admin, riesgo
 
 @asynccontextmanager
 async def ciclo_de_vida(app):
@@ -66,6 +66,7 @@ app.include_router(clima.router)
 app.include_router(panel_admin.router)
 app.include_router(cancelar_viaje.router)
 app.include_router(mapa_admin.router)
+app.include_router(riesgo.router)
 
 os.makedirs(config.CARPETA_FOTOS, exist_ok=True)
 app.mount("/fotos", StaticFiles(directory=config.CARPETA_FOTOS), name="fotos")
