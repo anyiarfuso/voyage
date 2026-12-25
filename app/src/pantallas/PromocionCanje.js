@@ -63,7 +63,7 @@ export default function PromocionCanje({ token, promocion, enItinerario, onVolve
     <View style={estilos.pantalla}>
       <ScrollView contentContainerStyle={estilos.contenido}>
         <View style={estilos.portada}>
-          <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
           <Text style={estilos.beneficioGrande}>{detalle ? detalle.beneficio : promocion.beneficio}</Text>
@@ -74,7 +74,7 @@ export default function PromocionCanje({ token, promocion, enItinerario, onVolve
         {detalle && (
           <View style={estilos.cuerpo}>
             <Text style={estilos.etiqueta}>COMERCIO ALIADO</Text>
-            <Text style={estilos.titulo}>{detalle.titulo_promo}</Text>
+            <Text style={estilos.titulo} accessibilityRole="header">{detalle.titulo_promo}</Text>
             <Text style={estilos.local}>{[detalle.nombre_local, detalle.direccion].filter(Boolean).join(" · ")}</Text>
             {condiciones.map((c) => <Text key={c} style={estilos.condicion}>{c}</Text>)}
 
@@ -110,7 +110,7 @@ export default function PromocionCanje({ token, promocion, enItinerario, onVolve
               </View>
             )}
 
-            <Pressable style={estilos.reportar} onPress={onReportar}>
+            <Pressable accessibilityRole="button" style={estilos.reportar} onPress={onReportar}>
               <Text style={estilos.textoReportar}>Reportar un problema con esta promoción</Text>
             </Pressable>
           </View>
@@ -120,11 +120,11 @@ export default function PromocionCanje({ token, promocion, enItinerario, onVolve
       {detalle && (
         <View style={estilos.pie}>
           {codigo ? (
-            <Pressable style={estilos.botonContorno} onPress={onVolver}>
+            <Pressable accessibilityRole="button" style={estilos.botonContorno} onPress={onVolver}>
               <Text style={estilos.textoContorno}>Listo</Text>
             </Pressable>
           ) : (
-            <Pressable style={[estilos.botonPrimario, pidiendo && { opacity: 0.7 }]} onPress={pedirCodigo} disabled={pidiendo || !detalle.vigente}>
+            <Pressable accessibilityRole="button" style={[estilos.botonPrimario, pidiendo && { opacity: 0.7 }]} onPress={pedirCodigo} disabled={pidiendo || !detalle.vigente}>
               {pidiendo ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoPrimario}>Obtener código</Text>}
             </Pressable>
           )}

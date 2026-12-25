@@ -42,11 +42,11 @@ export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar,onCuen
     <View style={estilos.pantalla}>
       <ScrollView contentContainerStyle={estilos.contenido}>
         <View style={estilos.encabezado}>
-          <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Text style={estilos.titulo}>Gastos del grupo</Text>
+            <Text style={estilos.titulo} accessibilityRole="header">Gastos del grupo</Text>
             {resumen && <Text style={estilos.subtitulo}>{resumen.nombre_grupo}</Text>}
           </View>
         </View>
@@ -80,7 +80,7 @@ export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar,onCuen
               <Text style={estilos.tituloSeccion}>Últimos gastos</Text>
               <View style={estilos.segmento}>
                 {["Todos", "Míos"].map((f) => (
-                  <Pressable key={f} style={[estilos.opcionSegmento, filtro === f && estilos.segmentoActivo]} onPress={() => setFiltro(f)}>
+                  <Pressable accessibilityRole="button" key={f} style={[estilos.opcionSegmento, filtro === f && estilos.segmentoActivo]} onPress={() => setFiltro(f)}>
                     <Text style={[estilos.textoSegmento, filtro === f && { color: colores.sobreBordo }]}>{f}</Text>
                   </Pressable>
                 ))}
@@ -93,7 +93,7 @@ export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar,onCuen
               </Text>
             )}
             {resumen.gastos.map((g) => (
-                <Pressable key={g.id_gasto} style={[estilos.gasto, g.estado === "Anulado" && { opacity: 0.6 }]} onPress={() => setElegido(g.id_gasto)}>
+                <Pressable accessibilityRole="button" key={g.id_gasto} style={[estilos.gasto, g.estado === "Anulado" && { opacity: 0.6 }]} onPress={() => setElegido(g.id_gasto)}>
                 <View style={estilos.avatar}>
                   <Text style={estilos.textoAvatar}>{iniciales(g.pagador)}</Text>
                 </View>
@@ -110,7 +110,7 @@ export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar,onCuen
               </Pressable>
             ))}
 
-            <Pressable
+            <Pressable accessibilityRole="button"
               style={estilos.deudas}
               onPress={onCuentas}
             >
@@ -131,7 +131,7 @@ export default function GastosGrupo({ token, idGrupo, onVolver, onAgregar,onCuen
       />
       {resumen && (
         <View style={estilos.pie}>
-          <Pressable style={estilos.botonPrimario} onPress={onAgregar}>
+          <Pressable accessibilityRole="button" style={estilos.botonPrimario} onPress={onAgregar}>
             <Feather name="plus" size={18} color={colores.sobreBordo} />
             <Text style={estilos.textoPrimario}>Agregar gasto</Text>
           </Pressable>
@@ -158,7 +158,7 @@ const estilos = StyleSheet.create({
   porPersona: { fontFamily: fuentes.normal, fontSize: 12, color: "#d8c3aa", marginTop: 4 },
   saldo: { flex: 1, padding: 16, borderRadius: 18, backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde },
   etiquetaSaldo: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave },
-  montoSaldo: { fontFamily: fuentes.titulo, fontSize: 19, color: "#4f7a55", marginTop: 8 },
+  montoSaldo: { fontFamily: fuentes.titulo, fontSize: 19, color: "#3f6646", marginTop: 8 },
   textoSaldo: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 4 },
   filaEntre: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
   tituloSeccion: { fontFamily: fuentes.titulo, fontSize: 17, color: colores.texto },

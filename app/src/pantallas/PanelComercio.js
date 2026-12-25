@@ -70,14 +70,14 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
     <MarcoComercio nombre={nombre} actual="Panel" onIr={onIr} token={token} onSesionVencida={onSesionVencida}>
       <View style={estilos.encabezado}>
         <View style={{ flex: 1, minWidth: 220 }}>
-          <Text style={estilos.titulo}>Hola, {primerNombre}</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Hola, {primerNombre}</Text>
           {datos && <Text style={estilos.subtitulo}>{datos.nombre_local} · Comercio activo</Text>}
         </View>
-        <Pressable style={estilos.botonMetricas} onPress={() => onIr("Métricas")}>
+        <Pressable accessibilityRole="button" style={estilos.botonMetricas} onPress={() => onIr("Métricas")}>
           <Feather name="bar-chart-2" size={18} color={colores.bordo} />
           <Text style={estilos.textoBotonMetricas}>Ver métricas</Text>
         </Pressable>
-        <Pressable style={estilos.botonNueva} onPress={() => onIr("Nueva promoción")}>
+        <Pressable accessibilityRole="button" style={estilos.botonNueva} onPress={() => onIr("Nueva promoción")}>
           <Feather name="plus" size={18} color={colores.sobreBordo} />
           <Text style={estilos.textoBotonNueva}>Nueva promoción</Text>
         </Pressable>
@@ -96,7 +96,7 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
             <Text style={estilos.tituloTarjeta}>Validar código de cliente</Text>
             <Text style={estilos.ayuda}>Pedile el código al viajero e ingresalo antes de cobrar.</Text>
             <View style={[estilos.filaCodigo, celular && { flexDirection: "column" }]}>
-              <TextInput
+              <TextInput accessibilityLabel="BAR-7K2Q9M"
                 style={estilos.entrada}
                 value={codigo}
                 onChangeText={(texto) => { setCodigo(texto.toUpperCase()); setError(null); }}
@@ -107,14 +107,14 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
                 maxLength={30}
                 onSubmitEditing={validar}
               />
-              <Pressable style={[estilos.botonValidar, validando && { opacity: 0.7 }]} onPress={validar} disabled={validando}>
+              <Pressable accessibilityRole="button" style={[estilos.botonValidar, validando && { opacity: 0.7 }]} onPress={validar} disabled={validando}>
                 {validando ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoValidar}>Validar</Text>}
               </Pressable>
             </View>
 
             {resultado && (
               <View style={estilos.valido}>
-                <Feather name="check-circle" size={18} color="#4f7a55" />
+                <Feather name="check-circle" size={18} color="#3f6646" />
                 <View style={{ flex: 1 }}>
                   <Text style={estilos.textoValido}>Canje válido · aplicá el descuento</Text>
                   <Text style={estilos.promoValida}>{resultado.beneficio} · {resultado.titulo_promo}</Text>
@@ -184,7 +184,7 @@ const estilos = StyleSheet.create({
   botonValidar: { height: 54, paddingHorizontal: 34, borderRadius: 27, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
   textoValidar: { fontFamily: fuentes.negrita, fontSize: 15.5, color: colores.sobreBordo },
   valido: { flexDirection: "row", gap: 12, marginTop: 16, padding: 16, borderRadius: 14, backgroundColor: "#dce8d3" },
-  textoValido: { fontFamily: fuentes.negrita, fontSize: 14.5, color: "#4f7a55" },
+  textoValido: { fontFamily: fuentes.negrita, fontSize: 14.5, color: "#3f6646" },
   promoValida: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto, marginTop: 4 },
   condiciones: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 3 },
   error: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: "#f5d9cf" },

@@ -16,11 +16,11 @@ export default function Paginador({ pagina, paginas, total, porPagina, onCambiar
       <Text style={estilos.texto}>Mostrando {desde}–{hasta} de {total}</Text>
       {paginas > 1 && (
         <View style={estilos.botones}>
-          <Pressable style={[estilos.boton, primera && estilos.desactivado]} onPress={() => onCambiar(pagina - 1)} disabled={primera}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Página anterior" style={[estilos.boton, primera && estilos.desactivado]} onPress={() => onCambiar(pagina - 1)} disabled={primera}>
             <Feather name="chevron-left" size={18} color={colores.texto} />
           </Pressable>
           <Text style={estilos.pagina}>Página {pagina} de {paginas}</Text>
-          <Pressable style={[estilos.boton, ultima && estilos.desactivado]} onPress={() => onCambiar(pagina + 1)} disabled={ultima}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Página siguiente" style={[estilos.boton, ultima && estilos.desactivado]} onPress={() => onCambiar(pagina + 1)} disabled={ultima}>
             <Feather name="chevron-right" size={18} color={colores.texto} />
           </Pressable>
         </View>

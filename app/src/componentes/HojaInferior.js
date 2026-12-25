@@ -6,7 +6,7 @@ export default function HojaInferior({ visible, onCerrar, children }) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onCerrar}>
       <KeyboardAvoidingView style={estilos.contenedor} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <Pressable style={estilos.fondo} onPress={onCerrar} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondo} onPress={onCerrar} />
         <View style={estilos.hoja}>
           <View style={estilos.manija} />
           {children}

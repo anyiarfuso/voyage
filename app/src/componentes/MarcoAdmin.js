@@ -47,7 +47,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
   const [menuAbierto, setMenuAbierto] = useState(false);
   return (
     <View style={[estilos.marco, menuArriba && { flexDirection: "column" }]}>
-      {menuArriba && menuAbierto && <Pressable style={estilos.fondoMenu} onPress={() => setMenuAbierto(false)} />}
+      {menuArriba && menuAbierto && <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondoMenu} onPress={() => setMenuAbierto(false)} />}
       {(!menuArriba || menuAbierto) && (
       <View style={[estilos.menu, menuArriba && estilos.menuArriba]}>
         {!menuArriba && <Text style={estilos.voyage}>Voyage</Text>}
@@ -57,7 +57,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
           {MENU.map((item) => {
             const activo = item.titulo === actual;
             return (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={item.titulo}
                 style={[estilos.item, activo && estilos.itemActivo]}
                 onPress={() => !activo && (onIr && NAVEGABLES.includes(item.titulo) ? onIr(item.titulo) : noProgramado(item.titulo))}
@@ -74,7 +74,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
           })}
         </View>
 
-        <Pressable style={estilos.cuenta} onPress={() => noProgramado("Mi cuenta")}>
+        <Pressable accessibilityRole="button" style={estilos.cuenta} onPress={() => noProgramado("Mi cuenta")}>
           <View style={estilos.avatar}>
             <Text style={estilos.textoAvatar}>{iniciales(nombre)}</Text>
           </View>
@@ -89,7 +89,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
       <View style={estilos.principal}>
         <View style={[estilos.barra, menuArriba && estilos.barraArriba]}>
           {menuArriba && (
-            <Pressable style={estilos.marcaArriba} onPress={() => setMenuAbierto(!menuAbierto)}>
+            <Pressable accessibilityRole="button" style={estilos.marcaArriba} onPress={() => setMenuAbierto(!menuAbierto)}>
               <Feather name={menuAbierto ? "x" : "menu"} size={22} color={colores.bordo} />
               <Text style={estilos.voyageArriba}>Voyage</Text>
             </Pressable>

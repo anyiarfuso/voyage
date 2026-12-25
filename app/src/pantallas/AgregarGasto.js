@@ -98,11 +98,11 @@ export default function AgregarGasto({ token, idGrupo, onVolver, onGuardado, onS
     <View style={estilos.pantalla}>
       <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
         <View style={estilos.encabezado}>
-          <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Text style={estilos.titulo}>Agregar gasto</Text>
+            <Text style={estilos.titulo} accessibilityRole="header">Agregar gasto</Text>
             <Text style={estilos.subtitulo}>{formulario.nombre_grupo}</Text>
           </View>
         </View>
@@ -110,7 +110,7 @@ export default function AgregarGasto({ token, idGrupo, onVolver, onGuardado, onS
         <Text style={estilos.etiqueta}>Monto</Text>
         <View style={estilos.campoMonto}>
           <Text style={estilos.signo}>$</Text>
-          <TextInput
+          <TextInput accessibilityLabel="Monto"
             style={estilos.entradaMonto}
             value={monto}
             onChangeText={(t) => { setMonto(t.replace(/[^\d.,]/g, "")); setError(null); }}
@@ -122,7 +122,7 @@ export default function AgregarGasto({ token, idGrupo, onVolver, onGuardado, onS
         </View>
 
         <Text style={estilos.etiqueta}>Descripción</Text>
-        <TextInput
+        <TextInput accessibilityLabel="Descripción"
           style={estilos.campo}
           value={descripcion}
           onChangeText={(t) => { setDescripcion(t); setError(null); }}
@@ -134,7 +134,7 @@ export default function AgregarGasto({ token, idGrupo, onVolver, onGuardado, onS
         <Text style={estilos.etiqueta}>Categoría</Text>
         <View style={estilos.chips}>
           {formulario.categorias.map((c) => (
-            <Pressable key={c} style={[estilos.chip, categoria === c && estilos.chipActivo]} onPress={() => { setCategoria(c); setError(null); }}>
+            <Pressable accessibilityRole="button" key={c} style={[estilos.chip, categoria === c && estilos.chipActivo]} onPress={() => { setCategoria(c); setError(null); }}>
               <Text style={[estilos.textoChip, categoria === c && { color: colores.sobreBordo }]}>{c}</Text>
             </Pressable>
           ))}
@@ -145,7 +145,7 @@ export default function AgregarGasto({ token, idGrupo, onVolver, onGuardado, onS
           {formulario.integrantes.map((i) => {
             const activo = pagador === i.id_usuario;
             return (
-              <Pressable key={i.id_usuario} style={estilos.persona} onPress={() => { setPagador(i.id_usuario); setError(null); }}>
+              <Pressable accessibilityRole="button" key={i.id_usuario} style={estilos.persona} onPress={() => { setPagador(i.id_usuario); setError(null); }}>
                 <View style={[estilos.avatar, activo && estilos.avatarActivo]}>
                   <Text style={[estilos.textoAvatar, activo && { color: colores.sobreBordo }]}>{iniciales(i.nombre_completo)}</Text>
                 </View>
@@ -161,7 +161,7 @@ export default function AgregarGasto({ token, idGrupo, onVolver, onGuardado, onS
           <Text style={estilos.etiqueta}>Dividir entre</Text>
           <View style={estilos.segmento}>
             {formulario.modos.map((m) => (
-              <Pressable key={m} style={[estilos.opcionSegmento, modo === m && estilos.segmentoActivo]} onPress={() => { setModo(m); setError(null); }}>
+              <Pressable accessibilityRole="button" key={m} style={[estilos.opcionSegmento, modo === m && estilos.segmentoActivo]} onPress={() => { setModo(m); setError(null); }}>
                 <Text style={[estilos.textoSegmento, modo === m && { color: colores.sobreBordo }]}>{m}</Text>
               </Pressable>
             ))}
@@ -173,7 +173,7 @@ export default function AgregarGasto({ token, idGrupo, onVolver, onGuardado, onS
           const indice = elegidos.findIndex((e) => e.id_usuario === i.id_usuario);
           return (
             <View key={i.id_usuario} style={estilos.participante}>
-              <Pressable style={estilos.filaParticipante} onPress={() => alternar(i.id_usuario)}>
+              <Pressable accessibilityRole="button" style={estilos.filaParticipante} onPress={() => alternar(i.id_usuario)}>
                 <View style={[estilos.casilla, elegido && estilos.casillaActiva]}>
                   {elegido && <Feather name="check" size={14} color={colores.sobreBordo} />}
                 </View>
@@ -185,7 +185,7 @@ export default function AgregarGasto({ token, idGrupo, onVolver, onGuardado, onS
               {elegido && modo === "Montos" && (
                 <View style={estilos.campoParte}>
                   <Text style={estilos.signoParte}>$</Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="0"
                     style={estilos.entradaParte}
                     value={montos[i.id_usuario] || ""}
                     onChangeText={(t) => { setMontos({ ...montos, [i.id_usuario]: t.replace(/[^\d.,]/g, "") }); setError(null); }}
@@ -221,7 +221,7 @@ export default function AgregarGasto({ token, idGrupo, onVolver, onGuardado, onS
       </ScrollView>
 
       <View style={estilos.pie}>
-        <Pressable style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={guardar} disabled={guardando}>
+        <Pressable accessibilityRole="button" style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={guardar} disabled={guardando}>
           {guardando ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoPrimario}>Guardar gasto</Text>}
         </Pressable>
       </View>

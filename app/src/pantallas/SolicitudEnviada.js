@@ -18,7 +18,7 @@ function Etapa({ icono, activa, titulo, detalle, ultima }) {
         {!ultima && <View style={estilos.linea} />}
       </View>
       <View style={estilos.textosEtapa}>
-        <Text style={[estilos.tituloEtapa, !activa && { color: colores.textoSuave }]}>{titulo}</Text>
+        <Text style={[estilos.tituloEtapa, !activa && { color: colores.textoSuave }]} accessibilityRole="header">{titulo}</Text>
         <Text style={estilos.detalleEtapa}>{detalle}</Text>
       </View>
     </View>
@@ -36,7 +36,7 @@ export default function SolicitudEnviada({ nombre, local, respuesta, enviadaEn, 
           <Feather name={aprobado ? "check" : "clock"} size={34} color={aprobado ? colores.sobreBordo : colores.bordo} />
         </View>
 
-        <Text style={estilos.titulo}>{aprobado ? "Solicitud enviada" : "Pago pendiente"}</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">{aprobado ? "Solicitud enviada" : "Pago pendiente"}</Text>
         <Text style={estilos.texto}>
           {aprobado
             ? `Recibimos tu pago. Un administrador de Vyntex va a revisar los datos de ${local.nombre}.`
@@ -54,7 +54,7 @@ export default function SolicitudEnviada({ nombre, local, respuesta, enviadaEn, 
           <Etapa icono="layout" activa={false} titulo="Panel habilitado" detalle="Te avisamos por correo" ultima />
         </View>
 
-        <Pressable style={estilos.botonPrimario} onPress={onEntendido}>
+        <Pressable accessibilityRole="button" style={estilos.botonPrimario} onPress={onEntendido}>
           <Text style={estilos.textoPrimario}>Entendido</Text>
         </Pressable>
       </View>

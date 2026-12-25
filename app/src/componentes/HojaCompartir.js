@@ -84,22 +84,22 @@ export default function HojaCompartir({ visible, idItinerario, token, onCerrar, 
         <ActivityIndicator color={colores.bordo} style={{ marginVertical: 40 }} />
       ) : verQR ? (
         <View>
-          <Text style={estilos.titulo}>Código QR</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Código QR</Text>
           <Text style={estilos.subtitulo}>Escanealo con la cámara para abrir el itinerario.</Text>
           <View style={{ marginVertical: 18 }}><CodigoQR valor={enlace} tamanio={210} /></View>
-          <Pressable style={estilos.botonContorno} onPress={() => setVerQR(false)}>
+          <Pressable accessibilityRole="button" style={estilos.botonContorno} onPress={() => setVerQR(false)}>
             <Text style={estilos.textoContorno}>Volver</Text>
           </Pressable>
         </View>
       ) : (
         <View>
-          <Text style={estilos.titulo}>Compartir itinerario</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Compartir itinerario</Text>
           <Text style={estilos.subtitulo}>Enlace de solo lectura · gratis</Text>
 
           <View style={estilos.enlace}>
             <Feather name="link" size={16} color={colores.textoSuave} />
             <Text style={estilos.textoEnlace} numberOfLines={1}>{enlace.replace(/^https?:\/\//, "")}</Text>
-            <Pressable onPress={copiar} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={copiar} hitSlop={8}>
               <Text style={estilos.copiar}>Copiar</Text>
             </Pressable>
           </View>
@@ -116,7 +116,7 @@ export default function HojaCompartir({ visible, idItinerario, token, onCerrar, 
 
           <View style={estilos.medios}>
             {MEDIOS.map((m) => (
-              <Pressable key={m.nombre} style={estilos.medio} onPress={() => elegir(m.nombre)}>
+              <Pressable accessibilityRole="button" key={m.nombre} style={estilos.medio} onPress={() => elegir(m.nombre)}>
                 <View style={estilos.icono}><Feather name={m.icono} size={20} color={colores.bordo} /></View>
                 <Text style={estilos.textoMedio}>{m.nombre}</Text>
               </Pressable>

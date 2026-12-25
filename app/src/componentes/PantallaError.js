@@ -40,13 +40,13 @@ export default class PantallaError extends Component {
           <View style={estilos.icono}>
             <Feather name="compass" size={30} color={colores.bordo} />
           </View>
-          <Text style={estilos.titulo}>Algo salió mal</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Algo salió mal</Text>
           <Text style={estilos.texto}>Tuvimos un problema al mostrar esta pantalla. Tus datos están a salvo.</Text>
-          <Pressable style={estilos.principal} onPress={this.reintentar}>
+          <Pressable accessibilityRole="button" style={estilos.principal} onPress={this.reintentar}>
             <Feather name="rotate-cw" size={16} color={colores.sobreBordo} />
             <Text style={estilos.textoPrincipal}>Volver a intentar</Text>
           </Pressable>
-          <Pressable style={estilos.secundario} onPress={this.irAlInicio}>
+          <Pressable accessibilityRole="button" style={estilos.secundario} onPress={this.irAlInicio}>
             <Feather name="home" size={16} color={colores.bordo} />
             <Text style={estilos.textoSecundario}>Ir al inicio</Text>
           </Pressable>

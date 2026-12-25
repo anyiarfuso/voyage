@@ -73,7 +73,7 @@ export default function ListaNotificaciones({ token, onSesionVencida, onCambio, 
       <View style={estilos.cabecera}>
         <Text style={estilos.sinLeer}>{datos.no_leidas === 1 ? "1 sin leer" : `${datos.no_leidas} sin leer`}</Text>
         {datos.no_leidas > 0 && (
-          <Pressable onPress={leerTodas} hitSlop={8}>
+          <Pressable accessibilityRole="button" onPress={leerTodas} hitSlop={8}>
             <Text style={estilos.marcar}>Marcar leídas</Text>
           </Pressable>
         )}
@@ -89,7 +89,7 @@ export default function ListaNotificaciones({ token, onSesionVencida, onCambio, 
         return (
           <View key={n.id_notificacion}>
             {titulo && <Text style={estilos.seccion}>{titulo}</Text>}
-            <Pressable style={[estilos.item, compacta && estilos.itemCompacto, !n.leida && estilos.noLeida]} onPress={() => leer(n)}>
+            <Pressable accessibilityRole="button" style={[estilos.item, compacta && estilos.itemCompacto, !n.leida && estilos.noLeida]} onPress={() => leer(n)}>
               <View style={[estilos.punto, n.leida && { backgroundColor: "transparent" }]} />
               <View style={{ flex: 1 }}>
                 <View style={estilos.filaTitulo}>

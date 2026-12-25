@@ -58,20 +58,20 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
       <ScrollView contentContainerStyle={estilos.contenido}>
 
         <View style={estilos.encabezado}>
-          <Pressable style={estilos.botonRedondo} onPress={confirmado ? onTerminar : onEditar}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={confirmado ? onTerminar : onEditar}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={estilos.titulo}>{viaje.ciudad}</Text>
+            <Text style={estilos.titulo} accessibilityRole="header">{viaje.ciudad}</Text>
             <Text style={estilos.subtitulo}>{rangoCorto(primerDia.fecha, ultimoDia.fecha)} · {viaje.tipo || "Individual"}</Text>
           </View>
           {confirmado && !!idItinerario && !cancelado && (
-            <Pressable style={[estilos.botonRedondo, { marginRight: 8 }]} onPress={() => setExportando(true)} accessibilityLabel="Exportar PDF">
+            <Pressable accessibilityRole="button" style={[estilos.botonRedondo, { marginRight: 8 }]} onPress={() => setExportando(true)} accessibilityLabel="Exportar PDF">
               <Feather name="file-text" size={18} color={colores.texto} />
             </Pressable>
           )}
           {confirmado && !!idItinerario && !cancelado && (
-            <Pressable style={estilos.botonRedondo} onPress={() => setCompartiendo(true)} accessibilityLabel="Compartir itinerario">
+            <Pressable accessibilityRole="button" style={estilos.botonRedondo} onPress={() => setCompartiendo(true)} accessibilityLabel="Compartir itinerario">
               <Feather name="share-2" size={18} color={colores.texto} />
             </Pressable>
           )}
@@ -104,14 +104,14 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
           <Dato icono="clock-outline" valor={`${dia.tiempo_total_traslado} min`} detalle="traslados" />
         </View>
         {!!onClima && (
-          <Pressable style={estilos.gastos} onPress={onClima}>
+          <Pressable accessibilityRole="button" style={estilos.gastos} onPress={onClima}>
             <MaterialCommunityIcons name="weather-partly-cloudy" size={19} color={colores.bordo} />
             <Text style={estilos.textoGastos}>Clima del viaje</Text>
             <Feather name="chevron-right" size={20} color={colores.textoSuave} />
           </Pressable>
         )}
         {!!onGastos && (
-          <Pressable style={estilos.gastos} onPress={onGastos}>
+          <Pressable accessibilityRole="button" style={estilos.gastos} onPress={onGastos}>
             <Feather name="dollar-sign" size={18} color={colores.bordo} />
             <Text style={estilos.textoGastos}>Gastos del grupo</Text>
             <Feather name="chevron-right" size={20} color={colores.textoSuave} />
@@ -119,7 +119,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
         )}
 
         {!!onInvitar && (
-          <Pressable style={estilos.gastos} onPress={onInvitar}>
+          <Pressable accessibilityRole="button" style={estilos.gastos} onPress={onInvitar}>
             <Feather name="user-plus" size={18} color={colores.bordo} />
             <Text style={estilos.textoGastos}>Integrantes e invitación</Text>
             <Feather name="chevron-right" size={20} color={colores.textoSuave} />
@@ -127,7 +127,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
         )}
         
         {confirmado && !!idItinerario && propuesta.puede_cancelar && !!onCancelado && (
-          <Pressable style={estilos.gastos} onPress={() => setCancelando(true)}>
+          <Pressable accessibilityRole="button" style={estilos.gastos} onPress={() => setCancelando(true)}>
             <Feather name="x-circle" size={18} color={colores.error} />
             <Text style={[estilos.textoGastos, { color: colores.error }]}>Cancelar viaje</Text>
             <Feather name="chevron-right" size={20} color={colores.textoSuave} />
@@ -138,7 +138,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
           {propuesta.dias.map((d, i) => {
             const activo = i === indiceDia;
             return (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={d.fecha}
                 onPress={() => setIndiceDia(i)}
                 style={[estilos.pestana, propuesta.dias.length <= 3 && { flex: 1 }, activo && estilos.pestanaActiva]}
@@ -161,7 +161,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
                 {i < dia.actividades.length - 1 && <View style={estilos.linea} />}
                 <View style={estilos.punto} />
               </View>
-              <Pressable style={estilos.tarjeta} disabled={!editable && !votaciones[a.id_actividad]} onPress={() => (votaciones[a.id_actividad] ? setVotando(a.id_actividad) : setElegida(a))}>
+              <Pressable accessibilityRole="button" style={estilos.tarjeta} disabled={!editable && !votaciones[a.id_actividad]} onPress={() => (votaciones[a.id_actividad] ? setVotando(a.id_actividad) : setElegida(a))}>
                 <Text style={estilos.horario}>{a.hora_inicio_prevista} – {a.hora_fin_prevista}</Text>
                 <Text style={estilos.nombre}>{a.nombre}</Text>
                 {!!a.estado && <View style={estilos.estado}><Etiqueta texto={a.estado} /></View>}
@@ -172,7 +172,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
                 )}
                 {!!a.descripcion && <Text style={estilos.descripcion}>{a.descripcion}</Text>}
                 {(promociones[a.id_actividad] || []).map((p) => (
-                  <Pressable key={`${p.cuit}-${p.id_promocion}`} style={estilos.promo} onPress={() => onPromocion(p, `Día ${dia.dia} · ${a.hora_inicio_prevista}`)}>
+                  <Pressable accessibilityRole="button" key={`${p.cuit}-${p.id_promocion}`} style={estilos.promo} onPress={() => onPromocion(p, `Día ${dia.dia} · ${a.hora_inicio_prevista}`)}>
                     <Feather name="tag" size={13} color={colores.sobreBordo} />
                     <Text style={estilos.textoPromo} numberOfLines={1}>{p.beneficio} · {p.titulo_promo}</Text>
                   </Pressable>
@@ -182,13 +182,13 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
           </View>
         ))}
         {editable && (
-          <Pressable style={estilos.agregar} onPress={() => setAgregando(true)}>
+          <Pressable accessibilityRole="button" style={estilos.agregar} onPress={() => setAgregando(true)}>
             <Feather name="plus" size={18} color={colores.bordo} />
             <Text style={estilos.textoAgregar}>Agregar actividad</Text>
           </Pressable>
         )}
         {confirmado && propuesta.es_grupal && (
-          <Pressable style={estilos.agregar} onPress={() => setProponiendo(true)}>
+          <Pressable accessibilityRole="button" style={estilos.agregar} onPress={() => setProponiendo(true)}>
             <Feather name="thumbs-up" size={18} color={colores.bordo} />
             <Text style={estilos.textoAgregar}>Proponer actividad</Text>
           </Pressable>
@@ -256,15 +256,15 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
 
       <View style={estilos.pie}>
         {confirmado ? (
-          <Pressable style={[estilos.botonPrimario, { flex: 1 }]} onPress={onTerminar}>
+          <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { flex: 1 }]} onPress={onTerminar}>
             <Text style={estilos.textoBotonPrimario}>Planificar otro viaje</Text>
           </Pressable>
         ) : (
           <>
-            <Pressable style={estilos.botonContorno} onPress={onEditar} disabled={confirmando}>
+            <Pressable accessibilityRole="button" style={estilos.botonContorno} onPress={onEditar} disabled={confirmando}>
               <Text style={estilos.textoBotonContorno}>Editar</Text>
             </Pressable>
-            <Pressable style={[estilos.botonPrimario, { flex: 1 }]} onPress={onConfirmar} disabled={confirmando}>
+            <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { flex: 1 }]} onPress={onConfirmar} disabled={confirmando}>
               {confirmando
                 ? <ActivityIndicator color={colores.sobreBordo} />
                 : <Text style={estilos.textoBotonPrimario}>Confirmar itinerario</Text>}

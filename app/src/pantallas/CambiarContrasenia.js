@@ -6,7 +6,7 @@ import { cambiarContrasenia } from "../api";
 import { avisar, avisarExito } from "../avisar";
 import { colores, fuentes } from "../tema";
 
-const VERDE = "#4f7a55";
+const VERDE = "#3f6646";
 
 const REQUISITOS = [
   { texto: "Al menos 8 caracteres", cumple: (c) => c.length >= 8 },
@@ -19,7 +19,7 @@ function CampoClave({ etiqueta, valor, onCambiar, ver, onVer, extra }) {
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <View style={estilos.campo}>
         <Feather name="lock" size={18} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel={etiqueta}
           style={estilos.entrada}
           value={valor}
           onChangeText={onCambiar}
@@ -29,7 +29,7 @@ function CampoClave({ etiqueta, valor, onCambiar, ver, onVer, extra }) {
           maxLength={72}
         />
         {onVer && (
-          <Pressable onPress={onVer} hitSlop={10}>
+          <Pressable accessibilityRole="button" accessibilityLabel={ver ? "Ocultar contraseña" : "Mostrar contraseña"} onPress={onVer} hitSlop={10}>
             <Feather name={ver ? "eye-off" : "eye"} size={18} color={colores.textoSuave} />
           </Pressable>
         )}
@@ -73,10 +73,10 @@ export default function CambiarContrasenia({ token, onVolver, onNuevoToken }) {
   return (
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
-        <Text style={estilos.titulo}>Cambiar contraseña</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Cambiar contraseña</Text>
       </View>
 
       <CampoClave etiqueta="Contraseña actual" valor={actual} onCambiar={setActual} ver={verActual} onVer={() => setVerActual(!verActual)} />
@@ -121,7 +121,7 @@ export default function CambiarContrasenia({ token, onVolver, onNuevoToken }) {
         </View>
       )}
 
-      <Pressable style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={actualizar} disabled={guardando}>
+      <Pressable accessibilityRole="button" style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={actualizar} disabled={guardando}>
         {guardando ? (
           <ActivityIndicator color={colores.sobreBordo} />
         ) : (

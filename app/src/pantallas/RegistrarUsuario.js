@@ -6,7 +6,7 @@ import { registrarUsuario } from "../api";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 
-const VERDE = "#4f7a55";
+const VERDE = "#3f6646";
 
 function requisitosCumplidos(contrasenia) {
   return [
@@ -63,11 +63,11 @@ export default function RegistrarUsuario({ onVolver }) {
         <View style={estilos.iconoEnviado}>
           <Feather name="mail" size={36} color={colores.bordo} />
         </View>
-        <Text style={[estilos.titulo, { textAlign: "center" }]}>Revisá tu correo</Text>
+        <Text style={[estilos.titulo, { textAlign: "center" }]} accessibilityRole="header">Revisá tu correo</Text>
         <Text style={estilos.textoEnviado}>
           Te enviamos un enlace a <Text style={estilos.negrita}>{mailEnviado}</Text> para verificar tu cuenta. Vence en 24 horas.
         </Text>
-        <Pressable style={[estilos.botonPrimario, { alignSelf: "stretch", marginTop: 32 }]} onPress={onVolver}>
+        <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { alignSelf: "stretch", marginTop: 32 }]} onPress={onVolver}>
           <Text style={estilos.textoPrimario}>Volver a iniciar sesión</Text>
         </Pressable>
       </View>
@@ -77,7 +77,7 @@ export default function RegistrarUsuario({ onVolver }) {
   return (
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
         <View>
@@ -93,13 +93,13 @@ export default function RegistrarUsuario({ onVolver }) {
         <View style={{ flex: 1 }}>
           <Text style={estilos.etiqueta}>Nombre</Text>
           <View style={estilos.campo}>
-            <TextInput style={estilos.entrada} value={nombre} onChangeText={setNombre} maxLength={50} />
+            <TextInput accessibilityLabel="Nombre" style={estilos.entrada} value={nombre} onChangeText={setNombre} maxLength={50} />
           </View>
         </View>
         <View style={{ flex: 1 }}>
           <Text style={estilos.etiqueta}>Apellido</Text>
           <View style={estilos.campo}>
-            <TextInput style={estilos.entrada} value={apellido} onChangeText={setApellido} maxLength={49} />
+            <TextInput accessibilityLabel="Apellido" style={estilos.entrada} value={apellido} onChangeText={setApellido} maxLength={49} />
           </View>
         </View>
       </View>
@@ -107,7 +107,7 @@ export default function RegistrarUsuario({ onVolver }) {
       <Text style={estilos.etiqueta}>Correo electrónico</Text>
       <View style={estilos.campo}>
         <Feather name="mail" size={18} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel="Correo electrónico"
           style={estilos.entrada}
           value={mail}
           onChangeText={setMail}
@@ -125,7 +125,7 @@ export default function RegistrarUsuario({ onVolver }) {
           <Text style={estilos.etiqueta}>Teléfono</Text>
           <View style={estilos.campo}>
             <Feather name="phone" size={18} color={colores.textoSuave} />
-            <TextInput
+            <TextInput accessibilityLabel="Teléfono"
               style={estilos.entrada}
               value={telefono}
               onChangeText={setTelefono}
@@ -141,7 +141,7 @@ export default function RegistrarUsuario({ onVolver }) {
       <Text style={estilos.etiqueta}>Contraseña</Text>
       <View style={[estilos.campo, { marginBottom: 10 }]}>
         <Feather name="lock" size={18} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel="Contraseña"
           style={estilos.entrada}
           value={contrasenia}
           onChangeText={setContrasenia}
@@ -150,7 +150,7 @@ export default function RegistrarUsuario({ onVolver }) {
           autoCorrect={false}
           maxLength={72}
         />
-        <Pressable onPress={() => setVerContrasenia(!verContrasenia)} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel={verContrasenia ? "Ocultar contraseña" : "Mostrar contraseña"} onPress={() => setVerContrasenia(!verContrasenia)} hitSlop={10}>
           <Feather name={verContrasenia ? "eye-off" : "eye"} size={18} color={colores.textoSuave} />
         </Pressable>
       </View>
@@ -163,7 +163,7 @@ export default function RegistrarUsuario({ onVolver }) {
         {cumplidos === 3 ? "Contraseña segura" : "Mínimo 8 caracteres, una mayúscula y un número"}
       </Text>
 
-      <Pressable style={estilos.terminos} onPress={() => setAceptaTerminos(!aceptaTerminos)}>
+      <Pressable accessibilityRole="button" style={estilos.terminos} onPress={() => setAceptaTerminos(!aceptaTerminos)}>
         <View style={[estilos.casilla, aceptaTerminos && estilos.casillaMarcada]}>
           {aceptaTerminos && <Feather name="check" size={14} color={colores.sobreBordo} />}
         </View>
@@ -184,14 +184,14 @@ export default function RegistrarUsuario({ onVolver }) {
             <Text style={estilos.textoError}>{error.mensaje}</Text>
           </View>
           {error.codigo === "1.b" && (
-            <Pressable onPress={() => avisarInfo("Recuperar contraseña", "Es otro caso de uso y todavía no está programado.")}>
+            <Pressable accessibilityRole="button" onPress={() => avisarInfo("Recuperar contraseña", "Es otro caso de uso y todavía no está programado.")}>
               <Text style={estilos.accionError}>Recuperar contraseña</Text>
             </Pressable>
           )}
         </View>
       )}
 
-      <Pressable style={[estilos.botonPrimario, cargando && { opacity: 0.7 }]} onPress={continuar} disabled={cargando}>
+      <Pressable accessibilityRole="button" style={[estilos.botonPrimario, cargando && { opacity: 0.7 }]} onPress={continuar} disabled={cargando}>
         {cargando ? (
           <ActivityIndicator color={colores.sobreBordo} />
         ) : (
@@ -199,11 +199,11 @@ export default function RegistrarUsuario({ onVolver }) {
         )}
       </Pressable>
 
-      <Pressable style={estilos.enlaceCentro} onPress={() => { setEsComercio(!esComercio); setError(null); }}>
+      <Pressable accessibilityRole="button" style={estilos.enlaceCentro} onPress={() => { setEsComercio(!esComercio); setError(null); }}>
         <Text style={estilos.enlace}>{esComercio ? "Soy viajero" : "Sumá tu comercio"}</Text>
       </Pressable>
 
-      <Pressable style={estilos.enlaceCentro} onPress={onVolver}>
+      <Pressable accessibilityRole="button" style={estilos.enlaceCentro} onPress={onVolver}>
         <Text style={estilos.textoPie}>¿Ya tenés cuenta? <Text style={estilos.enlace}>Ingresá</Text></Text>
       </Pressable>
     </ScrollView>

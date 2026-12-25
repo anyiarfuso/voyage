@@ -46,7 +46,7 @@ export default function Generando({ ciudad, fechas }) {
         </View>
       </Animated.View>
 
-      <Text style={estilos.titulo}>Armando tu itinerario</Text>
+      <Text style={estilos.titulo} accessibilityRole="header">Armando tu itinerario</Text>
       <Text style={estilos.subtitulo}>{ciudad} · {fechas}</Text>
 
       <View style={estilos.lista}>

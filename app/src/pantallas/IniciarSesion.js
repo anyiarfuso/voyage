@@ -32,13 +32,13 @@ export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
 
   return (
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-      <Text style={estilos.titulo}>Hola de nuevo</Text>
+      <Text style={estilos.titulo} accessibilityRole="header">Hola de nuevo</Text>
       <Text style={estilos.subtitulo}>Ingresá para ver tus viajes e itinerarios.</Text>
 
       <Text style={estilos.etiqueta}>Correo electrónico</Text>
       <View style={estilos.campo}>
         <Feather name="mail" size={18} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel="Correo electrónico"
           style={estilos.entrada}
           value={mail}
           onChangeText={setMail}
@@ -54,7 +54,7 @@ export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
       <Text style={estilos.etiqueta}>Contraseña</Text>
       <View style={estilos.campo}>
         <Feather name="lock" size={18} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel="Contraseña"
           style={estilos.entrada}
           value={contrasenia}
           onChangeText={setContrasenia}
@@ -66,12 +66,12 @@ export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
           maxLength={72}
           onSubmitEditing={ingresar}
         />
-        <Pressable onPress={() => setVerContrasenia(!verContrasenia)} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel={verContrasenia ? "Ocultar contraseña" : "Mostrar contraseña"} onPress={() => setVerContrasenia(!verContrasenia)} hitSlop={10}>
           <Feather name={verContrasenia ? "eye-off" : "eye"} size={18} color={colores.textoSuave} />
         </Pressable>
       </View>
 
-      <Pressable style={estilos.olvide} onPress={onOlvide}>
+      <Pressable accessibilityRole="button" style={estilos.olvide} onPress={onOlvide}>
         <Text style={estilos.enlace}>¿Olvidaste tu contraseña?</Text>
       </Pressable>
 
@@ -82,7 +82,7 @@ export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
             <Text style={estilos.textoError}>{error.mensaje}</Text>
           </View>
           {error.codigo === "1.b" && (
-            <Pressable onPress={() => noProgramado("Reenviar correo de verificación")}>
+            <Pressable accessibilityRole="button" onPress={() => noProgramado("Reenviar correo de verificación")}>
               <Text style={estilos.accionError}>Reenviar correo de verificación</Text>
             </Pressable>
           )}
@@ -92,7 +92,7 @@ export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
         </View>
       )}
 
-      <Pressable style={[estilos.botonPrimario, cargando && { opacity: 0.7 }]} onPress={ingresar} disabled={cargando}>
+      <Pressable accessibilityRole="button" style={[estilos.botonPrimario, cargando && { opacity: 0.7 }]} onPress={ingresar} disabled={cargando}>
         {cargando ? (
           <ActivityIndicator color={colores.sobreBordo} />
         ) : (
@@ -106,13 +106,13 @@ export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
         <View style={estilos.linea} />
       </View>
 
-      <Pressable style={estilos.botonContorno} onPress={() => noProgramado("Continuar con Google")}>
+      <Pressable accessibilityRole="button" style={estilos.botonContorno} onPress={() => noProgramado("Continuar con Google")}>
         <Text style={estilos.textoContorno}>Continuar con Google</Text>
       </Pressable>
 
       <View style={estilos.pie}>
         <Text style={estilos.textoPie}>¿No tenés cuenta?</Text>
-        <Pressable onPress={onRegistrarse}>
+        <Pressable accessibilityRole="button" onPress={onRegistrarse}>
           <Text style={estilos.enlacePie}>Registrate</Text>
         </Pressable>
       </View>

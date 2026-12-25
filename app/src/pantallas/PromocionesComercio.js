@@ -61,10 +61,10 @@ export default function PromocionesComercio({ token, nombre, onSesionVencida, on
     <MarcoComercio nombre={nombre} actual="Promociones" onIr={onIr} token={token} onSesionVencida={onSesionVencida}>
       <View style={estilos.encabezado}>
         <View style={{ flex: 1, minWidth: 220 }}>
-          <Text style={estilos.titulo}>Promociones</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Promociones</Text>
           {datos && <Text style={estilos.subtitulo}>Lo que ven los viajeros de {datos.nombre_local}</Text>}
         </View>
-        <Pressable style={estilos.botonNueva} onPress={() => onIr("Nueva promoción")}>
+        <Pressable accessibilityRole="button" style={estilos.botonNueva} onPress={() => onIr("Nueva promoción")}>
           <Feather name="plus" size={18} color={colores.sobreBordo} />
           <Text style={estilos.textoBotonNueva}>Nueva promoción</Text>
         </Pressable>
@@ -82,7 +82,7 @@ export default function PromocionesComercio({ token, nombre, onSesionVencida, on
               const activa = filtro === p.filtro;
               const cantidad = datos?.cantidades[p.filtro];
               return (
-                <Pressable key={p.filtro} style={[estilos.pestania, activa && estilos.pestaniaActiva]} onPress={() => { setFiltro(p.filtro); setPagina(1); }}>
+                <Pressable accessibilityRole="button" key={p.filtro} style={[estilos.pestania, activa && estilos.pestaniaActiva]} onPress={() => { setFiltro(p.filtro); setPagina(1); }}>
                   <Text style={[estilos.textoPestania, activa && estilos.textoPestaniaActiva]}>
                     {p.texto}{cantidad !== undefined ? ` (${cantidad})` : ""}
                   </Text>
@@ -140,7 +140,7 @@ export default function PromocionesComercio({ token, nombre, onSesionVencida, on
                   <Text style={estilos.detalle}>{vigencia} · {canjes} canjes</Text>
                   {p.estado === "Pausada" && <Text style={estilos.pausada}>Pausada por Vyntex</Text>}
                   {p.puede_cambiar && !p.visible && <Text style={estilos.oculta}>Oculta para los viajeros</Text>}
-                  <Pressable style={[estilos.botonDetalle, { alignSelf: "flex-end", marginTop: 8 }]} onPress={() => setDetalle(p.id_promocion)}>
+                  <Pressable accessibilityRole="button" style={[estilos.botonDetalle, { alignSelf: "flex-end", marginTop: 8 }]} onPress={() => setDetalle(p.id_promocion)}>
                     <Text style={estilos.textoDetalle}>Ver detalle</Text>
                   </Pressable>
                 </View>
@@ -156,7 +156,7 @@ export default function PromocionesComercio({ token, nombre, onSesionVencida, on
                   <Text style={[estilos.celda, { width: 190 }]}>{vigencia}</Text>
                   <Text style={[estilos.celda, { width: 100 }]}>{canjes}</Text>
                   <View style={{ width: 90 }}>{control}</View>
-                  <Pressable style={[estilos.botonDetalle, { width: 104 }]} onPress={() => setDetalle(p.id_promocion)}>
+                  <Pressable accessibilityRole="button" style={[estilos.botonDetalle, { width: 104 }]} onPress={() => setDetalle(p.id_promocion)}>
                     <Text style={estilos.textoDetalle}>Ver detalle</Text>
                   </Pressable>
                 </View>

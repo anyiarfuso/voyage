@@ -14,7 +14,7 @@ function Campo({ etiqueta, icono, valor, onCambiar, ...resto }) {
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <View style={estilos.campo}>
         {icono && <Feather name={icono} size={18} color={colores.textoSuave} />}
-        <TextInput style={estilos.entrada} value={valor} onChangeText={onCambiar} {...resto} />
+        <TextInput accessibilityLabel={etiqueta} style={estilos.entrada} value={valor} onChangeText={onCambiar} {...resto} />
       </View>
     </View>
   );
@@ -22,7 +22,7 @@ function Campo({ etiqueta, icono, valor, onCambiar, ...resto }) {
 function OpcionFoto({ icono, texto, onPress, peligro }) {
   const color = peligro ? colores.error : colores.texto;
   return (
-    <Pressable style={estilos.opcionFoto} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={estilos.opcionFoto} onPress={onPress}>
       <Feather name={icono} size={18} color={color} />
       <Text style={[estilos.textoOpcionFoto, { color }]}>{texto}</Text>
     </Pressable>
@@ -128,13 +128,13 @@ export default function DatosPersonales({ token, onVolver, onCambiarContrasenia,
   return (
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
-        <Text style={estilos.titulo}>Datos personales</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Datos personales</Text>
       </View>
 
-        <Pressable style={estilos.avatar} onPress={() => setOpcionesFoto(true)}>
+        <Pressable accessibilityRole="button" style={estilos.avatar} onPress={() => setOpcionesFoto(true)}>
         {fotoVisible ? (
           <Image source={{ uri: fotoVisible }} style={estilos.imagenAvatar} />
         ) : (
@@ -172,7 +172,7 @@ export default function DatosPersonales({ token, onVolver, onCambiarContrasenia,
         maxLength={30}
       />
 
-      <Pressable style={estilos.opcion} onPress={onCambiarContrasenia}>
+      <Pressable accessibilityRole="button" style={estilos.opcion} onPress={onCambiarContrasenia}>
         <Feather name="lock" size={18} color={colores.bordo} />
         <Text style={estilos.textoOpcion}>Cambiar contraseña</Text>
         <Feather name="chevron-right" size={20} color={colores.textoSuave} />
@@ -190,7 +190,7 @@ export default function DatosPersonales({ token, onVolver, onCambiarContrasenia,
         </View>
       )}
 
-      <Pressable style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={guardar} disabled={guardando}>
+      <Pressable accessibilityRole="button" style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={guardar} disabled={guardando}>
         {guardando ? (
           <ActivityIndicator color={colores.sobreBordo} />
         ) : (
@@ -198,7 +198,7 @@ export default function DatosPersonales({ token, onVolver, onCambiarContrasenia,
         )}
       </Pressable>
 
-      <Pressable style={estilos.eliminar} onPress={onEliminarCuenta}>
+      <Pressable accessibilityRole="button" style={estilos.eliminar} onPress={onEliminarCuenta}>
         <Text style={estilos.textoEliminar}>Eliminar mi cuenta</Text>
       </Pressable>
       <HojaInferior visible={opcionesFoto} onCerrar={() => setOpcionesFoto(false)}>
@@ -209,14 +209,14 @@ export default function DatosPersonales({ token, onVolver, onCambiarContrasenia,
         <OpcionFoto icono="plus" texto="Sacar una foto" onPress={() => elegirFoto(true)} />
         <OpcionFoto icono="copy" texto="Elegir de la galería" onPress={() => elegirFoto(false)} />
         {fotoVisible && <OpcionFoto icono="trash-2" texto="Eliminar foto" peligro onPress={borrarFoto} />}
-        <Pressable style={estilos.cancelar} onPress={() => setOpcionesFoto(false)}>
+        <Pressable accessibilityRole="button" style={estilos.cancelar} onPress={() => setOpcionesFoto(false)}>
           <Text style={estilos.textoCancelar}>Cancelar</Text>
         </Pressable>
       </HojaInferior>
 
       <HojaInferior visible={viendoFoto} onCerrar={() => setViendoFoto(false)}>
         {fotoVisible && <Image source={{ uri: fotoVisible }} style={estilos.fotoGrande} />}
-        <Pressable style={estilos.cancelar} onPress={() => setViendoFoto(false)}>
+        <Pressable accessibilityRole="button" style={estilos.cancelar} onPress={() => setViendoFoto(false)}>
           <Text style={estilos.textoCancelar}>Cerrar</Text>
         </Pressable>
       </HojaInferior>

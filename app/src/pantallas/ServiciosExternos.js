@@ -8,8 +8,8 @@ import { avisar } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
 
-const MOSTAZA = "#c98a1b";
-const VERDE = "#5f7a4a";
+const MOSTAZA = colores.mostaza;
+const VERDE = colores.verde;
 const ESTADOS = {
   Operativo: { color: VERDE, icono: "check-circle" },
   Lento: { color: MOSTAZA, icono: "clock" },
@@ -105,10 +105,10 @@ export default function ServiciosExternos({ token, nombre, pendientes, onIr, onS
     <MarcoAdmin nombre={nombre} actual="Servicios externos" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
       <View style={[estilos.cabecera, celular && { flexDirection: "column", alignItems: "flex-start", gap: 12 }]}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo}>Servicios externos</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Servicios externos</Text>
           <Text style={estilos.subtitulo}>{datos ? `Últimas 24 horas · actualizado el ${datos.actualizado}` : " "}</Text>
         </View>
-        <Pressable style={[estilos.boton, cargando && { opacity: 0.6 }]} disabled={cargando} onPress={actualizar}>
+        <Pressable accessibilityRole="button" style={[estilos.boton, cargando && { opacity: 0.6 }]} disabled={cargando} onPress={actualizar}>
           {cargando ? <ActivityIndicator size="small" color={colores.sobreBordo} /> : <Feather name="refresh-cw" size={16} color={colores.sobreBordo} />}
           <Text style={estilos.textoBoton}>Actualizar</Text>
         </Pressable>

@@ -7,7 +7,7 @@ import { colores } from "../tema";
 window.L = L;
 require("leaflet.heat");
 
-const MOSTAZA = "#c98a1b";
+const MOSTAZA = colores.mostaza;
 const GRADIENTE = { 0.2: "#f0d58c", 0.45: MOSTAZA, 0.75: "#9b2c2c", 1: colores.bordo };
 const ESTILO = `
 .voyage-mapa .leaflet-tile-pane { filter: sepia(0.35) saturate(0.85); }

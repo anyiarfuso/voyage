@@ -114,11 +114,11 @@ export default function DetalleSolicitud({ token, nombre, cuit, pendientes, onVo
 
   return (
     <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
-      <Pressable onPress={onVolver} hitSlop={8}>
+      <Pressable accessibilityRole="button" onPress={onVolver} hitSlop={8}>
         <Text style={estilos.migas}>Solicitudes › Altas comerciales</Text>
       </Pressable>
       <View style={estilos.filaTitulo}>
-        <Text style={estilos.titulo}>{solicitud.nombre_local}</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">{solicitud.nombre_local}</Text>
         <Etiqueta texto={solicitud.estado_solicitud} />
       </View>
       <Text style={estilos.subtitulo}>
@@ -147,14 +147,14 @@ export default function DetalleSolicitud({ token, nombre, cuit, pendientes, onVo
 
             {pendiente ? (
               <>
-                <Pressable style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={aprobar} disabled={!!guardando}>
+                <Pressable accessibilityRole="button" style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={aprobar} disabled={!!guardando}>
                   {guardando === "aprobar"
                     ? <ActivityIndicator color={colores.sobreBordo} />
                     : <Text style={estilos.textoPrimario}>Aprobar alta</Text>}
                 </Pressable>
 
                 <Text style={estilos.etiquetaMotivo}>Motivo del rechazo</Text>
-                <TextInput
+                <TextInput accessibilityLabel="Obligatorio si rechazás la solicitud"
                   style={estilos.motivo}
                   value={motivo}
                   onChangeText={setMotivo}
@@ -171,7 +171,7 @@ export default function DetalleSolicitud({ token, nombre, cuit, pendientes, onVo
                   </View>
                 )}
 
-                <Pressable style={[estilos.botonSecundario, guardando && { opacity: 0.7 }]} onPress={rechazar} disabled={!!guardando}>
+                <Pressable accessibilityRole="button" style={[estilos.botonSecundario, guardando && { opacity: 0.7 }]} onPress={rechazar} disabled={!!guardando}>
                   {guardando === "rechazar"
                     ? <ActivityIndicator color={colores.error} />
                     : <Text style={estilos.textoSecundario}>Rechazar y reintegrar el pago</Text>}

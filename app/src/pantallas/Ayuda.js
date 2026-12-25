@@ -33,17 +33,17 @@ export default function Ayuda({ onVolver, onEscribinos }) {
   return (
     <ScrollView contentContainerStyle={estilos.contenido}>
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
-        <Text style={estilos.titulo}>Ayuda</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Ayuda</Text>
       </View>
 
       <Text style={estilos.subtitulo}>Preguntas frecuentes</Text>
       {PREGUNTAS.map((p, i) => {
         const estaAbierta = abierta === i;
         return (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={p.pregunta}
             style={[estilos.pregunta, estaAbierta && estilos.preguntaAbierta]}
             onPress={() => setAbierta(estaAbierta ? null : i)}
@@ -60,7 +60,7 @@ export default function Ayuda({ onVolver, onEscribinos }) {
       <View style={estilos.contacto}>
         <Text style={estilos.tituloContacto}>¿No encontraste tu respuesta?</Text>
         <Text style={estilos.textoContacto}>Te respondemos en menos de 24 horas.</Text>
-        <Pressable style={estilos.botonContacto} onPress={onEscribinos}>
+        <Pressable accessibilityRole="button" style={estilos.botonContacto} onPress={onEscribinos}>
           <Feather name="mail" size={16} color={colores.bordo} />
           <Text style={estilos.textoBotonContacto}>Escribinos</Text>
         </Pressable>

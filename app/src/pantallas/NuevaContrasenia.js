@@ -6,7 +6,7 @@ import { crearContrasenia, verificarRecuperacion } from "../api";
 import { avisar,avisarExito } from "../avisar";
 import { colores, fuentes } from "../tema";
 
-const VERDE = "#4f7a55";
+const VERDE = "#3f6646";
 
 const REQUISITOS = [
   { texto: "Al menos 8 caracteres", cumple: (c) => c.length >= 8 },
@@ -61,12 +61,12 @@ export default function NuevaContrasenia({ token, onListo, onPedirOtro }) {
         <View style={estilos.circulo}>
           <Feather name="link-2" size={40} color={colores.bordo} />
         </View>
-        <Text style={[estilos.titulo, { textAlign: "center" }]}>{error ? error.mensaje : "El enlace no es válido"}</Text>
+        <Text style={[estilos.titulo, { textAlign: "center" }]} accessibilityRole="header">{error ? error.mensaje : "El enlace no es válido"}</Text>
         <Text style={estilos.textoCentro}>Puede que haya vencido o que ya lo hayas usado.</Text>
-        <Pressable style={[estilos.botonPrimario, { alignSelf: "stretch", marginTop: 32 }]} onPress={onPedirOtro}>
+        <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { alignSelf: "stretch", marginTop: 32 }]} onPress={onPedirOtro}>
           <Text style={estilos.textoPrimario}>Solicitar un enlace nuevo</Text>
         </Pressable>
-        <Pressable style={estilos.enlaceAbajo} onPress={onListo}>
+        <Pressable accessibilityRole="button" style={estilos.enlaceAbajo} onPress={onListo}>
           <Text style={estilos.enlace}>Volver a iniciar sesión</Text>
         </Pressable>
       </View>
@@ -77,18 +77,18 @@ export default function NuevaContrasenia({ token, onListo, onPedirOtro }) {
 
   return (
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-      <Pressable style={estilos.botonRedondo} onPress={onListo}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onListo}>
         <Feather name="chevron-left" size={22} color={colores.texto} />
       </Pressable>
       <View style={estilos.icono}>
         <Feather name="lock" size={26} color={colores.bordo} />
       </View>
-      <Text style={estilos.titulo}>Creá una contraseña nueva</Text>
+      <Text style={estilos.titulo} accessibilityRole="header">Creá una contraseña nueva</Text>
 
       <Text style={[estilos.etiqueta, { marginTop: 24 }]}>Contraseña nueva</Text>
       <View style={estilos.campo}>
         <Feather name="lock" size={18} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel="Contraseña nueva"
           style={estilos.entrada}
           value={contrasenia}
           onChangeText={setContrasenia}
@@ -97,7 +97,7 @@ export default function NuevaContrasenia({ token, onListo, onPedirOtro }) {
           autoCorrect={false}
           maxLength={72}
         />
-        <Pressable onPress={() => setVer(!ver)} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel={ver ? "Ocultar contraseña" : "Mostrar contraseña"} onPress={() => setVer(!ver)} hitSlop={10}>
           <Feather name={ver ? "eye-off" : "eye"} size={18} color={colores.textoSuave} />
         </Pressable>
       </View>
@@ -105,7 +105,7 @@ export default function NuevaContrasenia({ token, onListo, onPedirOtro }) {
       <Text style={estilos.etiqueta}>Repetila</Text>
       <View style={estilos.campo}>
         <Feather name="lock" size={18} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel="Repetila"
           style={estilos.entrada}
           value={repeticion}
           onChangeText={setRepeticion}
@@ -142,7 +142,7 @@ export default function NuevaContrasenia({ token, onListo, onPedirOtro }) {
         </View>
       )}
 
-      <Pressable style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={guardar} disabled={guardando}>
+      <Pressable accessibilityRole="button" style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={guardar} disabled={guardando}>
         {guardando ? (
           <ActivityIndicator color={colores.sobreBordo} />
         ) : (

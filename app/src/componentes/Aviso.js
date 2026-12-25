@@ -5,7 +5,7 @@ import { registrarAviso } from "../avisar";
 import { colores, fuentes } from "../tema";
 
 const ESTILO_POR_TIPO = {
-  exito: { fondo: "#dce8d3", color: "#4f7a55", icono: "check-circle", segundos: 4 },
+  exito: { fondo: "#dce8d3", color: "#3f6646", icono: "check-circle", segundos: 4 },
   error: { fondo: "#f5d9cf", color: colores.error, icono: "alert-triangle", segundos: 6 },
   info: { fondo: colores.tarjeta, color: colores.bordo, icono: "info", segundos: 4 },
 };
@@ -29,13 +29,13 @@ export default function Aviso() {
 
   return (
     <View style={estilos.contenedor} pointerEvents="box-none">
-      <View style={[estilos.caja, { backgroundColor: estilo.fondo }]}>
+      <View style={[estilos.caja, { backgroundColor: estilo.fondo }]} role={aviso.tipo === "error" ? "alert" : "status"} aria-live={aviso.tipo === "error" ? "assertive" : "polite"}>
         <Feather name={estilo.icono} size={18} color={estilo.color} />
         <View style={estilos.textos}>
-          <Text style={[estilos.titulo, { color: estilo.color }]}>{aviso.titulo}</Text>
+          <Text style={[estilos.titulo, { color: estilo.color }]} accessibilityRole="header">{aviso.titulo}</Text>
           {!!aviso.mensaje && <Text style={estilos.mensaje}>{aviso.mensaje}</Text>}
         </View>
-        <Pressable onPress={() => setAviso(null)} hitSlop={10}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => setAviso(null)} hitSlop={10}>
           <Feather name="x" size={18} color={colores.textoSuave} />
         </Pressable>
       </View>

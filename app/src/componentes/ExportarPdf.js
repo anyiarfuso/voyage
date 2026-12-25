@@ -83,11 +83,11 @@ export default function ExportarPdf({ visible, idItinerario, titulo, token, onCe
           </View>
         </View>
         <Text style={estilos.textoHoja}>{premium}. Con Premium tenés tu itinerario sin conexión o impreso.</Text>
-        <Pressable style={[estilos.botonPrimario, { marginTop: 18 }]} onPress={() => otroCasoDeUso("La prueba gratuita")}>
+        <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { marginTop: 18 }]} onPress={() => otroCasoDeUso("La prueba gratuita")}>
           <MaterialCommunityIcons name="crown-outline" size={18} color={colores.sobreBordo} />
           <Text style={estilos.textoBotonPrimario}>Probar 7 días gratis</Text>
         </Pressable>
-        <Pressable style={[estilos.botonContorno, { marginTop: 10 }]} onPress={() => otroCasoDeUso("Contratar el Plan Premium")}>
+        <Pressable accessibilityRole="button" style={[estilos.botonContorno, { marginTop: 10 }]} onPress={() => otroCasoDeUso("Contratar el Plan Premium")}>
           <Text style={estilos.textoBotonContorno}>Ver planes</Text>
         </Pressable>
       </HojaInferior>
@@ -95,11 +95,11 @@ export default function ExportarPdf({ visible, idItinerario, titulo, token, onCe
       <Modal visible={visible && !premium} animationType="slide" onRequestClose={onCerrar}>
         <View style={estilos.pantalla}>
           <View style={estilos.encabezado}>
-            <Pressable style={estilos.botonRedondo} onPress={onCerrar}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.botonRedondo} onPress={onCerrar}>
               <Feather name="x" size={20} color={colores.texto} />
             </Pressable>
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={estilos.titulo}>Vista previa</Text>
+              <Text style={estilos.titulo} accessibilityRole="header">Vista previa</Text>
               <Text style={estilos.subtitulo}>{nombre}</Text>
             </View>
           </View>
@@ -109,10 +109,10 @@ export default function ExportarPdf({ visible, idItinerario, titulo, token, onCe
               : <ActivityIndicator color={colores.bordo} style={{ marginTop: 80 }} />}
           </View>
           <View style={estilos.pie}>
-            <Pressable style={[estilos.botonContorno, { flex: 1 }]} onPress={compartir} disabled={!pdf}>
+            <Pressable accessibilityRole="button" style={[estilos.botonContorno, { flex: 1 }]} onPress={compartir} disabled={!pdf}>
               <Text style={estilos.textoBotonContorno}>Compartir</Text>
             </Pressable>
-            <Pressable style={[estilos.botonPrimario, { flex: 1 }, !pdf && { opacity: 0.5 }]} onPress={descargar} disabled={!pdf}>
+            <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { flex: 1 }, !pdf && { opacity: 0.5 }]} onPress={descargar} disabled={!pdf}>
               <Feather name="download" size={18} color={colores.sobreBordo} />
               <Text style={estilos.textoBotonPrimario}>Descargar</Text>
             </Pressable>

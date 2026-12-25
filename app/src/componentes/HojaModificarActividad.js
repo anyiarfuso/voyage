@@ -69,15 +69,15 @@ export default function HojaModificarActividad({ actividad, dia, idItinerario, t
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={cerrar}>
-      <Pressable style={estilos.fondo} onPress={cerrar} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondo} onPress={cerrar} />
       <View style={estilos.hoja}>
         <View style={estilos.manija} />
-        <Text style={estilos.titulo}>{actividad.nombre}</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">{actividad.nombre}</Text>
         <Text style={estilos.subtitulo}>Día {dia.dia} · {actividad.hora_inicio_prevista} – {actividad.hora_fin_prevista}</Text>
 
         <View style={estilos.chips}>
           {[["mover", "Mover de horario"], ["eliminar", "Eliminar"]].map(([valor, texto]) => (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={valor}
               style={[estilos.chip, accion === valor && estilos.chipActivo]}
               onPress={() => { setAccion(valor); setConflicto(null); setError(null); }}
@@ -92,7 +92,7 @@ export default function HojaModificarActividad({ actividad, dia, idItinerario, t
             <Text style={estilos.etiqueta}>Nuevo horario de inicio</Text>
             <View style={estilos.campo}>
               <Feather name="clock" size={18} color={colores.textoSuave} />
-              <TextInput
+              <TextInput accessibilityLabel="Nuevo horario de inicio"
                 style={estilos.entrada}
                 value={hora}
                 onChangeText={cambiarHora}
@@ -117,7 +117,7 @@ export default function HojaModificarActividad({ actividad, dia, idItinerario, t
                     <Text style={estilos.etiquetaAlternativas}>Horarios alternativos disponibles</Text>
                     <View style={estilos.alternativas}>
                       {conflicto.opciones.map((opcion) => (
-                        <Pressable key={opcion} style={[estilos.alternativa, hora === opcion && estilos.chipActivo]} onPress={() => setHora(opcion)}>
+                        <Pressable accessibilityRole="button" key={opcion} style={[estilos.alternativa, hora === opcion && estilos.chipActivo]} onPress={() => setHora(opcion)}>
                           <Text style={[estilos.textoChip, hora === opcion && estilos.textoChipActivo]}>{opcion}</Text>
                         </Pressable>
                       ))}
@@ -136,7 +136,7 @@ export default function HojaModificarActividad({ actividad, dia, idItinerario, t
 
         {!!error && <Text style={estilos.error}>{error}</Text>}
 
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={[estilos.boton, accion === "eliminar" && estilos.botonEliminar, guardando && { opacity: 0.7 }]}
           onPress={aplicar}
           disabled={guardando}

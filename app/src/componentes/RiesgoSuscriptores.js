@@ -5,8 +5,8 @@ import { Feather } from "@expo/vector-icons";
 import { riesgoSuscriptores } from "../api";
 import { colores, fuentes } from "../tema";
 
-const MOSTAZA = "#c98a1b";
-const VERDE = "#5f7a4a";
+const MOSTAZA = colores.mostaza;
+const VERDE = colores.verde;
 const COLOR_NIVEL = { Alto: colores.bordo, Medio: MOSTAZA, Bajo: VERDE };
 
 function textoVence(dias) {
@@ -44,7 +44,7 @@ export default function RiesgoSuscriptores({ token, onSesionVencida }) {
     <View style={estilos.tarjeta}>
       <View style={estilos.cabecera}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo}>Suscriptores en riesgo</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Suscriptores en riesgo</Text>
           <Text style={estilos.detalle}>Probabilidad de que un suscriptor Premium no renueve, según cómo usa Voyage</Text>
         </View>
         <View style={estilos.insignia}>
@@ -70,7 +70,7 @@ export default function RiesgoSuscriptores({ token, onSesionVencida }) {
           {datos.listo && <Cifra valor={datos.resumen.alto} texto="Riesgo alto" color={colores.bordo} />}
           {datos.listo && <Cifra valor={datos.resumen.medio} texto="Riesgo medio" color={MOSTAZA} />}
           {datos.listo && <Cifra valor={datos.resumen.bajo} texto="Riesgo bajo" color={VERDE} />}
-          <Pressable style={estilos.cifra} disabled={!datos.canceladas.length} onPress={() => setVerCanceladas(!verCanceladas)}>
+          <Pressable accessibilityRole="button" style={estilos.cifra} disabled={!datos.canceladas.length} onPress={() => setVerCanceladas(!verCanceladas)}>
             <View style={estilos.filaCifra}>
               <Feather name="x-circle" size={12} color={colores.textoSuave} />
               <Text style={estilos.textoCifra}>Ya cancelaron</Text>

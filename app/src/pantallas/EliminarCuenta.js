@@ -6,7 +6,7 @@ import { eliminarCuenta, verificarEliminacion } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 
-const VERDE = "#4f7a55";
+const VERDE = "#3f6646";
 
 export default function EliminarCuenta({ token, onVolver, onEliminada }) {
   const [verificacion, setVerificacion] = useState(null);
@@ -51,10 +51,10 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
   return (
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
-        <Text style={estilos.titulo}>Eliminar mi cuenta</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Eliminar mi cuenta</Text>
       </View>
 
       <View style={estilos.alerta}>
@@ -88,7 +88,7 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
               <Feather name="alert-circle" size={18} color={colores.error} />
               <Text style={estilos.textoError}>{i.motivo}</Text>
             </View>
-            <Pressable onPress={() => avisarInfo(i.opcion, "Es otro caso de uso y todavía no está programado.")}>
+            <Pressable accessibilityRole="button" onPress={() => avisarInfo(i.opcion, "Es otro caso de uso y todavía no está programado.")}>
               <Text style={estilos.accion}>{i.opcion}</Text>
             </Pressable>
           </View>
@@ -105,7 +105,7 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
           <Text style={estilos.etiqueta}>Ingresá tu contraseña para confirmar</Text>
           <View style={estilos.campo}>
             <Feather name="lock" size={18} color={colores.textoSuave} />
-            <TextInput
+            <TextInput accessibilityLabel="Ingresá tu contraseña para confirmar"
               style={estilos.entrada}
               value={contrasenia}
               onChangeText={setContrasenia}
@@ -114,7 +114,7 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
               autoCorrect={false}
               maxLength={72}
             />
-            <Pressable onPress={() => setVer(!ver)} hitSlop={10}>
+            <Pressable accessibilityRole="button" accessibilityLabel={ver ? "Ocultar contraseña" : "Mostrar contraseña"} onPress={() => setVer(!ver)} hitSlop={10}>
               <Feather name={ver ? "eye-off" : "eye"} size={18} color={colores.textoSuave} />
             </Pressable>
           </View>
@@ -128,7 +128,7 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
             </View>
           )}
 
-          <Pressable style={[estilos.botonEliminar, eliminando && { opacity: 0.7 }]} onPress={eliminar} disabled={eliminando}>
+          <Pressable accessibilityRole="button" style={[estilos.botonEliminar, eliminando && { opacity: 0.7 }]} onPress={eliminar} disabled={eliminando}>
             {eliminando ? (
               <ActivityIndicator color="#fff" />
             ) : (
@@ -138,7 +138,7 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
         </>
       )}
 
-      <Pressable style={estilos.cancelar} onPress={onVolver}>
+      <Pressable accessibilityRole="button" style={estilos.cancelar} onPress={onVolver}>
         <Text style={estilos.textoCancelar}>Cancelar</Text>
       </Pressable>
     </ScrollView>

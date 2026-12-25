@@ -51,7 +51,7 @@ export default function BuscadorCiudad({ ciudad, onElegir }) {
     <View>
       <View style={estilos.campo}>
         <Feather name="map-pin" size={18} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel="¿A dónde viajás?"
           style={estilos.entrada}
           value={texto}
           onChangeText={cambiarTexto}
@@ -68,7 +68,7 @@ export default function BuscadorCiudad({ ciudad, onElegir }) {
       {resultados.length > 0 && (
         <View style={estilos.lista}>
           {resultados.map((r, i) => (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={`${r.nombre_ciudad}-${r.latitud}-${i}`}
               style={[estilos.resultado, i > 0 && estilos.separador]}
               onPress={() => elegir(r)}

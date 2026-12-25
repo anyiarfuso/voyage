@@ -8,11 +8,11 @@ export default function BandejaNotificaciones({ token, onVolver, onConfigurar, o
   return (
     <ScrollView style={estilos.pantalla} contentContainerStyle={estilos.contenido}>
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
-        <Text style={estilos.titulo}>Notificaciones</Text>
-        <Pressable style={[estilos.botonRedondo, { marginLeft: "auto" }]} onPress={onConfigurar} accessibilityLabel="Configurar notificaciones">
+        <Text style={estilos.titulo} accessibilityRole="header">Notificaciones</Text>
+        <Pressable accessibilityRole="button" style={[estilos.botonRedondo, { marginLeft: "auto" }]} onPress={onConfigurar} accessibilityLabel="Configurar notificaciones">
           <Feather name="settings" size={18} color={colores.texto} />
         </Pressable>
       </View>

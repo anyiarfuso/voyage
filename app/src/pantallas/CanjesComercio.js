@@ -47,12 +47,12 @@ export default function CanjesComercio({ token, nombre, onSesionVencida, onIr })
     <MarcoComercio nombre={nombre} actual="Canjes" onIr={onIr} token={token} onSesionVencida={onSesionVencida}>
       <View style={estilos.encabezado}>
         <View style={{ flex: 1, minWidth: 220 }}>
-          <Text style={estilos.titulo}>Canjes</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Canjes</Text>
           {datos && <Text style={estilos.subtitulo}>Códigos validados en {datos.nombre_local}</Text>}
         </View>
         <View style={estilos.segmento}>
           {PERIODOS.map((p) => (
-            <Pressable key={p} style={[estilos.opcion, periodo === p && estilos.opcionActiva]} onPress={() => { setPeriodo(p); setPagina(1); }}>
+            <Pressable accessibilityRole="button" key={p} style={[estilos.opcion, periodo === p && estilos.opcionActiva]} onPress={() => { setPeriodo(p); setPagina(1); }}>
               <Text style={[estilos.textoOpcion, periodo === p && { color: colores.sobreBordo }]}>{p}</Text>
             </Pressable>
           ))}
@@ -90,7 +90,7 @@ export default function CanjesComercio({ token, nombre, onSesionVencida, onIr })
 
           <View style={estilos.chips}>
             {ESTADOS.map((e) => (
-              <Pressable key={e} style={[estilos.chip, estado === e && estilos.chipActivo]} onPress={() => { setEstado(e); setPagina(1); }}>
+              <Pressable accessibilityRole="button" key={e} style={[estilos.chip, estado === e && estilos.chipActivo]} onPress={() => { setEstado(e); setPagina(1); }}>
                 <Text style={[estilos.textoChip, estado === e && { color: colores.sobreBordo }]}>{e === "Todos" ? "Todos" : `${e}s`}</Text>
               </Pressable>
             ))}

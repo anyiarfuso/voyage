@@ -70,12 +70,12 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
       <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
         {/* encabezado */}
         <View style={estilos.encabezado}>
-          <Pressable style={estilos.botonRedondo} onPress={onMisViajes}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onMisViajes}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
-          <Text style={estilos.titulo}>Nuevo viaje</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Nuevo viaje</Text>
           {!!token && <Campanita token={token} onAbrir={onNotificaciones} visible={visible} estilo={{ marginLeft: "auto", marginRight: 8 }} />}
-          <Pressable style={[estilos.botonRedondo, !token && { marginLeft: "auto" }]} onPress={onPerfil}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Mi perfil" style={[estilos.botonRedondo, !token && { marginLeft: "auto" }]} onPress={onPerfil}>
             <Feather name="user" size={20} color={colores.texto} />
           </Pressable>
         </View>
@@ -85,7 +85,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
           <View style={[estilos.opcionSegmento, estilos.opcionActiva]}>
             <Text style={estilos.textoOpcionActiva}>Individual</Text>
           </View>
-          <Pressable style={estilos.opcionSegmento} onPress={tocarGrupal}>
+          <Pressable accessibilityRole="button" style={estilos.opcionSegmento} onPress={tocarGrupal}>
             <Text style={estilos.textoOpcion}>Grupal</Text>
             <MaterialCommunityIcons name="crown-outline" size={18} color="#b0874a" style={{ marginLeft: 8 }} />
           </Pressable>
@@ -106,7 +106,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
           <Text style={[estilos.etiqueta, { marginTop: 0, marginBottom: 0 }]}>Presupuesto máximo</Text>
           <Text style={estilos.valorPresupuesto}>{presupuesto}</Text>
         </View>
-        <Slider
+        <Slider accessibilityLabel="Presupuesto"
           style={estilos.deslizador}
           minimumValue={0}
           maximumValue={2}
@@ -141,7 +141,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
 
       {/* botón principal */}
       <View style={estilos.pie}>
-        <Pressable style={estilos.botonPrimario} onPress={generar}>
+        <Pressable accessibilityRole="button" style={estilos.botonPrimario} onPress={generar}>
           <MaterialCommunityIcons name="star-four-points-outline" size={18} color={colores.sobreBordo} />
           <Text style={estilos.textoBotonPrimario}>Generar itinerario</Text>
         </Pressable>
@@ -167,14 +167,14 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
           ))}
         </View>
         {/* las opciones que manda el backend: prueba gratuita o Plan Premium (otros casos de uso) */}
-        <Pressable style={[estilos.botonPrimario, { marginTop: 18 }]} onPress={() => otroCasoDeUso("La prueba gratuita")}>
+        <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { marginTop: 18 }]} onPress={() => otroCasoDeUso("La prueba gratuita")}>
           <MaterialCommunityIcons name="crown-outline" size={18} color={colores.sobreBordo} />
           <Text style={estilos.textoBotonPrimario}>Probar 7 días gratis</Text>
         </Pressable>
-        <Pressable style={[estilos.botonContorno, { marginTop: 10 }]} onPress={() => otroCasoDeUso("Contratar el Plan Premium")}>
+        <Pressable accessibilityRole="button" style={[estilos.botonContorno, { marginTop: 10 }]} onPress={() => otroCasoDeUso("Contratar el Plan Premium")}>
           <Text style={estilos.textoBotonContorno}>Ver planes</Text>
         </Pressable>
-        <Pressable style={{ marginTop: 14, alignItems: "center" }} onPress={onCerrarError}>
+        <Pressable accessibilityRole="button" style={{ marginTop: 14, alignItems: "center" }} onPress={onCerrarError}>
           <Text style={estilos.textoEnlace}>Cambiar las fechas</Text>
         </Pressable>
       </HojaInferior>
@@ -190,7 +190,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
         <Text style={estilos.textoHoja}>
           Con el plan Básico podés planificar viajes individuales. Los viajes grupales son del Plan Premium.
         </Text>
-        <Pressable style={[estilos.botonPrimario, { marginTop: 24 }]} onPress={() => setAvisoGrupal(false)}>
+        <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { marginTop: 24 }]} onPress={() => setAvisoGrupal(false)}>
           <Text style={estilos.textoBotonPrimario}>Entendido</Text>
         </Pressable>
       </HojaInferior>
@@ -236,6 +236,7 @@ function CampoFecha({ etiqueta, valor, onCambiar, sugerida }) {
           <Feather name="calendar" size={17} color={colores.textoSuave} />
           <input
             type="date"
+            aria-label={etiqueta}
             defaultValue={valor ? aFormatoIso(valor) : ""}
             onChange={(e) => {
               const [anio, mes, dia] = e.target.value.split("-").map(Number);
@@ -254,7 +255,7 @@ function CampoFecha({ etiqueta, valor, onCambiar, sugerida }) {
   return (
     <View style={estilos.columna}>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
-      <Pressable style={estilos.campo} onPress={abrir}>
+      <Pressable accessibilityRole="button" style={estilos.campo} onPress={abrir}>
         <Feather name="calendar" size={17} color={colores.textoSuave} />
         <Text style={[estilos.textoCampo, !valor && estilos.textoVacio]}>
           {valor ? aTextoCorto(valor) : "Elegir"}
@@ -265,7 +266,7 @@ function CampoFecha({ etiqueta, valor, onCambiar, sugerida }) {
       {abiertoIos && (
         <Modal transparent animationType="fade" onRequestClose={() => setAbiertoIos(false)}>
           <View style={estilos.centrado}>
-            <Pressable style={StyleSheet.absoluteFillObject} onPress={() => setAbiertoIos(false)} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={StyleSheet.absoluteFillObject} onPress={() => setAbiertoIos(false)} />
             <View style={estilos.panelCalendario}>
               <DateTimePicker
                 value={inicial}
@@ -426,18 +427,18 @@ function FormularioGrupal({ token, onIndividual, onPerfil, onNotificaciones, onC
     <View style={estilos.pantalla}>
       <ScrollView ref={desplazable} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
         <View style={estilos.encabezado}>
-          <Pressable style={estilos.botonRedondo} onPress={onIndividual}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onIndividual}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
-          <Text style={estilos.titulo}>Nuevo viaje</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Nuevo viaje</Text>
           {!!token && <Campanita token={token} onAbrir={onNotificaciones} visible={visible} estilo={{ marginLeft: "auto", marginRight: 8 }} />}
-          <Pressable style={[estilos.botonRedondo, !token && { marginLeft: "auto" }]} onPress={onPerfil}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Mi perfil" style={[estilos.botonRedondo, !token && { marginLeft: "auto" }]} onPress={onPerfil}>
             <Feather name="user" size={20} color={colores.texto} />
           </Pressable>
         </View>
 
         <View style={estilos.segmento}>
-          <Pressable style={estilos.opcionSegmento} onPress={onIndividual}>
+          <Pressable accessibilityRole="button" style={estilos.opcionSegmento} onPress={onIndividual}>
             <Text style={estilos.textoOpcion}>Individual</Text>
           </Pressable>
           <View style={[estilos.opcionSegmento, estilos.opcionActiva]}>
@@ -449,7 +450,7 @@ function FormularioGrupal({ token, onIndividual, onPerfil, onNotificaciones, onC
         <Text style={estilos.etiqueta}>Nombre del viaje</Text>
         <View style={estilos.campo}>
           <Feather name="users" size={17} color={colores.textoSuave} />
-          <TextInput
+          <TextInput accessibilityLabel="Nombre del viaje"
             style={estilosGrupal.entrada}
             value={nombre}
             onChangeText={setNombre}
@@ -461,7 +462,7 @@ function FormularioGrupal({ token, onIndividual, onPerfil, onNotificaciones, onC
 
         <Text style={estilos.etiqueta}>Descripción (opcional)</Text>
         <View style={estilos.campo}>
-          <TextInput
+          <TextInput accessibilityLabel="Descripción (opcional)"
             style={[estilosGrupal.entrada, { marginLeft: 0 }]}
             value={descripcion}
             onChangeText={setDescripcion}
@@ -483,7 +484,7 @@ function FormularioGrupal({ token, onIndividual, onPerfil, onNotificaciones, onC
           <Text style={[estilos.etiqueta, { marginTop: 0, marginBottom: 0 }]}>Presupuesto por persona</Text>
           <Text style={estilos.valorPresupuesto}>{aPesos(presupuesto)}</Text>
         </View>
-        <Slider
+        <Slider accessibilityLabel="Presupuesto"
           style={estilos.deslizador}
           minimumValue={PRESUPUESTO_MINIMO}
           maximumValue={PRESUPUESTO_MAXIMO}
@@ -516,7 +517,7 @@ function FormularioGrupal({ token, onIndividual, onPerfil, onNotificaciones, onC
       </ScrollView>
 
       <View style={estilos.pie}>
-        <Pressable style={[estilos.botonPrimario, creando && { opacity: 0.7 }]} onPress={crear} disabled={creando}>
+        <Pressable accessibilityRole="button" style={[estilos.botonPrimario, creando && { opacity: 0.7 }]} onPress={crear} disabled={creando}>
           <Feather name="users" size={18} color={colores.sobreBordo} />
           <Text style={estilos.textoBotonPrimario}>Crear viaje grupal</Text>
         </Pressable>

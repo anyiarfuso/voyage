@@ -39,7 +39,7 @@ function Campo({ etiqueta, ancho, icono, ...props }) {
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <View style={estilos.campo}>
         {icono && <Feather name={icono} size={16} color={colores.textoSuave} />}
-        <TextInput style={estilos.entrada} placeholderTextColor={colores.textoClaro} autoCorrect={false} {...props} />
+        <TextInput accessibilityLabel={etiqueta} style={estilos.entrada} placeholderTextColor={colores.textoClaro} autoCorrect={false} {...props} />
       </View>
     </View>
   );
@@ -49,7 +49,7 @@ function Desplegable({ etiqueta, ancho, valor, opciones, abierto, onAbrir, onEle
   return (
     <View style={[{ width: ancho, maxWidth: "100%", flexShrink: 1, flexGrow: 1 }, abierto && { zIndex: 10 }]}>
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
-      <Pressable style={[estilos.campo, abierto && estilos.campoAbierto]} onPress={onAbrir}>
+      <Pressable accessibilityRole="button" style={[estilos.campo, abierto && estilos.campoAbierto]} onPress={onAbrir}>
         <Text style={[estilos.entrada, !valor && { color: colores.textoClaro }]} numberOfLines={1}>
           {valor ? valor.texto : placeholder}
         </Text>
@@ -60,7 +60,7 @@ function Desplegable({ etiqueta, ancho, valor, opciones, abierto, onAbrir, onEle
           {opciones.map((opcion) => {
             const elegida = valor?.id === opcion.id;
             return (
-              <Pressable key={opcion.id} style={[estilos.opcion, elegida && estilos.opcionElegida]} onPress={() => onElegir(opcion)}>
+              <Pressable accessibilityRole="button" key={opcion.id} style={[estilos.opcion, elegida && estilos.opcionElegida]} onPress={() => onElegir(opcion)}>
                 <Text style={[estilos.textoOpcion, elegida && estilos.textoOpcionElegida]}>{opcion.texto}</Text>
                 {elegida && <Feather name="check" size={16} color={colores.bordo} />}
               </Pressable>
@@ -137,7 +137,7 @@ export default function AltaComercio({ token, nombre, formulario, onCambiarLocal
               <Text style={estilos.nombreLocal}>{local.nombre}</Text>
               <Text style={estilos.direccion}>{direccionCompleta(local)}</Text>
             </View>
-            <Pressable onPress={onCambiarLocal} hitSlop={10}>
+            <Pressable accessibilityRole="button" onPress={onCambiarLocal} hitSlop={10}>
               <Text style={estilos.enlace}>Cambiar</Text>
             </Pressable>
           </View>
@@ -188,13 +188,13 @@ export default function AltaComercio({ token, nombre, formulario, onCambiarLocal
           <Campo etiqueta="Domicilio fiscal" ancho={552} icono="home" value={datos.domicilio_fiscal} onChangeText={cambiar("domicilio_fiscal")} maxLength={200} />
 
           <View style={estilos.filaContrato}>
-            <Pressable style={estilos.contrato} onPress={() => setAcepta(!acepta)}>
+            <Pressable accessibilityRole="button" style={estilos.contrato} onPress={() => setAcepta(!acepta)}>
               <View style={[estilos.casilla, acepta && estilos.casillaMarcada]}>
                 {acepta && <Feather name="check" size={14} color={colores.sobreBordo} />}
               </View>
               <Text style={estilos.textoContrato}>Acepto el contrato comercial de Vyntex</Text>
             </Pressable>
-            <Pressable onPress={() => avisarInfo("Contrato comercial", "Ver el contrato es otra pantalla y todavía no está programada.")} hitSlop={10}>
+            <Pressable accessibilityRole="button" onPress={() => avisarInfo("Contrato comercial", "Ver el contrato es otra pantalla y todavía no está programada.")} hitSlop={10}>
               <Text style={estilos.enlace}>Leer contrato</Text>
             </Pressable>
           </View>
@@ -225,7 +225,7 @@ export default function AltaComercio({ token, nombre, formulario, onCambiarLocal
             const elegido = plan?.id_plan === p.id_plan;
             const datosP = periodo(p.duracion);
             return (
-              <Pressable key={p.id_plan} style={[estilos.plan, elegido && estilos.planElegido]} onPress={() => setPlan(p)}>
+              <Pressable accessibilityRole="button" key={p.id_plan} style={[estilos.plan, elegido && estilos.planElegido]} onPress={() => setPlan(p)}>
                 <View style={[estilos.radio, elegido && estilos.radioElegido]}>
                   {elegido && <View style={estilos.puntoRadio} />}
                 </View>
@@ -252,7 +252,7 @@ export default function AltaComercio({ token, nombre, formulario, onCambiarLocal
             <Text style={estilos.importeTotal}>{plan ? precio(plan.precio) : "-"}</Text>
           </View>
 
-          <Pressable style={[estilos.botonPrimario, enviando && { opacity: 0.7 }]} onPress={pagar} disabled={enviando}>
+          <Pressable accessibilityRole="button" style={[estilos.botonPrimario, enviando && { opacity: 0.7 }]} onPress={pagar} disabled={enviando}>
             {enviando ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoPrimario}>Pagar con Mercado Pago</Text>}
           </Pressable>
           {datosPlan && <Text style={estilos.renovacion}>Se renueva {datosPlan.renovacion} hasta que lo canceles.</Text>}

@@ -46,7 +46,7 @@ export default function HojaCancelarViaje({ visible, idItinerario, token, onCerr
           <View style={estilos.icono}>
             <Feather name="x-circle" size={26} color={colores.error} />
           </View>
-          <Text style={estilos.titulo}>¿Cancelar el viaje a {datos.titulo}?</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">¿Cancelar el viaje a {datos.titulo}?</Text>
           <Text style={estilos.texto}>{datos.confirmacion}.</Text>
           {!!datos.aviso_grupo && (
             <View style={estilos.aviso}>
@@ -54,10 +54,10 @@ export default function HojaCancelarViaje({ visible, idItinerario, token, onCerr
               <Text style={estilos.textoAviso}>{datos.aviso_grupo}.</Text>
             </View>
           )}
-          <Pressable style={[estilos.botonCancelar, cancelando && { opacity: 0.6 }]} disabled={cancelando} onPress={confirmar}>
+          <Pressable accessibilityRole="button" style={[estilos.botonCancelar, cancelando && { opacity: 0.6 }]} disabled={cancelando} onPress={confirmar}>
             {cancelando ? <ActivityIndicator color="#fff" /> : <Text style={estilos.textoCancelar}>Cancelar viaje</Text>}
           </Pressable>
-          <Pressable style={estilos.botonVolver} disabled={cancelando} onPress={onCerrar}>
+          <Pressable accessibilityRole="button" style={estilos.botonVolver} disabled={cancelando} onPress={onCerrar}>
             <Text style={estilos.textoVolver}>Volver</Text>
           </Pressable>
         </View>

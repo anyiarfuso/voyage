@@ -50,6 +50,7 @@ import ServiciosExternos from "./src/pantallas/ServiciosExternos";
 import { confirmarPropuesta, generarPropuesta, generarPropuestaGrupal, misViajes, noFuiYo, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
+import { prepararAccesibilidad } from "./src/accesibilidad";
 import { useMedidas } from "./src/medidas";
 import { avisar, avisarExito, avisarInfo } from "./src/avisar";
 import Aviso from "./src/componentes/Aviso";
@@ -57,6 +58,8 @@ import PanelBienvenida from "./src/componentes/PanelBienvenida";
 
 
 // IUGeneracion del DSD: las pantallas del CUU01 y el paso de una a otra
+prepararAccesibilidad();
+
 export default function App() {
   const { ancho } = useMedidas();
   const [fuentesListas] = useFonts({ Lora_700Bold, Inter_400Regular, Inter_700Bold });

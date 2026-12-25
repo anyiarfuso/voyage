@@ -95,10 +95,10 @@ export default function HojaAgregarActividad({ visible, dia, idItinerario, token
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={cerrar}>
-      <Pressable style={estilos.fondo} onPress={cerrar} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondo} onPress={cerrar} />
       <View style={estilos.hoja}>
         <View style={estilos.manija} />
-        <Text style={estilos.titulo}>Agregar actividad</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Agregar actividad</Text>
         <Text style={estilos.subtitulo}>Día {dia.dia}</Text>
 
         {elegido ? (
@@ -108,7 +108,7 @@ export default function HojaAgregarActividad({ visible, dia, idItinerario, token
               <Text style={estilos.nombre}>{elegido.nombre}</Text>
               <Text style={estilos.detalle}>{[elegido.categoria, `${elegido.duracion} min`, elegido.horario].filter(Boolean).join(" · ")}</Text>
             </View>
-            <Pressable onPress={() => { setElegido(null); setConflicto(null); }} hitSlop={10}>
+            <Pressable accessibilityRole="button" onPress={() => { setElegido(null); setConflicto(null); }} hitSlop={10}>
               <Text style={estilos.enlace}>Cambiar</Text>
             </Pressable>
           </View>
@@ -116,7 +116,7 @@ export default function HojaAgregarActividad({ visible, dia, idItinerario, token
           <>
             <View style={estilos.campo}>
               <Feather name="search" size={18} color={colores.textoSuave} />
-              <TextInput
+              <TextInput accessibilityLabel="Buscar un lugar de la ciudad"
                 style={estilos.entrada}
                 value={texto}
                 onChangeText={setTexto}
@@ -130,7 +130,7 @@ export default function HojaAgregarActividad({ visible, dia, idItinerario, token
               {lugares === null && <ActivityIndicator style={{ margin: 16 }} color={colores.bordo} />}
               {lugares?.length === 0 && <Text style={estilos.vacio}>No encontramos lugares para sumar.</Text>}
               {lugares?.map((l) => (
-                <Pressable key={l.id_poi} style={estilos.lugar} onPress={() => { setElegido(l); setError(null); }}>
+                <Pressable accessibilityRole="button" key={l.id_poi} style={estilos.lugar} onPress={() => { setElegido(l); setError(null); }}>
                   <Feather name="map-pin" size={16} color={colores.textoSuave} />
                   <View style={{ flex: 1 }}>
                     <Text style={estilos.nombre}>{l.nombre}</Text>
@@ -147,7 +147,7 @@ export default function HojaAgregarActividad({ visible, dia, idItinerario, token
             <Text style={estilos.etiqueta}>Horario de inicio</Text>
             <View style={estilos.campo}>
               <Feather name="clock" size={18} color={colores.textoSuave} />
-              <TextInput
+              <TextInput accessibilityLabel="Horario de inicio"
                 style={estilos.entrada}
                 value={hora}
                 onChangeText={cambiarHora}
@@ -174,7 +174,7 @@ export default function HojaAgregarActividad({ visible, dia, idItinerario, token
                 <Text style={estilos.etiqueta}>Horarios alternativos disponibles</Text>
                 <View style={estilos.alternativas}>
                   {conflicto.opciones.map((opcion) => (
-                    <Pressable key={opcion} style={[estilos.alternativa, hora === opcion && estilos.alternativaActiva]} onPress={() => setHora(opcion)}>
+                    <Pressable accessibilityRole="button" key={opcion} style={[estilos.alternativa, hora === opcion && estilos.alternativaActiva]} onPress={() => setHora(opcion)}>
                       <Text style={[estilos.textoAlternativa, hora === opcion && estilos.textoAlternativaActiva]}>{opcion}</Text>
                     </Pressable>
                   ))}
@@ -186,7 +186,7 @@ export default function HojaAgregarActividad({ visible, dia, idItinerario, token
 
         {!!error && <Text style={estilos.error}>{error}</Text>}
 
-        <Pressable style={[estilos.boton, guardando && { opacity: 0.7 }]} onPress={agregar} disabled={guardando}>
+        <Pressable accessibilityRole="button" style={[estilos.boton, guardando && { opacity: 0.7 }]} onPress={agregar} disabled={guardando}>
           {guardando ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoBoton}>Agregar al día</Text>}
         </Pressable>
       </View>

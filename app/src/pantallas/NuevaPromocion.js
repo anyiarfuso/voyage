@@ -35,7 +35,7 @@ function Campo({ etiqueta, ancho, prefijo, ...props }) {
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       <View style={estilos.campo}>
         {prefijo && <Text style={estilos.prefijo}>{prefijo}</Text>}
-        <TextInput style={estilos.entrada} placeholderTextColor={colores.textoClaro} {...props} />
+        <TextInput accessibilityLabel={etiqueta} style={estilos.entrada} placeholderTextColor={colores.textoClaro} {...props} />
       </View>
     </View>
   );
@@ -50,11 +50,12 @@ function CampoFecha({ etiqueta, valor, onCambiar }) {
         {Platform.OS === "web"
           ? createElement("input", {
             type: "date",
+            "aria-label": etiqueta,
             value: valor,
             onChange: (e) => onCambiar(e.target.value),
             style: { flex: 1, marginLeft: 10, border: "none", outline: "none", background: "transparent", fontSize: 15, color: colores.texto, fontFamily: "inherit" },
           })
-          : <TextInput style={estilos.entrada} value={valor} onChangeText={onCambiar} placeholder="AAAA-MM-DD" />}
+          : <TextInput accessibilityLabel="AAAA-MM-DD" style={estilos.entrada} value={valor} onChangeText={onCambiar} placeholder="AAAA-MM-DD" />}
       </View>
     </View>
   );
@@ -62,7 +63,7 @@ function CampoFecha({ etiqueta, valor, onCambiar }) {
 
 function Chip({ texto, activo, onPress }) {
   return (
-    <Pressable style={[estilos.chip, activo && estilos.chipActivo]} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={[estilos.chip, activo && estilos.chipActivo]} onPress={onPress}>
       <Text style={[estilos.textoChip, activo && estilos.textoChipActivo]}>{texto}</Text>
     </Pressable>
   );
@@ -132,7 +133,7 @@ export default function NuevaPromocion({ token, nombre, onSesionVencida, onIr })
     return (
       <MarcoComercio nombre={nombre} actual="Promociones" onIr={onIr} token={token} onSesionVencida={onSesionVencida}>
         <Text style={estilos.migas}>Promociones</Text>
-        <Text style={estilos.titulo}>Nueva promoción</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Nueva promoción</Text>
         {errorInicial ? (
           <View style={[estilos.error, { maxWidth: 652, marginTop: 24 }]}>
             <View style={estilos.filaError}>
@@ -164,14 +165,14 @@ export default function NuevaPromocion({ token, nombre, onSesionVencida, onIr })
   return (
     <MarcoComercio nombre={nombre} actual="Promociones" onIr={onIr}>
       <Text style={estilos.migas}>Promociones</Text>
-      <Text style={estilos.titulo}>Nueva promoción</Text>
+      <Text style={estilos.titulo} accessibilityRole="header">Nueva promoción</Text>
 
       <View style={estilos.cuerpo}>
         <View style={estilos.formulario}>
           <Text style={estilos.etiqueta}>Tipo de beneficio</Text>
           <View style={estilos.selector}>
             {formulario.tipos_beneficio.map((t) => (
-              <Pressable key={t} style={[estilos.opcion, tipo === t && estilos.opcionActiva]} onPress={() => { setTipo(t); setError(null); }}>
+              <Pressable accessibilityRole="button" key={t} style={[estilos.opcion, tipo === t && estilos.opcionActiva]} onPress={() => { setTipo(t); setError(null); }}>
                 <Text style={[estilos.textoOpcion, tipo === t && estilos.textoOpcionActiva]}>{t}</Text>
               </Pressable>
             ))}
@@ -206,7 +207,7 @@ export default function NuevaPromocion({ token, nombre, onSesionVencida, onIr })
                 <Chip texto="Otro" activo={datos.porcentaje === "Otro"} onPress={() => setDatos({ ...datos, porcentaje: "Otro" })} />
                 {datos.porcentaje === "Otro" && (
                   <View style={estilos.otro}>
-                    <TextInput style={estilos.entrada} value={datos.otroPorcentaje} onChangeText={cambiar("otroPorcentaje")} keyboardType="numeric" placeholder="35" placeholderTextColor={colores.textoClaro} maxLength={5} />
+                    <TextInput accessibilityLabel="35" style={estilos.entrada} value={datos.otroPorcentaje} onChangeText={cambiar("otroPorcentaje")} keyboardType="numeric" placeholder="35" placeholderTextColor={colores.textoClaro} maxLength={5} />
                     <Text style={estilos.prefijo}>%</Text>
                   </View>
                 )}
@@ -250,10 +251,10 @@ export default function NuevaPromocion({ token, nombre, onSesionVencida, onIr })
           )}
 
           <View style={estilos.botones}>
-            <Pressable style={estilos.botonSecundario} onPress={limpiar}>
+            <Pressable accessibilityRole="button" style={estilos.botonSecundario} onPress={limpiar}>
               <Text style={estilos.textoSecundario}>Cancelar</Text>
             </Pressable>
-            <Pressable style={[estilos.botonPrimario, publicando && { opacity: 0.7 }]} onPress={publicar} disabled={publicando}>
+            <Pressable accessibilityRole="button" style={[estilos.botonPrimario, publicando && { opacity: 0.7 }]} onPress={publicar} disabled={publicando}>
               {publicando ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoPrimario}>Publicar promoción</Text>}
             </Pressable>
           </View>

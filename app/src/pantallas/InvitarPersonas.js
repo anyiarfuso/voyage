@@ -57,11 +57,11 @@ export default function InvitarPersonas({ grupo, onVolver, textoVolver, onGastos
     <View style={estilos.pantalla}>
       <ScrollView contentContainerStyle={estilos.contenido}>
         <View style={estilos.encabezado}>
-          <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
           <View>
-            <Text style={estilos.titulo}>Invitar personas</Text>
+            <Text style={estilos.titulo} accessibilityRole="header">Invitar personas</Text>
             <Text style={estilos.subtitulo}>{grupo.nombre_grupo}</Text>
           </View>
         </View>
@@ -76,11 +76,11 @@ export default function InvitarPersonas({ grupo, onVolver, textoVolver, onGastos
           <Text style={estilos.etiquetaCodigo}>Código de invitación</Text>
           <Text style={estilos.codigo} selectable>{grupo.codigo_invitacion}</Text>
           <View style={estilos.chips}>
-            <Pressable style={estilos.chip} onPress={copiar}>
+            <Pressable accessibilityRole="button" style={estilos.chip} onPress={copiar}>
               <Feather name="copy" size={15} color={colores.bordo} />
               <Text style={estilos.textoChip}>Copiar</Text>
             </Pressable>
-            <Pressable style={estilos.chip} onPress={compartir}>
+            <Pressable accessibilityRole="button" style={estilos.chip} onPress={compartir}>
               <Feather name="share-2" size={15} color={colores.bordo} />
               <Text style={estilos.textoChip}>Compartir</Text>
             </Pressable>
@@ -95,12 +95,12 @@ export default function InvitarPersonas({ grupo, onVolver, textoVolver, onGastos
                 <Text style={estilos.textoItinerario}>Todavía no tiene itinerario. Elegí el presupuesto y la IA lo arma con tus preferencias.</Text>
                 <View style={estilos.chips}>
                   {["Bajo", "Medio", "Alto"].map((opcion) => (
-                    <Pressable key={opcion} style={[estilos.chip, presupuesto === opcion && estilos.chipActivo]} onPress={() => setPresupuesto(opcion)}>
+                    <Pressable accessibilityRole="button" key={opcion} style={[estilos.chip, presupuesto === opcion && estilos.chipActivo]} onPress={() => setPresupuesto(opcion)}>
                       <Text style={[estilos.textoChip, presupuesto === opcion && { color: colores.sobreBordo }]}>{opcion}</Text>
                     </Pressable>
                   ))}
                 </View>
-                <Pressable style={[estilos.botonPrimario, { marginTop: 14 }]} onPress={() => onGenerar(presupuesto)}>
+                <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { marginTop: 14 }]} onPress={() => onGenerar(presupuesto)}>
                   <Text style={estilos.textoBotonPrimario}>Generar itinerario</Text>
                 </Pressable>
               </>
@@ -127,7 +127,7 @@ export default function InvitarPersonas({ grupo, onVolver, textoVolver, onGastos
           </View>
         ))}
         {!!onGastos && (
-          <Pressable style={estilos.gastos} onPress={onGastos}>
+          <Pressable accessibilityRole="button" style={estilos.gastos} onPress={onGastos}>
             <Feather name="dollar-sign" size={18} color={colores.bordo} />
             <Text style={estilos.textoGastos}>Gastos del grupo</Text>
             <Feather name="chevron-right" size={20} color={colores.textoSuave} />
@@ -142,7 +142,7 @@ export default function InvitarPersonas({ grupo, onVolver, textoVolver, onGastos
       </ScrollView>
 
       <View style={estilos.pie}>
-        <Pressable style={estilos.botonPrimario} onPress={onVolver}>
+        <Pressable accessibilityRole="button" style={estilos.botonPrimario} onPress={onVolver}>
           <Text style={estilos.textoBotonPrimario}>{textoVolver || "Volver al viaje"}</Text>
         </Pressable>
       </View>

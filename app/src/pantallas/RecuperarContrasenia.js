@@ -37,23 +37,23 @@ export default function RecuperarContrasenia({ onVolver }) {
   if (enviado) {
     return (
       <View style={estilos.contenido}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
         <View style={estilos.centro}>
           <View style={estilos.circulo}>
             <Feather name="mail" size={48} color={colores.bordo} />
           </View>
-          <Text style={[estilos.titulo, { textAlign: "center" }]}>Revisá tu correo</Text>
+          <Text style={[estilos.titulo, { textAlign: "center" }]} accessibilityRole="header">Revisá tu correo</Text>
           <Text style={estilos.textoCentro}>
             Te enviamos un enlace a <Text style={estilos.negrita}>{enviado.mail}</Text> para crear una contraseña nueva.
           </Text>
           <Text style={estilos.vence}>{enviado.mensaje}.</Text>
         </View>
-        <Pressable style={estilos.botonPrimario} onPress={onVolver}>
+        <Pressable accessibilityRole="button" style={estilos.botonPrimario} onPress={onVolver}>
           <Text style={estilos.textoPrimario}>Volver a iniciar sesión</Text>
         </Pressable>
-        <Pressable style={estilos.enlaceAbajo} onPress={() => enviar(true)} disabled={cargando}>
+        <Pressable accessibilityRole="button" style={estilos.enlaceAbajo} onPress={() => enviar(true)} disabled={cargando}>
           <Text style={estilos.textoSuave}>¿No te llegó? Reenviar</Text>
         </Pressable>
       </View>
@@ -62,19 +62,19 @@ export default function RecuperarContrasenia({ onVolver }) {
 
   return (
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
-      <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
         <Feather name="chevron-left" size={22} color={colores.texto} />
       </Pressable>
       <View style={estilos.icono}>
         <Feather name="lock" size={26} color={colores.bordo} />
       </View>
-      <Text style={estilos.titulo}>¿Olvidaste tu contraseña?</Text>
+      <Text style={estilos.titulo} accessibilityRole="header">¿Olvidaste tu contraseña?</Text>
       <Text style={estilos.subtitulo}>Ingresá el correo de tu cuenta y te mandamos un enlace para crear una nueva.</Text>
 
       <Text style={estilos.etiqueta}>Correo electrónico</Text>
       <View style={estilos.campo}>
         <Feather name="mail" size={18} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel="Correo electrónico"
           style={estilos.entrada}
           value={mail}
           onChangeText={setMail}
@@ -95,7 +95,7 @@ export default function RecuperarContrasenia({ onVolver }) {
         </View>
       )}
 
-      <Pressable style={[estilos.botonPrimario, cargando && { opacity: 0.7 }]} onPress={() => enviar(false)} disabled={cargando}>
+      <Pressable accessibilityRole="button" style={[estilos.botonPrimario, cargando && { opacity: 0.7 }]} onPress={() => enviar(false)} disabled={cargando}>
         {cargando ? (
           <ActivityIndicator color={colores.sobreBordo} />
         ) : (
@@ -103,7 +103,7 @@ export default function RecuperarContrasenia({ onVolver }) {
         )}
       </Pressable>
 
-      <Pressable style={estilos.enlaceAbajo} onPress={onVolver}>
+      <Pressable accessibilityRole="button" style={estilos.enlaceAbajo} onPress={onVolver}>
         <Text style={estilos.enlace}>Volver a iniciar sesión</Text>
       </Pressable>
     </ScrollView>

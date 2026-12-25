@@ -83,11 +83,11 @@ export default function VotacionActividad({ idItinerario, idActividad, token, on
           <>
             <ScrollView contentContainerStyle={estilos.contenido}>
               <View style={estilos.encabezado}>
-                <Pressable style={estilos.botonRedondo} onPress={onCerrar}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onCerrar}>
                   <Feather name="chevron-left" size={22} color={colores.texto} />
                 </Pressable>
                 <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={estilos.titulo}>Votación</Text>
+                  <Text style={estilos.titulo} accessibilityRole="header">Votación</Text>
                   <Text style={estilos.subtitulo}>{panel.nombre_grupo}</Text>
                 </View>
               </View>
@@ -126,7 +126,7 @@ export default function VotacionActividad({ idItinerario, idActividad, token, on
                     {["A favor", "En contra"].map((opcion) => {
                       const activo = valor === opcion;
                       return (
-                        <Pressable key={opcion} style={[estilos.chip, activo && estilos.chipActivo]} onPress={() => setValor(opcion)}>
+                        <Pressable accessibilityRole="button" key={opcion} style={[estilos.chip, activo && estilos.chipActivo]} onPress={() => setValor(opcion)}>
                           <Feather name={opcion === "A favor" ? "thumbs-up" : "thumbs-down"} size={16} color={activo ? colores.sobreBordo : colores.texto} />
                           <Text style={[estilos.textoChip, activo && { color: colores.sobreBordo }]}>{opcion}</Text>
                         </Pressable>
@@ -134,7 +134,7 @@ export default function VotacionActividad({ idItinerario, idActividad, token, on
                     })}
                   </View>
                   <Text style={estilos.etiqueta}>Comentario (opcional)</Text>
-                  <TextInput
+                  <TextInput accessibilityLabel="Comentario (opcional)"
                     style={estilos.campo}
                     value={comentario}
                     onChangeText={setComentario}
@@ -168,7 +168,7 @@ export default function VotacionActividad({ idItinerario, idActividad, token, on
 
             {panel.abierta && (
               <View style={estilos.pie}>
-                <Pressable style={[estilos.boton, (!valor || guardando) && { opacity: 0.5 }]} onPress={votar} disabled={!valor || guardando}>
+                <Pressable accessibilityRole="button" style={[estilos.boton, (!valor || guardando) && { opacity: 0.5 }]} onPress={votar} disabled={!valor || guardando}>
                   {guardando
                     ? <ActivityIndicator color={colores.sobreBordo} />
                     : <Text style={estilos.textoBoton}>{panel.mi_voto ? "Cambiar voto" : "Registrar voto"}</Text>}

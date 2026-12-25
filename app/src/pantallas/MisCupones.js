@@ -31,11 +31,11 @@ export default function MisCupones({ token, onVolver, onAbrir, onSesionVencida }
   return (
     <ScrollView style={estilos.pantalla} contentContainerStyle={estilos.contenido}>
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
         <View>
-          <Text style={estilos.titulo}>Cupones</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Cupones</Text>
           <Text style={estilos.subtitulo}>Descuentos de comercios aliados</Text>
         </View>
       </View>
@@ -47,7 +47,7 @@ export default function MisCupones({ token, onVolver, onAbrir, onSesionVencida }
         <>
           <View style={estilos.segmento}>
             {[["Disponibles", datos.disponibles.length], ["Usados", datos.usados.total]].map(([nombre, cantidad]) => (
-              <Pressable key={nombre} style={[estilos.opcion, pestania === nombre && estilos.opcionActiva]} onPress={() => setPestania(nombre)}>
+              <Pressable accessibilityRole="button" key={nombre} style={[estilos.opcion, pestania === nombre && estilos.opcionActiva]} onPress={() => setPestania(nombre)}>
                 <Text style={[estilos.textoOpcion, pestania === nombre && { color: colores.sobreBordo }]}>{nombre} ({cantidad})</Text>
               </Pressable>
             ))}
@@ -59,7 +59,7 @@ export default function MisCupones({ token, onVolver, onAbrir, onSesionVencida }
                 <Text style={estilos.vacio}>Todavía no hay cupones en tus viajes confirmados.</Text>
               )}
               {datos.disponibles.map((c) => (
-                <Pressable key={`${c.cuit}-${c.id_promocion}`} style={estilos.cupon} onPress={() => onAbrir(c)}>
+                <Pressable accessibilityRole="button" key={`${c.cuit}-${c.id_promocion}`} style={estilos.cupon} onPress={() => onAbrir(c)}>
                   <View style={estilos.talon}>
                     <Text style={estilos.beneficio} numberOfLines={2}>{c.beneficio.replace(" off", "")}</Text>
                     {c.beneficio.endsWith(" off") && <Text style={estilos.off}>OFF</Text>}

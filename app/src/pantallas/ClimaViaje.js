@@ -76,11 +76,11 @@ export default function ClimaViaje({ idItinerario, token, onVolver, onSesionVenc
     <View style={estilos.pantalla}>
       <ScrollView contentContainerStyle={estilos.contenido}>
         <View style={estilos.encabezado}>
-          <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={estilos.titulo}>Clima del viaje</Text>
+            <Text style={estilos.titulo} accessibilityRole="header">Clima del viaje</Text>
             {!!datos && (
               <Text style={estilos.subtitulo}>
                 {datos.nombre_grupo ? `${datos.nombre_grupo} · ` : ""}{datos.ciudad} · {rangoCorto(datos.fecha_inicio, datos.fecha_fin)}
@@ -95,7 +95,7 @@ export default function ClimaViaje({ idItinerario, token, onVolver, onSesionVenc
           <View style={estilos.vacio}>
             <MaterialCommunityIcons name="weather-cloudy-alert" size={40} color={colores.textoSuave} />
             <Text style={estilos.textoVacio}>{error}</Text>
-            <Pressable style={estilos.botonContorno} onPress={cargar}>
+            <Pressable accessibilityRole="button" style={estilos.botonContorno} onPress={cargar}>
               <Text style={estilos.textoContorno}>Reintentar</Text>
             </Pressable>
           </View>
@@ -123,7 +123,7 @@ export default function ClimaViaje({ idItinerario, token, onVolver, onSesionVenc
           const cielo = ICONOS[d.estado] || ICONOS.nublado;
           const desplegado = abierto === d.fecha && d.horas.length > 0;
           return (
-            <Pressable key={d.fecha} style={estilos.tarjeta} onPress={() => setAbierto(desplegado ? null : d.fecha)} disabled={!d.horas.length}>
+            <Pressable accessibilityRole="button" key={d.fecha} style={estilos.tarjeta} onPress={() => setAbierto(desplegado ? null : d.fecha)} disabled={!d.horas.length}>
               <View style={estilos.filaDia}>
                 <View style={estilos.icono}>
                   <MaterialCommunityIcons name={cielo.icono} size={30} color={cielo.color} />

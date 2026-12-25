@@ -65,17 +65,17 @@ export default function ContactoSoporte({ token, onVolver }) {
   return (
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
         <View>
-          <Text style={estilos.titulo}>Escribinos</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Escribinos</Text>
           <Text style={estilos.subtitulo}>Te respondemos en menos de 24 h</Text>
         </View>
       </View>
 
       <Text style={estilos.etiqueta}>Motivo</Text>
-      <Pressable style={estilos.campo} onPress={() => setEligiendoMotivo(true)}>
+      <Pressable accessibilityRole="button" style={estilos.campo} onPress={() => setEligiendoMotivo(true)}>
         <Feather name="tag" size={18} color={colores.textoSuave} />
         <Text style={[estilos.textoCampo, !motivo && { color: colores.textoClaro }]}>{motivo || "Elegí un motivo"}</Text>
         <Feather name="chevron-right" size={20} color={colores.textoSuave} />
@@ -83,7 +83,7 @@ export default function ContactoSoporte({ token, onVolver }) {
 
       <Text style={estilos.etiqueta}>Mensaje</Text>
       <View style={estilos.areaMensaje}>
-        <TextInput
+        <TextInput accessibilityLabel="Mensaje"
           style={estilos.entradaMensaje}
           value={mensaje}
           onChangeText={setMensaje}
@@ -101,12 +101,12 @@ export default function ContactoSoporte({ token, onVolver }) {
         <View style={estilos.adjunto}>
           <Image source={{ uri: adjunto.uri }} style={estilos.miniatura} />
           <Text style={estilos.nombreAdjunto} numberOfLines={1}>{adjunto.fileName || "Captura"}</Text>
-          <Pressable onPress={() => setAdjunto(null)} hitSlop={10}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => setAdjunto(null)} hitSlop={10}>
             <Feather name="x" size={20} color={colores.textoSuave} />
           </Pressable>
         </View>
       ) : (
-        <Pressable style={estilos.agregarImagen} onPress={elegirImagen}>
+        <Pressable accessibilityRole="button" style={estilos.agregarImagen} onPress={elegirImagen}>
           <Feather name="plus" size={22} color={colores.bordo} />
           <Text style={estilos.textoAgregar}>Agregar imagen</Text>
         </Pressable>
@@ -128,7 +128,7 @@ export default function ContactoSoporte({ token, onVolver }) {
         </View>
       )}
 
-      <Pressable style={[estilos.botonPrimario, enviando && { opacity: 0.7 }]} onPress={enviar} disabled={enviando}>
+      <Pressable accessibilityRole="button" style={[estilos.botonPrimario, enviando && { opacity: 0.7 }]} onPress={enviar} disabled={enviando}>
         {enviando ? (
           <ActivityIndicator color={colores.sobreBordo} />
         ) : (
@@ -139,7 +139,7 @@ export default function ContactoSoporte({ token, onVolver }) {
       <HojaInferior visible={eligiendoMotivo} onCerrar={() => setEligiendoMotivo(false)}>
         <Text style={estilos.tituloHoja}>Motivo</Text>
         {formulario.motivos.map((m) => (
-          <Pressable
+          <Pressable accessibilityRole="button"
             key={m}
             style={[estilos.opcionMotivo, motivo === m && estilos.opcionElegida]}
             onPress={() => { setMotivo(m); setEligiendoMotivo(false); }}

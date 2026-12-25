@@ -17,7 +17,7 @@ export function iniciales(nombre) {
 
 function Opcion({ icono, titulo, detalle, onPress, ultima }) {
   return (
-    <Pressable style={[estilos.opcion, !ultima && estilos.separador]} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={[estilos.opcion, !ultima && estilos.separador]} onPress={onPress}>
       <View style={estilos.iconoOpcion}>
         <Feather name={icono} size={18} color={colores.bordo} />
       </View>
@@ -59,10 +59,10 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
   return (
     <ScrollView contentContainerStyle={estilos.contenido}>
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
-        <Text style={estilos.titulo}>Perfil</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Perfil</Text>
       </View>
 
       <View style={estilos.usuario}>
@@ -87,11 +87,11 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
         <Opcion icono="info" titulo="Ayuda y preguntas frecuentes" onPress={onAyuda} ultima />
       </View>
 
-      <Pressable style={[estilos.tarjeta, estilos.opcion]} onPress={onCerrarSesion}>
+      <Pressable accessibilityRole="button" style={[estilos.tarjeta, estilos.opcion]} onPress={onCerrarSesion}>
         <View style={estilos.iconoOpcion}>
           <Feather name="chevron-left" size={18} color={colores.error} />
         </View>
-        <Text style={[estilos.tituloOpcion, { color: colores.error, fontFamily: fuentes.normal }]}>Cerrar sesión</Text>
+        <Text style={[estilos.tituloOpcion, { color: colores.error, fontFamily: fuentes.normal }]} accessibilityRole="header">Cerrar sesión</Text>
       </Pressable>
     </ScrollView>
   );

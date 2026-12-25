@@ -10,7 +10,7 @@ import { avisar } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
 
-const MOSTAZA = "#c98a1b";
+const MOSTAZA = colores.mostaza;
 const MAX_BOTONES = 5;
 const MAX_RESULTADOS = 6;
 const PERIODOS = [
@@ -38,7 +38,7 @@ function Selector({ opciones, activo, onElegir }) {
   return (
     <View style={estilos.selector}>
       {opciones.map((o) => (
-        <Pressable key={o.clave} style={[estilos.opcion, activo === o.clave && estilos.opcionActiva]} onPress={() => onElegir(o.clave)}>
+        <Pressable accessibilityRole="button" key={o.clave} style={[estilos.opcion, activo === o.clave && estilos.opcionActiva]} onPress={() => onElegir(o.clave)}>
           <Text style={[estilos.textoOpcion, activo === o.clave && estilos.textoOpcionActiva]}>{o.texto}</Text>
         </Pressable>
       ))}
@@ -99,7 +99,7 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
     <MarcoAdmin nombre={nombre} actual="Mapa de actividad" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
       <View style={[estilos.cabecera, celular && { flexDirection: "column", alignItems: "flex-start", gap: 12 }]}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo}>Mapa de actividad</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Mapa de actividad</Text>
           <Text style={estilos.subtitulo}>
             {datos ? (datos.ciudad ? `${datos.ciudad.nombre} · ${datos.texto_periodo}` : datos.texto_periodo) : " "}
           </Text>
@@ -126,7 +126,7 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
           <View style={[estilos.barra, celular && { flexDirection: "column", alignItems: "flex-start" }]}>
             <View style={estilos.ciudades}>
               {botones.length > 1 && botones.map((c) => (
-                <Pressable key={c.id_ciudad} style={[estilos.ciudad, c.id_ciudad === elegida && estilos.ciudadActiva]}
+                <Pressable accessibilityRole="button" key={c.id_ciudad} style={[estilos.ciudad, c.id_ciudad === elegida && estilos.ciudadActiva]}
                   onPress={() => elegirCiudad(c.id_ciudad)}>
                   <Feather name="map-pin" size={13} color={c.id_ciudad === elegida ? colores.sobreBordo : colores.textoSuave} />
                   <Text style={[estilos.textoCiudad, c.id_ciudad === elegida && { color: colores.sobreBordo }]}>{c.nombre}</Text>
@@ -136,7 +136,7 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
                 <View style={estilos.buscador}>
                   <View style={estilos.campoBuscar}>
                     <Feather name="search" size={14} color={colores.textoSuave} />
-                    <TextInput
+                    <TextInput accessibilityLabel={`Otra ciudad (${datos.ciudades.length})`}
                       style={estilos.entradaBuscar}
                       value={busqueda}
                       onChangeText={(t) => setBusqueda(t.slice(0, 60))}
@@ -144,7 +144,7 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
                       placeholderTextColor={colores.textoClaro}
                     />
                     {!!busqueda && (
-                      <Pressable onPress={() => setBusqueda("")}>
+                      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => setBusqueda("")}>
                         <Feather name="x" size={14} color={colores.textoSuave} />
                       </Pressable>
                     )}
@@ -152,7 +152,7 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
                   {!!normalizar(busqueda) && (
                     <View style={estilos.resultados}>
                       {resultados.length ? resultados.map((c) => (
-                        <Pressable key={c.id_ciudad} style={estilos.resultado} onPress={() => elegirCiudad(c.id_ciudad)}>
+                        <Pressable accessibilityRole="button" key={c.id_ciudad} style={estilos.resultado} onPress={() => elegirCiudad(c.id_ciudad)}>
                           <Text style={estilos.textoCiudad}>{c.nombre}</Text>
                           <Text style={estilos.detalleResultado}>
                             {plural(c.actividades, "visita", "visitas")} · {plural(c.canjes, "canje", "canjes")}
@@ -204,7 +204,7 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
                 <Text style={estilos.tituloTarjeta}>Zonas más activas</Text>
                 <Text style={estilos.detalle}>Tocá una zona para verla en el mapa</Text>
                 {datos.zonas.map((z, i) => (
-                  <Pressable key={z.nombre} style={estilos.zona} onPress={() => setFoco({ lat: z.lat, lng: z.lng, n: Date.now() })}>
+                  <Pressable accessibilityRole="button" key={z.nombre} style={estilos.zona} onPress={() => setFoco({ lat: z.lat, lng: z.lng, n: Date.now() })}>
                     <View style={estilos.filaEntre}>
                       <Text style={estilos.nombreZona} numberOfLines={1}>
                         <Text style={{ color: colores.bordo }}>{i + 1}. </Text>{z.nombre}
@@ -230,7 +230,7 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
                   </View>
                 </View>
                 {datos.oportunidades.length ? datos.oportunidades.map((o) => (
-                  <Pressable key={o.nombre} style={estilos.oportunidad} onPress={() => setFoco({ lat: o.lat, lng: o.lng, n: Date.now() })}>
+                  <Pressable accessibilityRole="button" key={o.nombre} style={estilos.oportunidad} onPress={() => setFoco({ lat: o.lat, lng: o.lng, n: Date.now() })}>
                     <Feather name="alert-circle" size={16} color={MOSTAZA} />
                     <View style={{ flex: 1 }}>
                       <Text style={estilos.nombreZona}>{o.nombre}</Text>

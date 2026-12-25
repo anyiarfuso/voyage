@@ -49,7 +49,7 @@ export default function BuscadorComercio({ token, onSesionVencida, estilo }) {
     <View style={[estilos.contenedor, estilo]}>
       <View style={estilos.campo}>
         <Feather name="search" size={16} color={colores.textoSuave} />
-        <TextInput
+        <TextInput accessibilityLabel="Buscar promociones o códigos"
           style={estilos.entrada}
           value={texto}
           onChangeText={setTexto}
@@ -60,7 +60,7 @@ export default function BuscadorComercio({ token, onSesionVencida, estilo }) {
         />
         {buscando && <ActivityIndicator size="small" color={colores.bordo} />}
         {!!texto && !buscando && (
-          <Pressable onPress={() => setTexto("")} hitSlop={8}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => setTexto("")} hitSlop={8}>
             <Feather name="x" size={16} color={colores.textoSuave} />
           </Pressable>
         )}
@@ -72,7 +72,7 @@ export default function BuscadorComercio({ token, onSesionVencida, estilo }) {
           {vacio && <Text style={estilos.vacio}>No encontramos promociones ni códigos.</Text>}
           {resultado.promociones.length > 0 && <Text style={estilos.seccion}>PROMOCIONES</Text>}
           {resultado.promociones.map((p) => (
-            <Pressable key={`p${p.id_promocion}`} style={estilos.fila} onPress={() => abrir(p.id_promocion)}>
+            <Pressable accessibilityRole="button" key={`p${p.id_promocion}`} style={estilos.fila} onPress={() => abrir(p.id_promocion)}>
               <Text style={estilos.beneficio}>{p.beneficio}</Text>
               <Text style={estilos.nombre} numberOfLines={1}>{p.titulo_promo}</Text>
               <Text style={estilos.estado}>{p.estado}</Text>
@@ -80,7 +80,7 @@ export default function BuscadorComercio({ token, onSesionVencida, estilo }) {
           ))}
           {resultado.canjes.length > 0 && <Text style={estilos.seccion}>CÓDIGOS</Text>}
           {resultado.canjes.map((c) => (
-            <Pressable key={c.codigo_temporal} style={estilos.fila} onPress={() => abrir(c.id_promocion)}>
+            <Pressable accessibilityRole="button" key={c.codigo_temporal} style={estilos.fila} onPress={() => abrir(c.id_promocion)}>
               <Text style={estilos.codigo}>{c.codigo_temporal}</Text>
               <Text style={estilos.nombre} numberOfLines={1}>{c.titulo_promo}</Text>
               <Etiqueta texto={c.estado} />

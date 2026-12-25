@@ -6,10 +6,12 @@ export const colores = {
     pista: "#cdbb98",        
     bordo: "#4e1a1c",        
     texto: "#2a1314",
-    textoSuave: "#6e5a4c",
-    textoClaro: "#a08e78",
+    textoSuave: "#5e4b40",
+    textoClaro: "#6b5848",
     sobreBordo: "#e2d5b5",   
     error: "#a3302f",
+    mostaza: "#8f5d0c",
+    verde: "#4a6536",
   };
   
   export const fuentes = {

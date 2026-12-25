@@ -17,7 +17,7 @@ export default function HorasPico({ datos }) {
   return (
     <View style={estilos.tarjeta}>
       <View style={estilos.cabecera}>
-        <Text style={estilos.titulo}>Horas pico</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Horas pico</Text>
         <View style={estilos.insignia}>
           <Feather name="clock" size={12} color={colores.bordo} />
           <Text style={estilos.textoInsignia}>{datos?.total ?? 0} canjes</Text>

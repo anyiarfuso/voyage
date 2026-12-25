@@ -47,10 +47,10 @@ export default function ReportarPromocion({ token, promocion, onVolver, onSesion
 
   const encabezado = (
     <View style={estilos.encabezado}>
-      <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
         <Feather name="chevron-left" size={22} color={colores.texto} />
       </Pressable>
-      <Text style={estilos.titulo}>Reportar cupón</Text>
+      <Text style={estilos.titulo} accessibilityRole="header">Reportar cupón</Text>
     </View>
   );
 
@@ -79,7 +79,7 @@ export default function ReportarPromocion({ token, promocion, onVolver, onSesion
           </View>
         </ScrollView>
         <View style={estilos.pie}>
-          <Pressable style={estilos.botonPrimario} onPress={onVolver}>
+          <Pressable accessibilityRole="button" style={estilos.botonPrimario} onPress={onVolver}>
             <Text style={estilos.textoPrimario}>Volver a la promoción</Text>
           </Pressable>
         </View>
@@ -103,7 +103,7 @@ export default function ReportarPromocion({ token, promocion, onVolver, onSesion
           </View>
         </ScrollView>
         <View style={estilos.pie}>
-          <Pressable style={estilos.botonContorno} onPress={onVolver}>
+          <Pressable accessibilityRole="button" style={estilos.botonContorno} onPress={onVolver}>
             <Text style={estilos.textoContorno}>Volver</Text>
           </Pressable>
         </View>
@@ -133,7 +133,7 @@ export default function ReportarPromocion({ token, promocion, onVolver, onSesion
         {formulario.motivos.map((m) => {
           const elegido = motivo === m;
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={m}
               style={[estilos.opcion, elegido && estilos.opcionElegida]}
               onPress={() => { setMotivo(m); setError(null); }}
@@ -148,7 +148,7 @@ export default function ReportarPromocion({ token, promocion, onVolver, onSesion
 
         <Text style={estilos.etiqueta}>Contanos más (opcional)</Text>
         <View style={estilos.areaComentario}>
-          <TextInput
+          <TextInput accessibilityLabel="Contanos más (opcional)"
             style={estilos.entradaComentario}
             value={comentario}
             onChangeText={setComentario}
@@ -175,7 +175,7 @@ export default function ReportarPromocion({ token, promocion, onVolver, onSesion
       </ScrollView>
 
       <View style={estilos.pie}>
-        <Pressable style={[estilos.botonPrimario, enviando && { opacity: 0.7 }]} onPress={enviar} disabled={enviando}>
+        <Pressable accessibilityRole="button" style={[estilos.botonPrimario, enviando && { opacity: 0.7 }]} onPress={enviar} disabled={enviando}>
           {enviando ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoPrimario}>Enviar reporte</Text>}
         </Pressable>
       </View>

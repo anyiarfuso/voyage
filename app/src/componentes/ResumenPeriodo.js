@@ -7,13 +7,13 @@ export default function ResumenPeriodo({ datos }) {
   const variacion = datos.variacion;
   return (
     <View style={estilos.tarjeta}>
-      <Text style={estilos.titulo}>Resumen del período</Text>
+      <Text style={estilos.titulo} accessibilityRole="header">Resumen del período</Text>
       <View style={estilos.numeros}>
         <View style={estilos.dato}>
           <Text style={estilos.valor}>{datos.canjes}</Text>
           <Text style={estilos.etiqueta}>Canjes</Text>
           {variacion !== null && (
-            <Text style={[estilos.variacion, { color: variacion >= 0 ? "#4f7a55" : colores.error }]}>
+            <Text style={[estilos.variacion, { color: variacion >= 0 ? "#3f6646" : colores.error }]}>
               {variacion > 0 ? "+" : ""}{variacion}% vs. período anterior
             </Text>
           )}
@@ -29,7 +29,7 @@ export default function ResumenPeriodo({ datos }) {
       </View>
       {datos.estrella ? (
         <View style={estilos.estrella}>
-          <Feather name="star" size={15} color="#c98a1b" />
+          <Feather name="star" size={15} color={colores.mostaza} />
           <Text style={estilos.textoEstrella} numberOfLines={2}>
             <Text style={{ fontFamily: fuentes.negrita }}>Promo estrella: </Text>
             {datos.estrella.titulo} · {datos.estrella.canjes} canjes ({datos.estrella.porcentaje}% del total)

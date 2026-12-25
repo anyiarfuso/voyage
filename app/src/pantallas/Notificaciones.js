@@ -39,11 +39,11 @@ export default function Notificaciones({ token, onVolver }) {
   return (
     <ScrollView contentContainerStyle={estilos.contenido}>
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
         <View>
-          <Text style={estilos.titulo}>Notificaciones</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Notificaciones</Text>
           <Text style={estilos.subtitulo}>Elegí qué avisos recibir</Text>
         </View>
       </View>

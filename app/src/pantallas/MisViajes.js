@@ -9,7 +9,7 @@ import { rangoCorto } from "../formato";
 import { colores, fuentes } from "../tema";
 
 const COLOR_ESTADO = {
-  "Confirmado": { fondo: "#dce8d3", texto: "#4f7a55" },
+  "Confirmado": { fondo: "#dce8d3", texto: "#3f6646" },
   "Votación abierta": { fondo: "#f3e3b5", texto: "#7a5a12" },
   "Cancelado": { fondo: "#f5d9cf", texto: colores.error },
 };
@@ -23,7 +23,7 @@ function Viaje({ viaje, onPress }) {
     ? `${viaje.cant_actividades} ${viaje.cant_actividades === 1 ? "actividad" : "actividades"} · ${viaje.cant_dias} ${viaje.cant_dias === 1 ? "día" : "días"}`
     : `${viaje.ciudad} · itinerario sin armar`;
   return (
-    <Pressable style={estilos.tarjeta} onPress={onPress}>
+    <Pressable accessibilityRole="button" style={estilos.tarjeta} onPress={onPress}>
       <View style={estilos.imagen}>
         <Feather name={viaje.tipo === "Grupal" ? "users" : "map"} size={22} color={colores.sobreBordo} />
         <View style={[estilos.estado, { backgroundColor: tono.fondo }]}>
@@ -95,7 +95,7 @@ export default function MisViajes({ token, codigoInicial, onVolver, onAbrirViaje
   return (
     <ScrollView style={estilos.pantalla} contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
         <Text style={estilos.tituloPantalla}>Mis viajes</Text>
@@ -103,7 +103,7 @@ export default function MisViajes({ token, codigoInicial, onVolver, onAbrirViaje
 
       <View style={estilos.selector}>
         {[["proximos", "Próximos"], ["pasados", "Pasados"]].map(([valor, texto]) => (
-          <Pressable key={valor} style={[estilos.opcion, pestana === valor && estilos.opcionActiva]} onPress={() => setPestana(valor)}>
+          <Pressable accessibilityRole="button" key={valor} style={[estilos.opcion, pestana === valor && estilos.opcionActiva]} onPress={() => setPestana(valor)}>
             <Text style={[estilos.textoOpcion, pestana === valor && estilos.textoOpcionActiva]}>{texto}</Text>
           </Pressable>
         ))}
@@ -122,7 +122,7 @@ export default function MisViajes({ token, codigoInicial, onVolver, onAbrirViaje
         <Text style={estilos.etiqueta}>Código de invitación</Text>
         <View style={estilos.filaCodigo}>
           <View style={estilos.campo}>
-            <TextInput
+            <TextInput accessibilityLabel="Código de invitación"
               style={estilos.entrada}
               value={codigo}
               onChangeText={(texto) => { setCodigo(texto.toUpperCase()); setError(null); }}
@@ -134,7 +134,7 @@ export default function MisViajes({ token, codigoInicial, onVolver, onAbrirViaje
               onSubmitEditing={unirme}
             />
           </View>
-          <Pressable style={[estilos.botonUnirme, uniendo && { opacity: 0.7 }]} onPress={unirme} disabled={uniendo}>
+          <Pressable accessibilityRole="button" style={[estilos.botonUnirme, uniendo && { opacity: 0.7 }]} onPress={unirme} disabled={uniendo}>
             {uniendo ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoUnirme}>Unirme</Text>}
           </Pressable>
         </View>

@@ -8,9 +8,9 @@ import { avisar } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
 
-const MOSTAZA = "#c98a1b";
-const VERDE = "#5f7a4a";
-const COLOR_SEVERIDAD = { Alta: colores.bordo, Media: MOSTAZA, Baja: "#9c8f7a" };
+const MOSTAZA = colores.mostaza;
+const VERDE = colores.verde;
+const COLOR_SEVERIDAD = { Alta: colores.bordo, Media: MOSTAZA, Baja: colores.textoClaro };
 
 function colorPuntaje(puntaje) {
   if (puntaje >= 90) return VERDE;
@@ -49,7 +49,7 @@ function Chequeo({ c }) {
               </View>
               <Text style={estilos.accion}>{c.accion}</Text>
               {!!c.ejemplos.length && (
-                <Pressable style={estilos.verEjemplos} onPress={() => setAbierto(!abierto)}>
+                <Pressable accessibilityRole="button" style={estilos.verEjemplos} onPress={() => setAbierto(!abierto)}>
                   <Text style={estilos.textoVerEjemplos}>{abierto ? "Ocultar ejemplos" : "Ver ejemplos"}</Text>
                   <Feather name={abierto ? "chevron-up" : "chevron-down"} size={14} color={colores.bordo} />
                 </Pressable>
@@ -94,12 +94,12 @@ export default function CalidadDatos({ token, nombre, pendientes, onIr, onSesion
     <MarcoAdmin nombre={nombre} actual="Calidad de datos" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
       <View style={[estilos.cabecera, celular && { flexDirection: "column", alignItems: "flex-start", gap: 12 }]}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo}>Calidad de datos</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Calidad de datos</Text>
           <Text style={estilos.subtitulo}>
             {datos ? `Revisado el ${datos.revisado} · se revisa sola todos los días` : " "}
           </Text>
         </View>
-        <Pressable style={[estilos.boton, revisando && { opacity: 0.6 }]} disabled={revisando} onPress={revisar}>
+        <Pressable accessibilityRole="button" style={[estilos.boton, revisando && { opacity: 0.6 }]} disabled={revisando} onPress={revisar}>
           {revisando ? <ActivityIndicator size="small" color={colores.sobreBordo} /> : <Feather name="refresh-cw" size={16} color={colores.sobreBordo} />}
           <Text style={estilos.textoBoton}>Volver a revisar</Text>
         </Pressable>

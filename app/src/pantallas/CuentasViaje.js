@@ -50,11 +50,11 @@ export default function CuentasViaje({ token, idGrupo, onVolver, onSesionVencida
     <View style={estilos.pantalla}>
       <ScrollView contentContainerStyle={estilos.contenido}>
         <View style={estilos.encabezado}>
-          <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
             <Feather name="chevron-left" size={22} color={colores.texto} />
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Text style={estilos.titulo}>Cuentas del viaje</Text>
+            <Text style={estilos.titulo} accessibilityRole="header">Cuentas del viaje</Text>
             {cuentas && <Text style={estilos.subtitulo}>{cuentas.nombre_grupo}</Text>}
           </View>
         </View>
@@ -71,7 +71,7 @@ export default function CuentasViaje({ token, idGrupo, onVolver, onSesionVencida
           <>
             {cuentas.a_mano && (
               <View style={estilos.aMano}>
-                <Feather name="check-circle" size={20} color="#4f7a55" />
+                <Feather name="check-circle" size={20} color="#3f6646" />
                 <Text style={estilos.textoAMano}>{cuentas.mensaje}</Text>
               </View>
             )}
@@ -117,11 +117,11 @@ export default function CuentasViaje({ token, idGrupo, onVolver, onSesionVencida
                     </View>
                     {p.estado === "Pagado" ? (
                       <View style={estilos.pagado}>
-                        <Feather name="check" size={14} color="#4f7a55" />
+                        <Feather name="check" size={14} color="#3f6646" />
                         <Text style={estilos.textoPagado}>Pagado</Text>
                       </View>
                     ) : p.puedo_marcar ? (
-                      <Pressable style={estilos.botonMarcar} onPress={() => marcar(p)} disabled={marcando !== null}>
+                      <Pressable accessibilityRole="button" style={estilos.botonMarcar} onPress={() => marcar(p)} disabled={marcando !== null}>
                         {marcando === p.id_liquidacion
                           ? <ActivityIndicator size="small" color={colores.sobreBordo} />
                           : <Text style={estilos.textoMarcar}>Marcar pago</Text>}
@@ -139,7 +139,7 @@ export default function CuentasViaje({ token, idGrupo, onVolver, onSesionVencida
 
       {cuentas && cuentas.pendientes > 0 && (
         <View style={estilos.pie}>
-          <Pressable style={estilos.botonWhatsApp} onPress={recordar}>
+          <Pressable accessibilityRole="button" style={estilos.botonWhatsApp} onPress={recordar}>
             <Feather name="message-circle" size={18} color={colores.bordo} />
             <Text style={estilos.textoWhatsApp}>Recordarles por WhatsApp</Text>
           </Pressable>
@@ -160,7 +160,7 @@ const estilos = StyleSheet.create({
   titulo: { fontFamily: fuentes.titulo, fontSize: 20, color: colores.texto },
   subtitulo: { fontFamily: fuentes.normal, fontSize: 12.5, color: colores.textoSuave },
   aMano: { flexDirection: "row", alignItems: "center", gap: 10, padding: 14, borderRadius: 14, backgroundColor: "#dce8d3", marginBottom: 18 },
-  textoAMano: { fontFamily: fuentes.negrita, fontSize: 14.5, color: "#4f7a55" },
+  textoAMano: { fontFamily: fuentes.negrita, fontSize: 14.5, color: "#3f6646" },
   tituloSeccion: { fontFamily: fuentes.titulo, fontSize: 17, color: colores.texto, marginBottom: 10 },
   tarjeta: { backgroundColor: colores.tarjeta, borderRadius: 18, borderWidth: 1, borderColor: colores.borde, paddingHorizontal: 14, marginBottom: 24 },
   fila: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
@@ -170,7 +170,7 @@ const estilos = StyleSheet.create({
   textoAvatar: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.bordo },
   nombre: { fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.texto },
   detalle: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 2 },
-  balance: { fontFamily: fuentes.negrita, fontSize: 15, color: "#4f7a55" },
+  balance: { fontFamily: fuentes.negrita, fontSize: 15, color: "#3f6646" },
   filaEntre: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
   cantidad: { fontFamily: fuentes.normal, fontSize: 12.5, color: colores.textoSuave },
   pago: {
@@ -189,7 +189,7 @@ const estilos = StyleSheet.create({
   botonMarcar: { height: 34, minWidth: 104, paddingHorizontal: 12, borderRadius: 17, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
   textoMarcar: { fontFamily: fuentes.negrita, fontSize: 12.5, color: colores.sobreBordo },
   pagado: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: "#dce8d3" },
-  textoPagado: { fontFamily: fuentes.negrita, fontSize: 12.5, color: "#4f7a55" },
+  textoPagado: { fontFamily: fuentes.negrita, fontSize: 12.5, color: "#3f6646" },
   pendiente: { fontFamily: fuentes.negrita, fontSize: 12.5, color: colores.textoSuave },
   error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: "#f5d9cf" },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },

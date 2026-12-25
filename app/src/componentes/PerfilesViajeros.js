@@ -13,7 +13,7 @@ export default function PerfilesViajeros({ perfiles }) {
     <View style={estilos.tarjeta}>
       <View style={estilos.cabecera}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo}>Perfiles de viajeros</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Perfiles de viajeros</Text>
           <Text style={estilos.detalle}>
             {segmentos.length
               ? `${perfiles.analizados} viajeros agrupados por intereses, presupuesto, ritmo y viajes grupales`

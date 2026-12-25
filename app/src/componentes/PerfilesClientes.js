@@ -10,7 +10,7 @@ export default function PerfilesClientes({ datos }) {
   return (
     <View style={estilos.tarjeta}>
       <View style={estilos.cabecera}>
-        <Text style={estilos.titulo}>Quiénes canjean tus promos</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Quiénes canjean tus promos</Text>
         <View style={estilos.insignia}>
           <Feather name="cpu" size={12} color={colores.bordo} />
           <Text style={estilos.textoInsignia}>Ciencia de datos</Text>

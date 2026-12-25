@@ -40,12 +40,13 @@ function CampoFecha({ etiqueta, valor, maximo, onCambiar }) {
         {Platform.OS === "web"
           ? createElement("input", {
             type: "date",
+            "aria-label": etiqueta,
             value: valor,
             max: maximo,
             onChange: (e) => onCambiar(e.target.value),
             style: { flex: 1, marginLeft: 8, border: "none", outline: "none", background: "transparent", fontSize: 14, color: colores.texto, fontFamily: "inherit" },
           })
-          : <TextInput style={estilos.entrada} value={valor} onChangeText={onCambiar} placeholder="AAAA-MM-DD" />}
+          : <TextInput accessibilityLabel="AAAA-MM-DD" style={estilos.entrada} value={valor} onChangeText={onCambiar} placeholder="AAAA-MM-DD" />}
       </View>
     </View>
   );
@@ -122,18 +123,18 @@ export default function MetricasComercio({ token, nombre, onSesionVencida, onIr 
     <MarcoComercio nombre={nombre} actual="Métricas" onIr={onIr} token={token} onSesionVencida={onSesionVencida}>
       <View style={[estilos.encabezado, celular && { flexDirection: "column", alignItems: "flex-start" }]}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo}>Métricas</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Métricas</Text>
           <Text style={estilos.subtitulo}>{datos ? `${datos.nombre_local} · ${datos.texto_periodo}` : " "}</Text>
         </View>
         <View style={estilos.acciones}>
           <View style={estilos.selector}>
             {PERIODOS.map((p) => (
-              <Pressable key={p.clave} style={[estilos.opcion, activo === p.clave && estilos.opcionActiva]} onPress={() => elegir(p.clave)}>
+              <Pressable accessibilityRole="button" key={p.clave} style={[estilos.opcion, activo === p.clave && estilos.opcionActiva]} onPress={() => elegir(p.clave)}>
                 <Text style={[estilos.textoOpcion, activo === p.clave && estilos.textoOpcionActiva]}>{p.texto}</Text>
               </Pressable>
             ))}
           </View>
-          <Pressable style={[estilos.botonInforme, (!datos || descargando) && { opacity: 0.6 }]} disabled={!datos || descargando} onPress={descargar}>
+          <Pressable accessibilityRole="button" style={[estilos.botonInforme, (!datos || descargando) && { opacity: 0.6 }]} disabled={!datos || descargando} onPress={descargar}>
             {descargando ? <ActivityIndicator size="small" color={colores.sobreBordo} /> : <Feather name="download" size={16} color={colores.sobreBordo} />}
             <Text style={estilos.textoBoton}>Descargar informe</Text>
           </Pressable>
@@ -146,7 +147,7 @@ export default function MetricasComercio({ token, nombre, onSesionVencida, onIr 
         <View style={[estilos.barraRango, celular && { flexDirection: "column", alignItems: "stretch" }]}>
           <CampoFecha etiqueta="Desde" valor={desde} maximo={hasta || haceDias(0)} onCambiar={setDesde} />
           <CampoFecha etiqueta="Hasta" valor={hasta} maximo={haceDias(0)} onCambiar={setHasta} />
-          <Pressable style={estilos.botonAplicar} onPress={aplicarRango}>
+          <Pressable accessibilityRole="button" style={estilos.botonAplicar} onPress={aplicarRango}>
             <Feather name="check" size={16} color={colores.sobreBordo} />
             <Text style={estilos.textoBoton}>Aplicar</Text>
           </Pressable>

@@ -30,7 +30,7 @@ export default function Campanita({ token, onAbrir, onDestino, onSesionVencida, 
 
   return (
     <>
-      <Pressable style={[estilos.boton, estilo]} onPress={() => (onAbrir ? onAbrir() : setAbierta(true))} accessibilityLabel="Notificaciones">
+      <Pressable accessibilityRole="button" style={[estilos.boton, estilo]} onPress={() => (onAbrir ? onAbrir() : setAbierta(true))} accessibilityLabel="Notificaciones">
         <Feather name="bell" size={20} color={colores.texto} />
         {cantidad > 0 && (
           <View style={estilos.globo}>
@@ -41,11 +41,11 @@ export default function Campanita({ token, onAbrir, onDestino, onSesionVencida, 
 
       {!onAbrir && abierta && (
         <Modal transparent animationType="fade" visible onRequestClose={() => setAbierta(false)}>
-          <Pressable style={estilos.fondo} onPress={() => { setAbierta(false); actualizar(); }} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondo} onPress={() => { setAbierta(false); actualizar(); }} />
           <View style={estilos.panel}>
             <View style={estilos.encabezado}>
-              <Text style={estilos.titulo}>Notificaciones</Text>
-              <Pressable onPress={() => { setAbierta(false); actualizar(); }} hitSlop={10}>
+              <Text style={estilos.titulo} accessibilityRole="header">Notificaciones</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={() => { setAbierta(false); actualizar(); }} hitSlop={10}>
                 <Feather name="x" size={20} color={colores.textoSuave} />
               </Pressable>
             </View>

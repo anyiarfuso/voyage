@@ -29,7 +29,7 @@ export default function MarcoComercio({ nombre, actual, children, onIr, token, o
   }
   return (
     <View style={[estilos.marco, menuArriba && { flexDirection: "column" }]}>
-      {menuArriba && menuAbierto && <Pressable style={estilos.fondoMenu} onPress={() => setMenuAbierto(false)} />}
+      {menuArriba && menuAbierto && <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondoMenu} onPress={() => setMenuAbierto(false)} />}
       {(!menuArriba || menuAbierto) && (
       <View style={[estilos.menu, menuArriba && estilos.menuArriba]}>
         {!menuArriba && <Text style={estilos.voyage}>Voyage</Text>}
@@ -39,7 +39,7 @@ export default function MarcoComercio({ nombre, actual, children, onIr, token, o
           {MENU.map((item) => {
             const activo = item.titulo === actual;
             return (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={item.titulo}
                 style={[estilos.item, activo && estilos.itemActivo]}
                 onPress={() => {
@@ -68,7 +68,7 @@ export default function MarcoComercio({ nombre, actual, children, onIr, token, o
       <View style={estilos.principal}>
         <View style={[estilos.barra, menuArriba && estilos.barraArriba]}>
           {menuArriba && (
-            <Pressable style={estilos.marcaArriba} onPress={() => setMenuAbierto(!menuAbierto)}>
+            <Pressable accessibilityRole="button" style={estilos.marcaArriba} onPress={() => setMenuAbierto(!menuAbierto)}>
               <Feather name={menuAbierto ? "x" : "menu"} size={22} color={colores.bordo} />
               <Text style={estilos.voyageArriba}>Voyage</Text>
             </Pressable>

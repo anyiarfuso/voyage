@@ -51,7 +51,7 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
 
   return (
     <MarcoAdmin nombre={nombre} actual="Solicitudes" pendientes={datos?.pendientes || 0} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
-      <Text style={estilos.titulo}>Solicitudes</Text>
+      <Text style={estilos.titulo} accessibilityRole="header">Solicitudes</Text>
       <Text style={estilos.subtitulo}>Altas de comercios aliados y locales que no figuran en el mapa</Text>
 
       <View style={estilos.pestanas}>
@@ -60,7 +60,7 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
             Altas comerciales{datos ? ` (${datos.pendientes})` : ""}
           </Text>
         </View>
-        <Pressable
+        <Pressable accessibilityRole="button"
           style={estilos.pestana}
           onPress={() => avisarInfo("Locales para el mapa", "Gestionar las solicitudes de locales es otro caso de uso (CUU24) y todavía no está programado.")}
         >
@@ -73,7 +73,7 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
           {FILTROS.map((filtro) => {
             const activo = filtro.estado === estado;
             return (
-              <Pressable key={filtro.estado} style={[estilos.chip, activo && estilos.chipActivo]} onPress={() => setEstado(filtro.estado)}>
+              <Pressable accessibilityRole="button" key={filtro.estado} style={[estilos.chip, activo && estilos.chipActivo]} onPress={() => setEstado(filtro.estado)}>
                 <Text style={[estilos.textoChip, activo && estilos.textoChipActivo]}>{filtro.titulo}</Text>
               </Pressable>
             );
@@ -81,7 +81,7 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
         </View>
         <View style={estilos.buscador}>
           <Feather name="search" size={16} color={colores.textoSuave} />
-          <TextInput
+          <TextInput accessibilityLabel="Buscar por razón social o CUIT"
             style={estilos.entrada}
             value={texto}
             onChangeText={setTexto}
@@ -121,7 +121,7 @@ export default function SolicitudesAlta({ token, nombre, onPendientes, onRevisar
         )}
 
         {datos && datos.solicitudes.map((s) => (
-          <Pressable key={s.cuit} style={estilos.fila} onPress={() => onRevisar(s.cuit)}>
+          <Pressable accessibilityRole="button" key={s.cuit} style={estilos.fila} onPress={() => onRevisar(s.cuit)}>
             <View style={[estilos.colComercio, estilos.celdaComercio]}>
               <View style={estilos.iconoComercio}>
                 <Feather name="shopping-bag" size={16} color={colores.bordo} />

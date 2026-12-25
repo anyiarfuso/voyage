@@ -100,12 +100,12 @@ export default function BuscarLocal({ token, nombre, onContinuar, onSesionVencid
       <BarraComercio nombre={nombre} paso={1} />
       <View style={estilos.cuerpo}>
         <View style={estilos.columna}>
-          <Text style={estilos.titulo}>Buscá tu local</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Buscá tu local</Text>
           <Text style={estilos.subtitulo}>Así los viajeros lo encuentran en sus itinerarios.</Text>
 
           <View style={estilos.campo}>
             <Feather name="search" size={18} color={colores.textoSuave} />
-            <TextInput
+            <TextInput accessibilityLabel="Nombre de tu local"
               style={estilos.entrada}
               value={texto}
               onChangeText={(valor) => {
@@ -124,7 +124,7 @@ export default function BuscarLocal({ token, nombre, onContinuar, onSesionVencid
             const seleccionado = elegido?.id_poi === local.id_poi;
             const detalle = [local.direccion_fisica, local.nombre_categoria].filter(Boolean).join(" · ");
             return (
-              <Pressable
+              <Pressable accessibilityRole="button"
                 key={local.id_poi}
                 style={[estilos.resultado, seleccionado && estilos.resultadoElegido]}
                 onPress={() => elegir(local)}
@@ -144,7 +144,7 @@ export default function BuscarLocal({ token, nombre, onContinuar, onSesionVencid
             <Text style={estilos.sinResultados}>No encontramos locales con ese nombre.</Text>
           )}
 
-          <Pressable
+          <Pressable accessibilityRole="button"
             style={estilos.contactanos}
             onPress={() => avisarInfo("¿No aparece tu local?", "Solicitar el alta de un local es otro caso de uso (CUU16) y todavía no está programado.")}
           >
@@ -165,7 +165,7 @@ export default function BuscarLocal({ token, nombre, onContinuar, onSesionVencid
 
           <View style={estilos.espacio} />
 
-          <Pressable style={[estilos.botonPrimario, cargando && { opacity: 0.7 }]} onPress={continuar} disabled={cargando}>
+          <Pressable accessibilityRole="button" style={[estilos.botonPrimario, cargando && { opacity: 0.7 }]} onPress={continuar} disabled={cargando}>
             {cargando ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoPrimario}>Continuar</Text>}
           </Pressable>
         </View>

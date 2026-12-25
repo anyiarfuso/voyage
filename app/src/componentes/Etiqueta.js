@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { colores, fuentes } from "../tema";
 
 const TONOS = {
-  verde: { fondo: "#dce8d3", texto: "#4f7a55" },
+  verde: { fondo: "#dce8d3", texto: "#3f6646" },
   rojo: { fondo: "#f5d9cf", texto: colores.error },
   amarillo: { fondo: "#f3e3b5", texto: "#7a5a12" },
   gris: { fondo: colores.segmento, texto: colores.textoSuave },

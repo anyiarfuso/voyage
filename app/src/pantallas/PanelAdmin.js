@@ -18,7 +18,7 @@ const PERIODOS = [
   { clave: "mes", texto: "Mes" },
   { clave: "rango", texto: "Personalizado" },
 ];
-const MOSTAZA = "#c98a1b";
+const MOSTAZA = colores.mostaza;
 const SERIES = [
   { clave: "suscripciones", texto: "Suscripciones", color: colores.bordo },
   { clave: "comercios", texto: "Comercios", color: MOSTAZA },
@@ -51,12 +51,13 @@ function CampoFecha({ etiqueta, valor, maximo, onCambiar }) {
         {Platform.OS === "web"
           ? createElement("input", {
             type: "date",
+            "aria-label": etiqueta,
             value: valor,
             max: maximo,
             onChange: (e) => onCambiar(e.target.value),
             style: { flex: 1, marginLeft: 8, border: "none", outline: "none", background: "transparent", fontSize: 14, color: colores.texto, fontFamily: "inherit" },
           })
-          : <TextInput style={estilos.entrada} value={valor} onChangeText={onCambiar} placeholder="AAAA-MM-DD" />}
+          : <TextInput accessibilityLabel="AAAA-MM-DD" style={estilos.entrada} value={valor} onChangeText={onCambiar} placeholder="AAAA-MM-DD" />}
       </View>
     </View>
   );
@@ -193,18 +194,18 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
     <MarcoAdmin nombre={nombre} actual="Panel" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
       <View style={[estilos.cabecera, celular && { flexDirection: "column", alignItems: "flex-start", gap: 12 }]}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo}>Panel general</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Panel general</Text>
           <Text style={estilos.subtitulo}>{datos ? datos.texto_periodo : " "}</Text>
         </View>
         <View style={estilos.acciones}>
           <View style={estilos.selector}>
             {PERIODOS.map((p) => (
-              <Pressable key={p.clave} style={[estilos.opcion, activo === p.clave && estilos.opcionActiva]} onPress={() => elegir(p.clave)}>
+              <Pressable accessibilityRole="button" key={p.clave} style={[estilos.opcion, activo === p.clave && estilos.opcionActiva]} onPress={() => elegir(p.clave)}>
                 <Text style={[estilos.textoOpcion, activo === p.clave && estilos.textoOpcionActiva]}>{p.texto}</Text>
               </Pressable>
             ))}
           </View>
-          <Pressable style={[estilos.botonInforme, (!datos || descargando) && { opacity: 0.6 }]} disabled={!datos || descargando} onPress={descargar}>
+          <Pressable accessibilityRole="button" style={[estilos.botonInforme, (!datos || descargando) && { opacity: 0.6 }]} disabled={!datos || descargando} onPress={descargar}>
             {descargando ? <ActivityIndicator size="small" color={colores.sobreBordo} /> : <Feather name="download" size={16} color={colores.sobreBordo} />}
             <Text style={estilos.textoBotonInforme}>Descargar informe</Text>
           </Pressable>
@@ -217,7 +218,7 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
         <View style={[estilos.barraRango, celular && { flexDirection: "column", alignItems: "stretch" }]}>
           <CampoFecha etiqueta="Desde" valor={desde} maximo={hasta || haceDias(0)} onCambiar={setDesde} />
           <CampoFecha etiqueta="Hasta" valor={hasta} maximo={haceDias(0)} onCambiar={setHasta} />
-          <Pressable style={estilos.botonAplicar} onPress={aplicarRango}>
+          <Pressable accessibilityRole="button" style={estilos.botonAplicar} onPress={aplicarRango}>
             <Feather name="check" size={16} color={colores.sobreBordo} />
             <Text style={estilos.textoBotonInforme}>Aplicar</Text>
           </Pressable>
@@ -286,7 +287,7 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
 
             <Tarjeta titulo="Para revisar" estilo={{ flex: 1 }}>
               {datos.para_revisar.map((f, i) => (
-                <Pressable key={`${f.tipo}-${i}`} style={estilos.revisar} onPress={() => revisar(f)}>
+                <Pressable accessibilityRole="button" key={`${f.tipo}-${i}`} style={estilos.revisar} onPress={() => revisar(f)}>
                   <View style={{ flex: 1 }}>
                     <View style={estilos.filaAlerta}>
                       {f.tipo === "anomalia" && <Feather name="alert-triangle" size={14} color={MOSTAZA} />}
@@ -295,7 +296,7 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
                     <Text style={estilos.detalle} numberOfLines={f.tipo === "anomalia" ? 2 : 1}>{f.detalle}</Text>
                   </View>
                   <View style={[estilos.cantidad, !f.cantidad && estilos.cantidadCero, f.tipo === "anomalia" && { backgroundColor: MOSTAZA }]}>
-                    <Text style={[estilos.textoCantidad, !f.cantidad && { color: colores.textoSuave }]}>{f.cantidad}</Text>
+                    <Text style={[estilos.textoCantidad, !f.cantidad && { color: colores.textoSuave }, f.tipo === "anomalia" && { color: "#ffffff" }]}>{f.cantidad}</Text>
                   </View>
                   <Feather name="chevron-right" size={18} color={colores.textoSuave} />
                 </Pressable>

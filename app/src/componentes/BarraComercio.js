@@ -38,7 +38,7 @@ export default function BarraComercio({ nombre, paso }) {
                     <Text style={[estilos.numero, actual && estilos.numeroActivo]}>{numero}</Text>
                   )}
                 </View>
-                <Text style={[estilos.tituloPaso, (hecho || actual) && estilos.tituloPasoActivo]}>{titulo}</Text>
+                <Text style={[estilos.tituloPaso, (hecho || actual) && estilos.tituloPasoActivo]} accessibilityRole="header">{titulo}</Text>
               </View>
             </View>
           );

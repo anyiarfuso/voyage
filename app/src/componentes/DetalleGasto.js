@@ -53,7 +53,7 @@ export default function DetalleGasto({ idGrupo, idGasto, token, onCerrar, onAnul
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={onCerrar}>
-      <Pressable style={estilos.fondo} onPress={onCerrar} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondo} onPress={onCerrar} />
       <View style={estilos.hoja}>
         <View style={estilos.manija} />
         {!detalle && !error && <ActivityIndicator style={{ margin: 24 }} color={colores.bordo} />}
@@ -62,7 +62,7 @@ export default function DetalleGasto({ idGrupo, idGasto, token, onCerrar, onAnul
           <ScrollView>
             <View style={estilos.encabezado}>
               <View style={{ flex: 1 }}>
-                <Text style={[estilos.titulo, detalle.estado === "Anulado" && estilos.tachado]}>{detalle.descripcion}</Text>
+                <Text style={[estilos.titulo, detalle.estado === "Anulado" && estilos.tachado]} accessibilityRole="header">{detalle.descripcion}</Text>
                 <Text style={estilos.subtitulo}>{detalle.categoria} · {fecha(detalle.fecha)} · pagó {detalle.pagador.split(" ")[0]}</Text>
               </View>
               <Text style={[estilos.monto, detalle.estado === "Anulado" && estilos.tachado]}>{pesos(detalle.monto)}</Text>
@@ -86,7 +86,7 @@ export default function DetalleGasto({ idGrupo, idGasto, token, onCerrar, onAnul
             </View>
 
             {detalle.puede_anular && !confirmando && (
-              <Pressable style={estilos.botonAnular} onPress={() => setConfirmando(true)}>
+              <Pressable accessibilityRole="button" style={estilos.botonAnular} onPress={() => setConfirmando(true)}>
                 <Feather name="x-circle" size={18} color={colores.error} />
                 <Text style={estilos.textoAnular}>Anular gasto</Text>
               </Pressable>
@@ -97,10 +97,10 @@ export default function DetalleGasto({ idGrupo, idGasto, token, onCerrar, onAnul
                   El gasto va a quedar tachado y deja de contar para los saldos y para "quién le debe a quién". No se puede deshacer.
                 </Text>
                 <View style={estilos.filaBotones}>
-                  <Pressable style={estilos.botonCancelar} onPress={() => setConfirmando(false)} disabled={anulando}>
+                  <Pressable accessibilityRole="button" style={estilos.botonCancelar} onPress={() => setConfirmando(false)} disabled={anulando}>
                     <Text style={estilos.textoCancelar}>Cancelar</Text>
                   </Pressable>
-                  <Pressable style={[estilos.botonConfirmar, anulando && { opacity: 0.7 }]} onPress={anular} disabled={anulando}>
+                  <Pressable accessibilityRole="button" style={[estilos.botonConfirmar, anulando && { opacity: 0.7 }]} onPress={anular} disabled={anulando}>
                     {anulando ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoConfirmarBoton}>Sí, anular</Text>}
                   </Pressable>
                 </View>

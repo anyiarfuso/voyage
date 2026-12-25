@@ -14,7 +14,7 @@ function Segmentos({ opciones, valor, onCambiar, chico }) {
   return (
     <View style={[estilos.segmentos, chico && { flex: 1 }]}>
       {opciones.map((o) => (
-        <Pressable
+        <Pressable accessibilityRole="button"
           key={o}
           onPress={() => onCambiar(o)}
           style={[estilos.segmento, valor === o && estilos.segmentoActivo]}
@@ -113,7 +113,7 @@ export default function Preferencias({ token, onListo, onVolver }) {
   return (
     <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
       <View style={estilos.encabezado}>
-        <Pressable style={estilos.botonRedondo} onPress={onVolver}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" style={estilos.botonRedondo} onPress={onVolver}>
           <Feather name="chevron-left" size={22} color={colores.texto} />
         </Pressable>
         <View>
@@ -128,7 +128,7 @@ export default function Preferencias({ token, onListo, onVolver }) {
         {categorias.map((c) => {
           const activa = Boolean(niveles[c.id_categoria]);
           return (
-            <Pressable
+            <Pressable accessibilityRole="button"
               key={c.id_categoria}
               onPress={() => tocarCategoria(c.id_categoria)}
               style={[estilos.chip, activa && estilos.chipActivo]}
@@ -165,7 +165,7 @@ export default function Preferencias({ token, onListo, onVolver }) {
         <View style={{ width: 90 }}>
           <Text style={estilos.etiqueta}>Edad</Text>
           <View style={estilos.campo}>
-            <TextInput
+            <TextInput accessibilityLabel="Edad"
               style={estilos.entrada}
               value={edad}
               onChangeText={(t) => setEdad(t.replace(/[^0-9]/g, ""))}
@@ -187,7 +187,7 @@ export default function Preferencias({ token, onListo, onVolver }) {
         </View>
       )}
 
-      <Pressable style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={guardar} disabled={guardando}>
+      <Pressable accessibilityRole="button" style={[estilos.botonPrimario, guardando && { opacity: 0.7 }]} onPress={guardar} disabled={guardando}>
         {guardando ? (
           <ActivityIndicator color={colores.sobreBordo} />
         ) : (
@@ -195,7 +195,7 @@ export default function Preferencias({ token, onListo, onVolver }) {
         )}
       </Pressable>
 
-      <Pressable style={estilos.omitir} onPress={onListo}>
+      <Pressable accessibilityRole="button" style={estilos.omitir} onPress={onListo}>
         <Text style={estilos.textoOmitir}>Omitir por ahora</Text>
       </Pressable>
     </ScrollView>

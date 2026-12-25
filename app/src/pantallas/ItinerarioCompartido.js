@@ -28,7 +28,7 @@ export default function ItinerarioCompartido({ codigo, costos, promociones, onIn
         <Feather name="link-2" size={36} color={colores.textoSuave} />
         <Text style={estilos.tituloError}>No pudimos abrir el itinerario</Text>
         <Text style={estilos.textoError}>{error}</Text>
-        <Pressable style={[estilos.botonPrimario, { alignSelf: "stretch", marginTop: 24 }]} onPress={onIngresar}>
+        <Pressable accessibilityRole="button" style={[estilos.botonPrimario, { alignSelf: "stretch", marginTop: 24 }]} onPress={onIngresar}>
           <Text style={estilos.textoBotonPrimario}>Ir a Voyage</Text>
         </Pressable>
       </View>
@@ -45,7 +45,7 @@ export default function ItinerarioCompartido({ codigo, costos, promociones, onIn
       <ScrollView contentContainerStyle={estilos.contenido}>
         <View style={estilos.encabezado}>
           <View style={{ flex: 1 }}>
-            <Text style={estilos.titulo}>{datos.nombre_grupo || datos.ciudad}</Text>
+            <Text style={estilos.titulo} accessibilityRole="header">{datos.nombre_grupo || datos.ciudad}</Text>
             <Text style={estilos.subtitulo}>{datos.ciudad} · {rangoCorto(datos.fecha_inicio, datos.fecha_fin)} · {datos.tipo}</Text>
           </View>
           <View style={estilos.soloLectura}>
@@ -66,7 +66,7 @@ export default function ItinerarioCompartido({ codigo, costos, promociones, onIn
           {datos.dias.map((d, i) => {
             const activo = i === indiceDia;
             return (
-              <Pressable key={d.fecha} onPress={() => setIndiceDia(i)} style={[estilos.pestana, datos.dias.length <= 3 && { flex: 1 }, activo && estilos.pestanaActiva]}>
+              <Pressable accessibilityRole="button" key={d.fecha} onPress={() => setIndiceDia(i)} style={[estilos.pestana, datos.dias.length <= 3 && { flex: 1 }, activo && estilos.pestanaActiva]}>
                 <Text style={[estilos.textoPestana, activo && { color: colores.sobreBordo }]}>Día {d.dia}</Text>
                 <Text style={[estilos.fechaPestana, activo && { color: "#d8c3aa" }]}>{diaCorto(d.fecha)}</Text>
               </Pressable>
@@ -111,7 +111,7 @@ export default function ItinerarioCompartido({ codigo, costos, promociones, onIn
 
       <View style={estilos.pie}>
         <Text style={estilos.textoPie}>¿Querés armar tu propio viaje?</Text>
-        <Pressable style={estilos.botonPrimario} onPress={onIngresar}>
+        <Pressable accessibilityRole="button" style={estilos.botonPrimario} onPress={onIngresar}>
           <Text style={estilos.textoBotonPrimario}>Planificá con Voyage</Text>
         </Pressable>
       </View>

@@ -41,12 +41,12 @@ export default function DetallePromocionComercio({ idPromocion, token, onCerrar,
 
   return (
     <Modal transparent animationType="fade" visible onRequestClose={onCerrar}>
-      <Pressable style={estilos.fondo} onPress={onCerrar} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondo} onPress={onCerrar} />
       <View style={estilos.contenedor} pointerEvents="box-none">
         <View style={estilos.tarjeta}>
           <View style={estilos.encabezado}>
-            <Text style={estilos.titulo}>Detalle de la promoción</Text>
-            <Pressable onPress={onCerrar} hitSlop={10}>
+            <Text style={estilos.titulo} accessibilityRole="header">Detalle de la promoción</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={onCerrar} hitSlop={10}>
               <Feather name="x" size={22} color={colores.textoSuave} />
             </Pressable>
           </View>

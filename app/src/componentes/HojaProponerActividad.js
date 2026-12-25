@@ -129,11 +129,11 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
 
   return (
     <Modal transparent animationType="slide" visible onRequestClose={cerrar}>
-      <Pressable style={estilos.fondo} onPress={cerrar} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondo} onPress={cerrar} />
       <View style={estilos.hoja}>
         <View style={estilos.manija} />
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <Text style={estilos.titulo}>Proponer actividad</Text>
+          <Text style={estilos.titulo} accessibilityRole="header">Proponer actividad</Text>
           <Text style={estilos.subtitulo}>Día {dia.dia}</Text>
 
           <Text style={estilos.etiqueta}>Lugar</Text>
@@ -144,7 +144,7 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
                 <Text style={estilos.nombre}>{elegido.nombre}</Text>
                 <Text style={estilos.detalle}>{[elegido.categoria, `${elegido.duracion} min`, elegido.horario].filter(Boolean).join(" · ")}</Text>
               </View>
-              <Pressable onPress={() => { setElegido(null); setConflicto(null); }} hitSlop={10}>
+              <Pressable accessibilityRole="button" onPress={() => { setElegido(null); setConflicto(null); }} hitSlop={10}>
                 <Text style={estilos.enlace}>Cambiar</Text>
               </Pressable>
             </View>
@@ -152,7 +152,7 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
             <>
               <View style={estilos.campo}>
                 <Feather name="search" size={18} color={colores.textoSuave} />
-                <TextInput
+                <TextInput accessibilityLabel="Buscar un lugar de la ciudad"
                   style={estilos.entrada}
                   value={texto}
                   onChangeText={setTexto}
@@ -166,7 +166,7 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
                 {lugares === null && <ActivityIndicator style={{ margin: 16 }} color={colores.bordo} />}
                 {lugares?.length === 0 && <Text style={estilos.vacio}>No encontramos lugares para proponer.</Text>}
                 {lugares?.slice(0, 6).map((l) => (
-                  <Pressable key={l.id_poi} style={estilos.lugar} onPress={() => { setElegido(l); setError(null); }}>
+                  <Pressable accessibilityRole="button" key={l.id_poi} style={estilos.lugar} onPress={() => { setElegido(l); setError(null); }}>
                     <Feather name="map-pin" size={16} color={colores.textoSuave} />
                     <View style={{ flex: 1 }}>
                       <Text style={estilos.nombre}>{l.nombre}</Text>
@@ -183,7 +183,7 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
               <Text style={estilos.etiqueta}>Horario</Text>
               <View style={estilos.campo}>
                 <Feather name="clock" size={18} color={colores.textoSuave} />
-                <TextInput
+                <TextInput accessibilityLabel="Horario"
                   style={estilos.entrada}
                   value={hora}
                   onChangeText={(v) => { setHora(mascaraHora(v)); setError(null); }}
@@ -208,7 +208,7 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
                       <Text style={estilos.etiqueta}>Horarios alternativos disponibles</Text>
                       <View style={estilos.alternativas}>
                         {conflicto.opciones.map((opcion) => (
-                          <Pressable key={opcion} style={[estilos.alternativa, hora === opcion && estilos.alternativaActiva]} onPress={() => setHora(opcion)}>
+                          <Pressable accessibilityRole="button" key={opcion} style={[estilos.alternativa, hora === opcion && estilos.alternativaActiva]} onPress={() => setHora(opcion)}>
                             <Text style={[estilos.textoAlternativa, hora === opcion && estilos.textoAlternativaActiva]}>{opcion}</Text>
                           </Pressable>
                         ))}
@@ -222,7 +222,7 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
               <View style={estilos.filaCierre}>
                 <View style={[estilos.campo, { flex: 1.4 }]}>
                   <Feather name="calendar" size={18} color={colores.textoSuave} />
-                  <TextInput
+                  <TextInput accessibilityLabel="Cierre de la votación"
                     style={estilos.entrada}
                     value={fechaCierre}
                     onChangeText={(v) => { setFechaCierre(mascaraFecha(v)); setError(null); }}
@@ -233,7 +233,7 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
                   />
                 </View>
                 <View style={[estilos.campo, { flex: 1 }]}>
-                  <TextInput
+                  <TextInput accessibilityLabel="HH:MM"
                     style={estilos.entrada}
                     value={horaCierre}
                     onChangeText={(v) => { setHoraCierre(mascaraHora(v)); setError(null); }}
@@ -247,7 +247,7 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
               <Text style={estilos.ayuda}>Tiene que ser antes del día de la actividad.</Text>
 
               <Text style={estilos.etiqueta}>Comentario (opcional)</Text>
-              <TextInput
+              <TextInput accessibilityLabel="Comentario (opcional)"
                 style={[estilos.campo, estilos.entradaComentario]}
                 value={comentario}
                 onChangeText={setComentario}
@@ -268,7 +268,7 @@ export default function HojaProponerActividad({ visible, dia, idItinerario, toke
 
           {!!error && <Text style={estilos.error}>{error}</Text>}
 
-          <Pressable style={[estilos.boton, guardando && { opacity: 0.7 }]} onPress={proponer} disabled={guardando}>
+          <Pressable accessibilityRole="button" style={[estilos.boton, guardando && { opacity: 0.7 }]} onPress={proponer} disabled={guardando}>
             {guardando ? <ActivityIndicator color={colores.sobreBordo} /> : <Text style={estilos.textoBoton}>Proponer al grupo</Text>}
           </Pressable>
         </ScrollView>

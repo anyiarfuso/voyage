@@ -17,7 +17,7 @@ export default function TendenciaCanjes({ datos }) {
   return (
     <View style={estilos.tarjeta}>
       <View style={estilos.cabecera}>
-        <Text style={estilos.titulo}>Tendencia de canjes</Text>
+        <Text style={estilos.titulo} accessibilityRole="header">Tendencia de canjes</Text>
         <View style={estilos.insignia}>
           <Feather name="cpu" size={12} color={colores.bordo} />
           <Text style={estilos.textoInsignia}>Ciencia de datos</Text>
@@ -31,7 +31,7 @@ export default function TendenciaCanjes({ datos }) {
               <Text style={estilos.ayuda}>Canjes esperados para {proy.mes_largo}</Text>
               <View style={estilos.filaValor}>
                 <Text style={estilos.valor}>{proy.valor}</Text>
-                <Text style={[estilos.tendencia, { color: proy.tendencia >= 0 ? "#4f7a55" : colores.error }]}>
+                <Text style={[estilos.tendencia, { color: proy.tendencia >= 0 ? "#3f6646" : colores.error }]}>
                   <Feather name={proy.tendencia >= 0 ? "trending-up" : "trending-down"} size={14} /> {proy.tendencia > 0 ? "+" : ""}{proy.tendencia}% por mes
                 </Text>
               </View>
@@ -85,7 +85,7 @@ const estilos = StyleSheet.create({
   columna: { flex: 1, alignItems: "center", justifyContent: "flex-end" },
   numero: { fontFamily: fuentes.negrita, fontSize: 11.5, color: colores.texto, marginBottom: 4 },
   contenedor: { width: "50%", maxWidth: 34, justifyContent: "flex-end" },
-  barra: { width: "100%", borderTopLeftRadius: 6, borderTopRightRadius: 6, backgroundColor: "#c98a1b" },
+  barra: { width: "100%", borderTopLeftRadius: 6, borderTopRightRadius: 6, backgroundColor: colores.mostaza },
   marco: { position: "absolute", left: -3, right: -3, bottom: 0, borderWidth: 1.5, borderStyle: "dashed", borderColor: colores.bordo, borderTopLeftRadius: 8, borderTopRightRadius: 8 },
   mes: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 6 },
   nota: { fontFamily: fuentes.normal, fontSize: 11.5, color: colores.textoSuave, marginTop: 10 },
