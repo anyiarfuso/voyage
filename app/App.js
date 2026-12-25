@@ -42,6 +42,7 @@ import GastosGrupo from "./src/pantallas/GastosGrupo";
 import AgregarGasto from "./src/pantallas/AgregarGasto";
 import CuentasViaje from "./src/pantallas/CuentasViaje";
 import ClimaViaje from "./src/pantallas/ClimaViaje";
+import PantallaError from "./src/componentes/PantallaError";
 
 import { confirmarPropuesta, generarPropuesta, generarPropuestaGrupal, misViajes, noFuiYo, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
@@ -314,7 +315,10 @@ export default function App() {
       </View>
     );
   }
-
+  function irAlInicio() {
+      const inicio = { planificacion: "misViajes", preferencias: "nuevo", registrar_comercio: "comercioLocal", validacion_codigos: "comercioPanel", panel_administracion: "adminPanel" };
+      setPantalla(sesion ? inicio[sesion.pantalla] || "login" : "login");
+    }
   const fondo = pantalla === "generando" ? colores.bordo : colores.fondo;
   const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "comercioMetricas","adminPanel", "adminSolicitudes", "adminDetalle"].includes(pantalla);
   const acceso = ["login", "registro", "recuperar", "nuevaContrasenia"].includes(pantalla);
@@ -327,6 +331,7 @@ export default function App() {
         <StatusBar style={pantalla === "generando" ? "light" : "dark"} />
         {conPanel && <PanelBienvenida />}
         <View style={[{ flex: 1, width: "100%", maxWidth: escritorio ? "100%" : 480, alignSelf: "center", backgroundColor: fondo }, conPanel && { maxHeight: 760, marginHorizontal: "auto" }, tarjeta && { maxHeight: 780, marginVertical: "auto", borderRadius: 24, borderWidth: 1, borderColor: colores.borde, overflow: "hidden", shadowColor: "#3c1e14", shadowOpacity: 0.12, shadowRadius: 30, shadowOffset: { width: 0, height: 12 } }]}>
+                <PantallaError clave={pantalla} onInicio={irAlInicio}>
                 {pantalla === "login" && (
           <IniciarSesion
             onIngresar={alIniciarSesion}
@@ -637,9 +642,8 @@ export default function App() {
             onIr={irAdmin}
           />
         )}
-
+          </PantallaError>
         </View>
-
         <Aviso />
       </SafeAreaView>
     </SafeAreaProvider>
