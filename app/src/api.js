@@ -1030,3 +1030,16 @@ export async function informeComercio(filtro, token) {
   }
   return await respuesta.blob();
 }
+
+export async function mapaAdmin(filtro, token) {
+  const consulta = new URLSearchParams({ periodo: filtro.periodo });
+  if (filtro.ciudad) consulta.set("ciudad", filtro.ciudad);
+  const respuesta = await pedir(`${API_URL}/admin/mapa?${consulta}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}

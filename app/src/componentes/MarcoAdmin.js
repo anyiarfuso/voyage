@@ -11,6 +11,7 @@ import Campanita from "./Campanita";
 const MENU = [
   { titulo: "Panel", icono: "grid" },
   { titulo: "Solicitudes", icono: "inbox" },
+  { titulo: "Mapa de actividad", icono: "map" },
   { titulo: "Comercios", icono: "shopping-bag" },
   { titulo: "Publicidad", icono: "volume-2" },
   { titulo: "Precios de planes", icono: "dollar-sign" },
@@ -22,7 +23,7 @@ function noProgramado(nombre) {
   avisarInfo(nombre, "Es otro caso de uso y todavía no está programado.");
 }
 
-const NAVEGABLES = ["Panel", "Solicitudes"];
+const NAVEGABLES = ["Panel", "Solicitudes", "Mapa de actividad"];
 
 function abrirDestino(destino, onIr) {
   if (destino === "admin:panel" && onIr) {
