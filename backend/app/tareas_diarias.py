@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from app.controladores.controlador_avisos_automaticos import ControladorAvisosAutomaticos
 from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO
 from app.controladores.controlador_registrar_voto import ControladorRegistrarVoto
+from app.controladores.controlador_calidad import ControladorCalidad
 from app.persistencia.tareas_dao import TareasDao
 
 CADA_CUANTO = timedelta(hours=1)
@@ -12,6 +13,7 @@ registro = logging.getLogger("voyage.tareas")
 votaciones = ControladorRegistrarVoto()
 tareas_dao = TareasDao()
 avisos = ControladorAvisosAutomaticos()
+calidad = ControladorCalidad()
 
 
 def ejecutar_tareas(ahora=None):
@@ -21,6 +23,7 @@ def ejecutar_tareas(ahora=None):
     resultado.update(tareas_dao.actualizar_promociones(ahora.date()))
     resultado.update(tareas_dao.expirar_canjes(ahora - VALIDEZ_CODIGO))
     resultado.update(avisos.ejecutar(ahora))
+    resultado.update(calidad.avisar(ahora))
     return resultado
 
 

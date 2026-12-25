@@ -44,6 +44,7 @@ import CuentasViaje from "./src/pantallas/CuentasViaje";
 import ClimaViaje from "./src/pantallas/ClimaViaje";
 import PantallaError from "./src/componentes/PantallaError";
 import MapaActividad from "./src/pantallas/MapaActividad";
+import CalidadDatos from "./src/pantallas/CalidadDatos";
 
 import { confirmarPropuesta, generarPropuesta, generarPropuestaGrupal, misViajes, noFuiYo, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
@@ -226,7 +227,7 @@ export default function App() {
     }
   }
   function irAdmin(destino) {
-    setPantalla({ Panel: "adminPanel", Solicitudes: "adminSolicitudes", "Mapa de actividad": "adminMapa" }[destino]);
+    setPantalla({ Panel: "adminPanel", Solicitudes: "adminSolicitudes", "Mapa de actividad": "adminMapa", "Calidad de datos": "adminCalidad" }[destino]);
   }
 
   async function abrirInvitacion() {
@@ -321,7 +322,7 @@ export default function App() {
       setPantalla(sesion ? inicio[sesion.pantalla] || "login" : "login");
     }
   const fondo = pantalla === "generando" ? colores.bordo : colores.fondo;
-  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "comercioMetricas","adminPanel", "adminSolicitudes", "adminDetalle", "adminMapa"].includes(pantalla);
+  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "comercioMetricas","adminPanel", "adminSolicitudes", "adminDetalle", "adminMapa", "adminCalidad"].includes(pantalla);
   const acceso = ["login", "registro", "recuperar", "nuevaContrasenia"].includes(pantalla);
   const conPanel = acceso && ancho >= 768;
   const tarjeta = acceso && ancho >= 600 && !conPanel;
@@ -623,6 +624,16 @@ export default function App() {
 
         {pantalla === "adminMapa" && (
           <MapaActividad
+            token={sesion.token_sesion}
+            nombre={nombreUsuario}
+            pendientes={pendientesAdmin}
+            onIr={irAdmin}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+
+        {pantalla === "adminCalidad" && (
+          <CalidadDatos
             token={sesion.token_sesion}
             nombre={nombreUsuario}
             pendientes={pendientesAdmin}

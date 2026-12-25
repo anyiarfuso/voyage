@@ -12,6 +12,7 @@ const MENU = [
   { titulo: "Panel", icono: "grid" },
   { titulo: "Solicitudes", icono: "inbox" },
   { titulo: "Mapa de actividad", icono: "map" },
+  { titulo: "Calidad de datos", icono: "shield" },
   { titulo: "Comercios", icono: "shopping-bag" },
   { titulo: "Publicidad", icono: "volume-2" },
   { titulo: "Precios de planes", icono: "dollar-sign" },
@@ -23,11 +24,13 @@ function noProgramado(nombre) {
   avisarInfo(nombre, "Es otro caso de uso y todavía no está programado.");
 }
 
-const NAVEGABLES = ["Panel", "Solicitudes", "Mapa de actividad"];
+const NAVEGABLES = ["Panel", "Solicitudes", "Mapa de actividad", "Calidad de datos"];
 
 function abrirDestino(destino, onIr) {
   if (destino === "admin:panel" && onIr) {
     onIr("Panel");
+  } else if (destino === "admin:calidad" && onIr) {
+    onIr("Calidad de datos");
   } else if (destino.startsWith("promocion:")) {
     avisarInfo("Promoción reportada", "Moderar una promoción reportada es el CU25 y todavía no está programado.");
   } else if (destino.startsWith("consulta:")) {

@@ -1054,3 +1054,14 @@ export async function riesgoSuscriptores(token) {
   }
   return datos;
 }
+
+export async function calidadDatos(token) {
+  const respuesta = await pedir(`${API_URL}/admin/calidad`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
