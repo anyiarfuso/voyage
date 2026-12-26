@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import SelectorTema from "../componentes/SelectorTema";
-
-import { obtenerDatosPersonales, obtenerPreferencias, urlFoto  } from "../api";
+import SesionesAbiertas from "../componentes/SesionesAbiertas";
+import {cerrarSesionActual, obtenerDatosPersonales, obtenerPreferencias, urlFoto  } from "../api";
 import { avisar,avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 
@@ -34,6 +34,7 @@ function Opcion({ icono, titulo, detalle, onPress, ultima }) {
 export default function Perfil({ token, onVolver, onPreferencias, onDatosPersonales, onNotificaciones, onAyuda, onCerrarSesion, onCupones }) {
   const [datos, setDatos] = useState(null);
   const [intereses, setIntereses] = useState("");
+  const [verSesiones, setVerSesiones] = useState(false);
 
   useEffect(() => {
     obtenerDatosPersonales(token)
@@ -85,18 +86,20 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
         <Opcion icono="user" titulo="Datos personales" onPress={onDatosPersonales} />
         <Opcion icono="tag" titulo="Mis cupones" onPress={onCupones} />
         <Opcion icono="bell" titulo="Notificaciones" onPress={onNotificaciones} />
+        <Opcion icono="monitor" titulo="Sesiones abiertas" detalle="Dispositivos donde iniciaste sesión" onPress={() => setVerSesiones(true)} />
         <Opcion icono="info" titulo="Ayuda y preguntas frecuentes" onPress={onAyuda} ultima />
       </View>
       <View style={[estilos.tarjeta, estilos.apariencia]}>
         <Text style={estilos.tituloApariencia}>Apariencia</Text>
         <SelectorTema />
       </View>
-      <Pressable accessibilityRole="button" style={[estilos.tarjeta, estilos.opcion]} onPress={onCerrarSesion}>
+      <Pressable accessibilityRole="button" style={[estilos.tarjeta, estilos.opcion]} onPress={() => { cerrarSesionActual(token); onCerrarSesion(); }}>
         <View style={estilos.iconoOpcion}>
           <Feather name="chevron-left" size={18} color={colores.error} />
         </View>
         <Text style={[estilos.tituloOpcion, { color: colores.error, fontFamily: fuentes.normal }]} accessibilityRole="header">Cerrar sesión</Text>
       </Pressable>
+      {verSesiones && <SesionesAbiertas token={token} onCerrar={() => setVerSesiones(false)} onSesionVencida={onCerrarSesion} />}
     </ScrollView>
   );
 }

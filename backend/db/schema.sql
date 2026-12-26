@@ -610,3 +610,16 @@ CREATE TABLE IF NOT EXISTS LLAMADAS_SERVICIOS (
 INSERT INTO TIPOS_NOTIFICACION (nombre, descripcion, destinatario, configurable)
 SELECT 'Servicios externos', 'Cuando una API externa falla seguido', 'Administrador', TRUE
 WHERE NOT EXISTS (SELECT 1 FROM TIPOS_NOTIFICACION WHERE nombre = 'Servicios externos' AND destinatario = 'Administrador');
+CREATE TABLE IF NOT EXISTS SESIONES_ABIERTAS (
+    id_sesion    INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario   INT NOT NULL,
+    clave        CHAR(64) NOT NULL UNIQUE,
+    descripcion  VARCHAR(60) NOT NULL,
+    ip           VARCHAR(45),
+    inicio       DATETIME NOT NULL,
+    ultimo_uso   DATETIME NOT NULL,
+    vence        DATETIME NOT NULL,
+    cerrada      DATETIME NULL,
+    FOREIGN KEY (id_usuario) REFERENCES USUARIOS(id_usuario),
+    INDEX idx_sesiones_usuario (id_usuario, cerrada)
+);

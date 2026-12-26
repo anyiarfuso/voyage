@@ -7,7 +7,7 @@ import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
 import { useMedidas } from "../medidas";
 import Campanita from "./Campanita";
-
+import SesionesAbiertas from "./SesionesAbiertas";
 const MENU = [
   { titulo: "Panel", icono: "grid" },
   { titulo: "Solicitudes", icono: "inbox" },
@@ -45,6 +45,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
   const primerNombre = (nombre || "").split(" ")[0];
   const { menuArriba } = useMedidas();
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [verSesiones, setVerSesiones] = useState(false);
   return (
     <View style={[estilos.marco, menuArriba && { flexDirection: "column" }]}>
       {menuArriba && menuAbierto && <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondoMenu} onPress={() => setMenuAbierto(false)} />}
@@ -73,6 +74,11 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
             );
           })}
         </View>
+        <Pressable accessibilityRole="button" style={estilos.sesiones} onPress={() => setVerSesiones(true)}>
+          <Feather name="monitor" size={16} color={colores.textoSuave} />
+          <Text style={estilos.textoSesiones}>Sesiones abiertas</Text>
+        </Pressable>
+
         <View style={estilos.tema}>
           <SelectorTema compacto />
         </View>
@@ -109,6 +115,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
           {children}
         </ScrollView>
       </View>
+      {verSesiones && <SesionesAbiertas token={token} onCerrar={() => setVerSesiones(false)} onSesionVencida={onSesionVencida} />}
     </View>
   );
 }
@@ -130,6 +137,8 @@ const estilos = StyleSheet.create({
   contadorActivo: { backgroundColor: colores.sobreBordo },
   textoContador: { fontFamily: fuentes.negrita, fontSize: 12, color: colores.sobreBordo },
   textoContadorActivo: { color: colores.bordo },
+  sesiones: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 10, borderRadius: 12 },
+  textoSesiones: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave },
   tema: { marginBottom: 18 },
   cuenta: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16 },
   avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },

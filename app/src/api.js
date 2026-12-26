@@ -1137,3 +1137,50 @@ export async function detalleAnomalia(fila, token) {
   }
   return datos;
 }
+
+export async function sesionesAbiertas(token) {
+  const respuesta = await pedir(`${API_URL}/sesion/abiertas`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function cerrarSesionAbierta(idSesion, token) {
+  const respuesta = await pedir(`${API_URL}/sesion/abiertas/${encodeURIComponent(idSesion)}/cerrar`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function cerrarOtrasSesiones(token) {
+  const respuesta = await pedir(`${API_URL}/sesion/abiertas/cerrar-otras`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function cerrarSesionActual(token) {
+  try {
+    await pedir(`${API_URL}/sesion/cerrar`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    return null;
+  }
+  return null;
+}

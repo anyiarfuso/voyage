@@ -5,6 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import BuscadorComercio from "./BuscadorComercio";
 import Campanita from "./Campanita";
 import SelectorTema from "./SelectorTema";
+import SesionesAbiertas from "./SesionesAbiertas";
 import { iniciales } from "../pantallas/Perfil";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
@@ -22,6 +23,7 @@ const MENU = [
 export default function MarcoComercio({ nombre, actual, children, onIr, token, onSesionVencida }) {
   const { menuArriba, celular } = useMedidas();
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [verSesiones, setVerSesiones] = useState(false);
   
   function abrirDestino(destino) {
     if (destino === "comercio:panel") onIr?.("Panel");
@@ -56,6 +58,11 @@ export default function MarcoComercio({ nombre, actual, children, onIr, token, o
             );
           })}
         </View>
+        <Pressable accessibilityRole="button" style={estilos.sesiones} onPress={() => setVerSesiones(true)}>
+          <Feather name="monitor" size={16} color={colores.textoSuave} />
+          <Text style={estilos.textoSesiones}>Sesiones abiertas</Text>
+        </Pressable>
+
         <View style={estilos.tema}>
           <SelectorTema compacto />
         </View>
@@ -106,6 +113,8 @@ const estilos = StyleSheet.create({
   itemActivo: { backgroundColor: colores.bordo },
   textoItem: { flex: 1, fontFamily: fuentes.normal, fontSize: 15, color: colores.texto },
   textoItemActivo: { fontFamily: fuentes.negrita, color: colores.sobreBordo },
+  sesiones: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 10, borderRadius: 12 },
+  textoSesiones: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave },
   tema: { marginBottom: 18 },
   cuenta: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16 },
   avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
