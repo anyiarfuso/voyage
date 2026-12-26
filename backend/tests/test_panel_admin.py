@@ -124,3 +124,9 @@ def test_descargar_informe_en_pdf(cliente, entrar):
     error = cliente.get("/admin/panel/informe", headers=entrar("andres@voyage.test"),
                         params={"periodo": "rango", "desde": "2026-12-10", "hasta": "2026-12-01"})
     assert error.status_code == 422
+
+
+def test_el_informe_incluye_la_salud_de_la_plataforma(cliente, entrar):
+    contenido = cliente.get("/admin/panel/informe", headers=entrar("andres@voyage.test"), params={"periodo": "mes"}).content
+    for texto in (b"Suscriptores en riesgo", b"Calidad de datos", b"Servicios externos", b"respaldo"):
+        assert texto in contenido

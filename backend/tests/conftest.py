@@ -10,6 +10,8 @@ os.environ["SMTP_USUARIO"] = ""
 os.environ["CARPETA_FOTOS"] = os.path.join(CARPETA_TEMPORAL, "fotos")
 os.environ["CARPETA_ADJUNTOS"] = os.path.join(CARPETA_TEMPORAL, "adjuntos")
 os.environ["ARCHIVO_LOG_ACCESOS"] = os.path.join(CARPETA_TEMPORAL, "accesos.log")
+os.environ["CARPETA_RESPALDOS"] = os.path.join(CARPETA_TEMPORAL, "respaldos")
+os.environ["LIMITE_PEDIDOS"] = "0"
 
 import pymysql
 import pytest

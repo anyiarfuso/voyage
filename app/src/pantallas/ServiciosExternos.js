@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { Feather } from "@expo/vector-icons";
 
 import MarcoAdmin from "../componentes/MarcoAdmin";
+import RespaldoBase from "../componentes/RespaldoBase";
 import { serviciosExternos } from "../api";
 import { avisar } from "../avisar";
 import { colores, fuentes, tono } from "../tema";
@@ -138,6 +139,7 @@ export default function ServiciosExternos({ token, nombre, pendientes, onIr, onS
           <View style={estilos.grilla}>
             {datos.servicios.map((s) => <Servicio key={s.servicio} s={s} />)}
           </View>
+          <RespaldoBase token={token} onSesionVencida={onSesionVencida} />
 
           <View style={estilos.nota}>
             <Feather name="lock" size={14} color={colores.textoSuave} />

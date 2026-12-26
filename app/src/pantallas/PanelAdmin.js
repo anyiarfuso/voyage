@@ -6,6 +6,7 @@ import MarcoAdmin from "../componentes/MarcoAdmin";
 import PerfilesViajeros from "../componentes/PerfilesViajeros";
 import RiesgoSuscriptores from "../componentes/RiesgoSuscriptores";
 import BotonExcel from "../componentes/BotonExcel";
+import DetalleAnomalia from "../componentes/DetalleAnomalia";
 
 import {excelAdmin, informeAdmin, panelAdmin } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
@@ -112,6 +113,7 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
   const [desde, setDesde] = useState(haceDias(29));
   const [hasta, setHasta] = useState(haceDias(0));
   const [datos, setDatos] = useState(null);
+  const [anomalia, setAnomalia] = useState(null);
   const [descargando, setDescargando] = useState(false);
   const { celular } = useMedidas();
   const [personalizado, setPersonalizado] = useState(false);
@@ -176,6 +178,7 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
 
   function revisar(fila) {
     if (fila.tipo === "altas") onIr("Solicitudes");
+    else if (fila.tipo === "anomalia" && fila.anomalia) setAnomalia(fila);
     else if (fila.tipo === "locales") avisarInfo("Locales para el mapa", "Gestionar solicitudes de locales es el CU24 y todavía no está programado.");
     else avisarInfo("Promoción reportada", "Moderar una promoción reportada es el CU25 y todavía no está programado.");
   }
@@ -397,6 +400,7 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
         <RiesgoSuscriptores token={token} onSesionVencida={onSesionVencida} />
         </>
       )}
+      {anomalia && <DetalleAnomalia fila={anomalia} token={token} onCerrar={() => setAnomalia(null)} onSesionVencida={onSesionVencida} />}
     </MarcoAdmin>
   );
 }

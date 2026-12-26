@@ -58,3 +58,39 @@ def test_el_panel_del_admin_muestra_la_anomalia(cliente, entrar, bd):
     assert alerta["destino"].endswith(f":{id_promocion}")
     assert "12 canjes hoy, lo habitual es 0 por día" in alerta["detalle"]
 
+
+
+def test_detalle_de_un_pico_de_canjes(cliente, entrar, bd):
+    _, id_promocion = con_promocion(cliente, entrar, bd)
+    for i in range(12):
+        bd("INSERT INTO CANJES (codigo_temporal, estado_canje, fecha, cuit, id_promocion, id_usuario) "
+           "SELECT %s, 'Utilizado', NOW(), cuit, id_promocion, (SELECT id_usuario FROM USUARIOS WHERE mail = 'ana@voyage.test') "
+           "FROM PROMOCIONES WHERE id_promocion = %s", (f"PICO-{i}", id_promocion))
+    admin = entrar("andres@voyage.test")
+    alerta = next(f for f in cliente.get("/admin/panel", headers=admin).json()["para_revisar"] if f["tipo"] == "anomalia")
+    assert alerta["anomalia"] == "canjes"
+    _, cuit, promo = alerta["destino"].split(":")
+    parametros = {"tipo": "canjes", "cuit": cuit, "promocion": promo}
+    assert cliente.get("/admin/panel/anomalia", params=parametros, headers=entrar("ana@voyage.test")).status_code == 403
+    detalle = cliente.get("/admin/panel/anomalia", params=parametros, headers=admin).json()
+    assert len(detalle["serie"]) == 30 and detalle["serie"][-1]["pico"] and detalle["serie"][-1]["valor"] == 12
+    assert detalle["pico"]["valor"] == 12 and detalle["pico"]["z"] >= 3 and detalle["umbral"] == 3
+    assert sum(detalle["por_hora"]) == 12 and detalle["clientes"] == 1 and detalle["max_por_cliente"] == 12
+    assert any("mismo viajero" in l for l in detalle["lecturas"])
+    assert cliente.get("/admin/panel/anomalia", params={**parametros, "promocion": 9999}, headers=admin).status_code == 404
+    assert cliente.get("/admin/panel/anomalia", params={**parametros, "tipo": "otra"}, headers=admin).status_code == 422
+
+
+def test_detalle_de_un_aumento_de_reportes(cliente, entrar, bd):
+    _, id_promocion = con_promocion(cliente, entrar, bd)
+    for motivo in ("Información falsa", "Información falsa", "El comercio no la respeta"):
+        bd("INSERT INTO REPORTES_PROMOCION (fecha, estado, motivo, cuit, id_promocion, id_usuario) "
+           "SELECT NOW(), 'Pendiente', %s, cuit, id_promocion, (SELECT id_usuario FROM USUARIOS WHERE mail = 'ana@voyage.test') "
+           "FROM PROMOCIONES WHERE id_promocion = %s", (motivo, id_promocion))
+    admin = entrar("andres@voyage.test")
+    alerta = next(f for f in cliente.get("/admin/panel", headers=admin).json()["para_revisar"] if f.get("anomalia") == "reportes")
+    _, cuit, promo = alerta["destino"].split(":")
+    detalle = cliente.get("/admin/panel/anomalia", params={"tipo": "reportes", "cuit": cuit, "promocion": promo}, headers=admin).json()
+    assert detalle["semana"] == 3 and detalle["habitual_semanal"] == 0
+    assert detalle["motivos"][0] == {"motivo": "Información falsa", "cantidad": 2}
+    assert "Información falsa" in detalle["lecturas"][1]

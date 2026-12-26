@@ -31,7 +31,7 @@ class DetalleDao:
         return self._consultar(
             "SELECT k.fecha, k.estado_canje AS estado, ca.razon_social AS comercio, p.titulo_promo AS promocion, "
             "k.id_usuario FROM CANJES k JOIN COMERCIOS_ALIADOS ca ON ca.cuit = k.cuit "
-            "JOIN PROMOCIONES p ON p.id_promocion = k.id_promocion "
+            "JOIN PROMOCIONES p ON p.cuit = k.cuit AND p.id_promocion = k.id_promocion "
             "WHERE k.fecha >= %s AND k.fecha < %s AND (%s IS NULL OR k.cuit = %s) ORDER BY k.fecha",
             (desde, hasta, cuit, cuit),
         )

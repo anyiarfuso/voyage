@@ -118,7 +118,34 @@ class PanelAdminDao:
             )
             return cursor.fetchall()
         return self._consultar(trabajo)
+    def promocion(self, cuit, id_promocion):
+        def trabajo(cursor):
+            cursor.execute(
+                "SELECT p.titulo_promo, p.estado, c.razon_social FROM PROMOCIONES p JOIN COMERCIOS_ALIADOS c ON c.cuit = p.cuit "
+                "WHERE p.cuit = %s AND p.id_promocion = %s",
+                (cuit, id_promocion),
+            )
+            return cursor.fetchone()
+        return self._consultar(trabajo)
 
+    def canjes_de_promocion(self, cuit, id_promocion, desde):
+        def trabajo(cursor):
+            cursor.execute(
+                "SELECT fecha, id_usuario FROM CANJES WHERE cuit = %s AND id_promocion = %s AND fecha >= %s "
+                "AND estado_canje IN ('Utilizado', 'Pendiente')",
+                (cuit, id_promocion, desde),
+            )
+            return cursor.fetchall()
+        return self._consultar(trabajo)
+
+    def reportes_de_promocion(self, cuit, id_promocion, desde):
+        def trabajo(cursor):
+            cursor.execute(
+                "SELECT fecha, motivo FROM REPORTES_PROMOCION WHERE cuit = %s AND id_promocion = %s AND fecha >= %s",
+                (cuit, id_promocion, desde),
+            )
+            return cursor.fetchall()
+        return self._consultar(trabajo)
     def reportes_recientes(self, semana, desde):
         def trabajo(cursor):
             cursor.execute(

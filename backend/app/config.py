@@ -30,3 +30,5 @@ CARPETA_ADJUNTOS = os.getenv("CARPETA_ADJUNTOS", "adjuntos")
 ARCHIVO_LOG_ACCESOS = os.getenv("ARCHIVO_LOG_ACCESOS", "accesos.log")
 PAGO_SIMULADO = os.getenv("PAGO_SIMULADO", "Aprobado")
 REINTEGRO_SIMULADO = os.getenv("REINTEGRO_SIMULADO", "Reintegrado")
+LIMITE_PEDIDOS = os.getenv("LIMITE_PEDIDOS", "1") != "0"
+CARPETA_RESPALDOS = os.getenv("CARPETA_RESPALDOS", "respaldos")

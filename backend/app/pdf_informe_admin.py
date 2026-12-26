@@ -385,6 +385,78 @@ def generar_informe(datos):
                for s in perfiles["segmentos"]],
               f"Hacen falta al menos {perfiles['minimo']} viajeros con preferencias o actividades para segmentar")
     espacio(60 + 34 * len(datos["para_revisar"]) + 60)
+    riesgo = datos.get("riesgo")
+    if riesgo:
+        espacio(330)
+        titulo_seccion("Suscriptores en riesgo", "Ciencia de datos · regresión logística")
+        if not riesgo["listo"]:
+            y = estado["y"]
+            tarjeta(MARGEN, y, UTIL, 46)
+            c.setFillColor(SUAVE)
+            c.setFont("Helvetica-Oblique", 9.5)
+            c.drawString(MARGEN + 14, y - 27, f"Hacen falta al menos {riesgo['minimo']} suscripciones vencidas para entrenar el modelo "
+                                              f"(hay {riesgo['entrenadas']}).")
+            estado["y"] = y - 70
+        else:
+            y = estado["y"]
+            r = riesgo["resumen"]
+            cajas = [(r["alto"], "Riesgo alto", ROJO), (r["medio"], "Riesgo medio", MOSTAZA), (r["bajo"], "Riesgo bajo", VERDE),
+                     (r["cancelaron"], "Ya cancelaron", GRIS)]
+            ancho_caja = (UTIL - 30) / 4
+            for i, (valor, titulo, color) in enumerate(cajas):
+                x = MARGEN + i * (ancho_caja + 10)
+                tarjeta(x, y, ancho_caja, 56)
+                c.setFillColor(color)
+                c.rect(x, y - 56, 4, 56, stroke=0, fill=1)
+                c.setFillColor(TEXTO)
+                c.setFont("Times-Bold", 20)
+                c.drawString(x + 14, y - 28, str(valor))
+                c.setFillColor(SUAVE)
+                c.setFont("Helvetica-Bold", 8)
+                c.drawString(x + 14, y - 44, titulo.upper())
+            c.setFont("Helvetica", 8.5)
+            modelo = f"Entrenado con {riesgo['entrenadas']} suscripciones vencidas · abandono histórico {riesgo['tasa_abandono']}%"
+            if riesgo.get("precision") is not None:
+                modelo += f" · acierta el {riesgo['precision']}% en validación cruzada"
+            c.drawString(MARGEN, y - 72, modelo)
+            if riesgo.get("factores"):
+                c.drawString(MARGEN, y - 85, recortar("Lo que más pesa: " + " · ".join(
+                    f"{f['factor']} ({f['efecto'].lower()})" for f in riesgo["factores"]), "Helvetica", 8.5, UTIL, c))
+            estado["y"] = y - 108
+            tabla([("SUSCRIPTOR", 118, False), ("PLAN", 124, False), ("VENCE", 44, True), ("RIESGO", 50, True), ("MOTIVO PRINCIPAL", 163, False)],
+                  [[s["nombre"], s["plan"], f"{s['vence_en']} d", f"{s['probabilidad']}%", s["motivos"][0] if s["motivos"] else ""]
+                   for s in riesgo["suscriptores"][:10]],
+                  "Ningún suscriptor activo tiene riesgo alto o medio")
+
+    calidad = datos.get("calidad")
+    if calidad:
+        espacio(80 + 20 * len(calidad["chequeos"]))
+        titulo_seccion("Calidad de datos", f"Puntaje {calidad['puntaje']}/100 · {calidad['calificacion']}")
+        tabla([("CHEQUEO", 230, False), ("IMPORTANCIA", 80, False), ("AFECTADOS", 189, True)],
+              [[ch["titulo"], ch["severidad"], f"{ch['afectados']} de {ch['total']} {ch['unidad']}" if ch["afectados"] else "Sin problemas"]
+               for ch in calidad["chequeos"]],
+              "Sin chequeos")
+
+    servicios = datos.get("servicios")
+    if servicios:
+        espacio(110 + 20 * len(servicios["servicios"]))
+        titulo_seccion("Servicios externos", "Últimas 24 horas")
+        tabla([("SERVICIO", 130, False), ("PROVEEDOR", 130, False), ("ESTADO", 85, False), ("ÉXITO", 70, True), ("P95", 84, True)],
+              [[s["servicio"], s["proveedor"], s["estado"], f"{s['exito']}%" if s["exito"] is not None else "-",
+                f"{str(s['p95_s']).replace('.', ',')} s" if s["p95_s"] is not None else "-"] for s in servicios["servicios"]],
+              "Sin servicios")
+        respaldos = datos.get("respaldos")
+        if respaldos is not None:
+            espacio(24)
+            c.setFillColor(TEXTO if respaldos["al_dia"] else ROJO)
+            c.setFont("Helvetica", 9)
+            if respaldos["ultimo"]:
+                texto = (f"Último respaldo de la base: {respaldos['ultimo']['fecha']} ({respaldos['ultimo']['hace']}) · "
+                         f"{len(respaldos['respaldos'])} de {respaldos['conservados']} guardados")
+            else:
+                texto = "Todavía no hay respaldos de la base guardados."
+            c.drawString(MARGEN, estado["y"], texto)
+            estado["y"] -= 30
     titulo_seccion("Para revisar", "Pendientes al momento de generar el informe")
     for fila in datos["para_revisar"]:
         espacio(34)
@@ -406,7 +478,7 @@ def generar_informe(datos):
         estado["y"] = y - 34
 
     estado["y"] -= 4
-    espacio(104)
+    espacio(116)
     y = estado["y"]
     c.setFillColor(SUAVE)
     c.setFont("Helvetica-Bold", 8)
@@ -421,6 +493,7 @@ def generar_informe(datos):
         "La proyección usa una regresión lineal simple sobre los ingresos mensuales; no contempla estacionalidad.",
         "Las anomalías comparan los canjes del día con los 28 días anteriores (puntaje z de 3 o más) y los reportes de la semana con el promedio semanal.",
         "Los perfiles agrupan a los viajeros por intereses, presupuesto, ritmo y viajes grupales con k-means; k se elige por silhouette.",
+        "El riesgo de abandono usa una regresión logística entrenada con las suscripciones vencidas; la precisión sale de validación cruzada de 5 grupos.",
     ]
     for i, nota in enumerate(notas):
         c.drawString(MARGEN, y - 13 - i * 11, f"· {nota}")

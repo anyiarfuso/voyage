@@ -6,6 +6,7 @@ from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO
 from app.controladores.controlador_registrar_voto import ControladorRegistrarVoto
 from app.controladores.controlador_calidad import ControladorCalidad
 from app.controladores.controlador_servicios import ControladorServicios
+from app.controladores.controlador_respaldos import ControladorRespaldos
 from app.persistencia.tareas_dao import TareasDao
 
 
@@ -17,7 +18,7 @@ tareas_dao = TareasDao()
 avisos = ControladorAvisosAutomaticos()
 calidad = ControladorCalidad()
 servicios = ControladorServicios()
-
+respaldos = ControladorRespaldos()
 
 def ejecutar_tareas(ahora=None):
     ahora = ahora or datetime.now()
@@ -28,6 +29,7 @@ def ejecutar_tareas(ahora=None):
     resultado.update(avisos.ejecutar(ahora))
     resultado.update(calidad.avisar(ahora))
     resultado.update(servicios.avisar(ahora))
+    resultado.update(respaldos.automatico(ahora))
     return resultado
 
 

@@ -13,3 +13,4 @@ adjuntos/
 fotos/
 *.log
 .pytest_cache/
+respaldos/

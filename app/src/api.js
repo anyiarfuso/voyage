@@ -1100,3 +1100,40 @@ export function excelMapa(filtro, token) {
   if (filtro.ciudad) consulta.set("ciudad", filtro.ciudad);
   return descargarExcel(`${API_URL}/admin/mapa/excel?${consulta}`, token);
 }
+
+
+export async function respaldos(token) {
+  const respuesta = await pedir(`${API_URL}/admin/respaldos`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function hacerRespaldo(token) {
+  const respuesta = await pedir(`${API_URL}/admin/respaldos`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function detalleAnomalia(fila, token) {
+  const [, cuit, promocion] = fila.destino.split(":");
+  const consulta = new URLSearchParams({ tipo: fila.anomalia, cuit, promocion });
+  const respuesta = await pedir(`${API_URL}/admin/panel/anomalia?${consulta}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}

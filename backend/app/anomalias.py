@@ -39,6 +39,7 @@ def picos_de_canjes(diarios, hoy):
             resultado.append({
                 "tipo": "anomalia",
                 "titulo": "Pico de canjes inusual",
+                "anomalia": "canjes",
                 "detalle": f"{datos['titulo_promo']} · {datos['razon_social']} · {mejor['valor']} canjes {cuando}, "
                            f"lo habitual es {numero(mejor['media'])} por día",
                 "cantidad": mejor["valor"],
@@ -56,6 +57,7 @@ def aumento_de_reportes(reportes):
             resultado.append({
                 "tipo": "anomalia",
                 "titulo": "Aumento de reportes",
+                "anomalia": "reportes",
                 "detalle": f"{fila['titulo_promo']} · {fila['razon_social']} · {fila['semana']} reportes esta semana, "
                            f"lo habitual es {numero(habitual)}",
                 "cantidad": fila["semana"],
@@ -63,6 +65,12 @@ def aumento_de_reportes(reportes):
                 "destino": f"promocion:{fila['cuit']}:{fila['id_promocion']}",
             })
     return resultado
+
+def evaluar_dia(dias, dia):
+    base = [dias.get(dia - timedelta(days=d), 0) for d in range(1, DIAS_BASE + 1)]
+    media, desvio = media_y_desvio(base)
+    valor = dias.get(dia, 0)
+    return {"dia": dia, "valor": valor, "media": media, "desvio": desvio, "z": (valor - media) / max(desvio, 1)}
 
 
 def detectar(diarios, reportes, hoy):

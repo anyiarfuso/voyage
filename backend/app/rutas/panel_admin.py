@@ -1,6 +1,6 @@
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.controladores.controlador_panel_admin import ControladorPanelAdmin, ErrorCasoDeUso
 from app.dominio.sesion import Sesion
@@ -44,3 +44,13 @@ def descargar_excel(periodo: str = "mes", desde: Optional[str] = None, hasta: Op
         raise error(e)
     return Response(content=contenido, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
+
+
+
+@router.get("/anomalia")
+def ver_anomalia(tipo: str = Query(..., max_length=10), cuit: str = Query(..., max_length=13),
+                 promocion: int = Query(..., ge=1), ses: Sesion = Depends(sesion_administrador)):
+    try:
+        return controlador.detalle_anomalia(tipo, cuit, promocion)
+    except ErrorCasoDeUso as e:
+        raise HTTPException(status_code=404 if e.codigo == "promocion" else 422, detail={"codigo": e.codigo, "mensaje": e.mensaje})

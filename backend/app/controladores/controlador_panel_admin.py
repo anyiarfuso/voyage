@@ -1,6 +1,10 @@
 from datetime import date, datetime, time, timedelta
 from math import sqrt
 from app import anomalias, perfiles
+from app.controladores.controlador_calidad import ControladorCalidad
+from app.controladores.controlador_respaldos import ControladorRespaldos
+from app.controladores.controlador_riesgo import ControladorRiesgo
+from app.controladores.controlador_servicios import ControladorServicios
 from app.pdf_informe_admin import generar_informe
 from app.persistencia.panel_admin_dao import PanelAdminDao
 from app import exportar_excel
@@ -35,7 +39,43 @@ def a_fecha(texto, nombre):
     except ValueError:
         raise ErrorCasoDeUso("fechas", f"La fecha {nombre} no es válida")
 
+DIAS_SERIE = 30
 
+
+def lecturas_canjes(pico, hoy, por_hora, por_cliente):
+    cuando = "Hoy" if pico["dia"] == hoy else "Ayer"
+    habitual = anomalias.numero(pico["media"])
+    lecturas = []
+    if pico["media"]:
+        lecturas.append(f"{cuando} hubo {pico['valor']} canjes: {anomalias.numero(pico['valor'] / pico['media'])} veces lo habitual "
+                        f"({habitual} por día en los {anomalias.DIAS_BASE} días anteriores).")
+    else:
+        lecturas.append(f"{cuando} hubo {pico['valor']} canjes y en los {anomalias.DIAS_BASE} días anteriores no había ninguno.")
+    if pico["z"] >= anomalias.UMBRAL_Z:
+        lecturas.append(f"Está a {anomalias.numero(pico['z'])} desvíos del promedio; se marca como anomalía desde {anomalias.UMBRAL_Z}.")
+    else:
+        lecturas.append(f"Ya volvió a valores cercanos a lo normal ({anomalias.numero(pico['z'])} desvíos).")
+    if por_cliente:
+        mayor = max(por_cliente.values())
+        if mayor >= 3 and mayor / pico["valor"] >= 0.3:
+            lecturas.append(f"Un mismo viajero hizo {mayor} de los {pico['valor']} canjes: puede ser un uso indebido de la promoción.")
+        else:
+            lecturas.append(f"Los canjes vienen de {len(por_cliente)} viajeros distintos: parece interés real, por ejemplo una difusión que funcionó.")
+        hora = max(range(24), key=lambda h: por_hora[h])
+        parte = round(por_hora[hora] * 100 / pico["valor"])
+        if parte >= 50 and pico["valor"] >= 4:
+            lecturas.append(f"El {parte}% de los canjes fue entre las {hora:02d} y las {(hora + 1) % 24:02d} h.")
+    return lecturas
+
+
+def lecturas_reportes(semana, habitual, motivos):
+    lecturas = [f"Esta semana llegaron {semana} {'reporte' if semana == 1 else 'reportes'}; lo habitual es "
+                f"{anomalias.numero(habitual)} por semana."]
+    if motivos:
+        principal = motivos[0]
+        lecturas.append(f"El motivo más repetido es “{principal['motivo']}” ({principal['cantidad']} de {semana}).")
+    lecturas.append("Conviene revisar la promoción antes de que más viajeros la vean.")
+    return lecturas
 def texto_fecha(dia):
     return f"{dia.day} de {MESES_LARGOS[dia.month - 1]} de {dia.year}"
 
@@ -215,6 +255,76 @@ class ControladorPanelAdmin:
         semana = datetime.combine(hoy - timedelta(days=6), datetime.min.time())
         reportes = self.dao.reportes_recientes(semana, semana - timedelta(days=anomalias.DIAS_BASE))
         return anomalias.detectar(self.dao.canjes_diarios(inicio), reportes, hoy)
+    def detalle_anomalia(self, tipo, cuit, id_promocion, ahora=None):
+        ahora = ahora or datetime.now()
+        if tipo not in ("canjes", "reportes"):
+            raise ErrorCasoDeUso("tipo", "El tipo de anomalía no es válido")
+        promo = self.dao.promocion(cuit, id_promocion)
+        if promo is None:
+            raise ErrorCasoDeUso("promocion", "La promoción no existe")
+        hoy = ahora.date()
+        dias_serie = [hoy - timedelta(days=d) for d in range(DIAS_SERIE - 1, -1, -1)]
+        desde = datetime.combine(hoy - timedelta(days=anomalias.DIAS_BASE + 1), time.min)
+        respuesta = {
+            "tipo": tipo,
+            "promocion": {"titulo": promo["titulo_promo"], "comercio": promo["razon_social"], "estado": promo["estado"]},
+        }
+        if tipo == "canjes":
+            canjes = self.dao.canjes_de_promocion(cuit, id_promocion, desde)
+            por_dia = {}
+            for k in canjes:
+                por_dia[k["fecha"].date()] = por_dia.get(k["fecha"].date(), 0) + 1
+            pico = max((anomalias.evaluar_dia(por_dia, hoy - timedelta(days=atras)) for atras in (0, 1)), key=lambda e: e["z"])
+            del_pico = [k for k in canjes if k["fecha"].date() == pico["dia"]]
+            por_hora = [0] * 24
+            por_cliente = {}
+            for k in del_pico:
+                por_hora[k["fecha"].hour] += 1
+                por_cliente[k["id_usuario"]] = por_cliente.get(k["id_usuario"], 0) + 1
+            respuesta.update(self.serie(dias_serie, por_dia, pico))
+            respuesta.update({
+                "titulo": "Pico de canjes inusual",
+                "unidad": "canjes",
+                "por_hora": por_hora,
+                "clientes": len(por_cliente),
+                "max_por_cliente": max(por_cliente.values(), default=0),
+                "lecturas": lecturas_canjes(pico, hoy, por_hora, por_cliente),
+            })
+            return respuesta
+        reportes = self.dao.reportes_de_promocion(cuit, id_promocion, desde)
+        por_dia = {}
+        for r in reportes:
+            por_dia[r["fecha"].date()] = por_dia.get(r["fecha"].date(), 0) + 1
+        semana = hoy - timedelta(days=6)
+        esta_semana = [r for r in reportes if r["fecha"].date() >= semana]
+        anteriores = sum(1 for r in reportes if semana - timedelta(days=anomalias.DIAS_BASE) <= r["fecha"].date() < semana)
+        motivos = {}
+        for r in esta_semana:
+            motivos[r["motivo"]] = motivos.get(r["motivo"], 0) + 1
+        pico = anomalias.evaluar_dia(por_dia, max(por_dia, default=hoy, key=lambda d: (d >= semana, por_dia[d])))
+        respuesta.update(self.serie(dias_serie, por_dia, pico))
+        habitual = anteriores / 4
+        lista_motivos = sorted(({"motivo": m, "cantidad": n} for m, n in motivos.items()), key=lambda x: (-x["cantidad"], x["motivo"]))
+        respuesta.update({
+            "titulo": "Aumento de reportes",
+            "unidad": "reportes",
+            "semana": len(esta_semana),
+            "habitual_semanal": round(habitual, 1),
+            "motivos": lista_motivos,
+            "lecturas": lecturas_reportes(len(esta_semana), habitual, lista_motivos),
+        })
+        return respuesta
+
+    def serie(self, dias_serie, por_dia, pico):
+        return {
+            "serie": [{"fecha": d.isoformat(), "etiqueta": d.strftime("%d/%m"), "valor": por_dia.get(d, 0), "pico": d == pico["dia"]}
+                      for d in dias_serie],
+            "media": round(pico["media"], 1),
+            "desvio": round(pico["desvio"], 1),
+            "umbral": round(pico["media"] + anomalias.UMBRAL_Z * max(pico["desvio"], 1), 1),
+            "pico": {"fecha": pico["dia"].isoformat(), "etiqueta": pico["dia"].strftime("%d/%m"), "valor": pico["valor"],
+                     "z": round(pico["z"], 1), "veces": round(pico["valor"] / pico["media"], 1) if pico["media"] else None},
+        }
     def panel(self, periodo, desde=None, hasta=None, ahora=None):
         return self.calcular(periodo, desde, hasta, ahora)
 
@@ -231,5 +341,9 @@ class ControladorPanelAdmin:
         datos = self.calcular(periodo, desde, hasta, ahora)
         datos["generado"] = f"{texto_fecha(ahora.date())}, {ahora.strftime('%H:%M')} h"
         datos["administrador"] = self.dao.nombre_administrador(id_administrador)
+        datos["riesgo"] = ControladorRiesgo().riesgo(ahora.date())
+        datos["calidad"] = ControladorCalidad().revisar(ahora.date())
+        datos["servicios"] = ControladorServicios().estado(ahora)
+        datos["respaldos"] = ControladorRespaldos().listar(ahora)
         nombre = f"informe-voyage-{datos['desde']}_a_{datos['hasta']}.pdf"
         return generar_informe(datos), nombre
