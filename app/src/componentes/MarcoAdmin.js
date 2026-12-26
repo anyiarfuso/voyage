@@ -14,6 +14,7 @@ const MENU = [
   { titulo: "Mapa de actividad", icono: "map" },
   { titulo: "Calidad de datos", icono: "shield" },
   { titulo: "Servicios externos", icono: "activity" },
+  { titulo: "Actividad sospechosa", icono: "alert-octagon" },
   { titulo: "Comercios", icono: "shopping-bag" },
   { titulo: "Publicidad", icono: "volume-2" },
   { titulo: "Precios de planes", icono: "dollar-sign" },
@@ -25,13 +26,15 @@ function noProgramado(nombre) {
   avisarInfo(nombre, "Es otro caso de uso y todavía no está programado.");
 }
 
-const NAVEGABLES = ["Panel", "Solicitudes", "Mapa de actividad", "Calidad de datos", "Servicios externos"];
+const NAVEGABLES = ["Panel", "Solicitudes", "Mapa de actividad", "Calidad de datos", "Servicios externos", "Actividad sospechosa"];
 
 function abrirDestino(destino, onIr) {
   if (destino === "admin:panel" && onIr) {
     onIr("Panel");
   } else if (destino.startsWith("admin:servicios") && onIr) {
     onIr("Servicios externos");
+  } else if (destino === "admin:sospechosas" && onIr) {
+    onIr("Actividad sospechosa");
   } else if (destino === "admin:calidad" && onIr) {
     onIr("Calidad de datos");
   } else if (destino.startsWith("promocion:")) {
@@ -51,6 +54,7 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
       {menuArriba && menuAbierto && <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondoMenu} onPress={() => setMenuAbierto(false)} />}
       {(!menuArriba || menuAbierto) && (
       <View style={[estilos.menu, menuArriba && estilos.menuArriba]}>
+        <ScrollView contentContainerStyle={estilos.contenidoMenu} showsVerticalScrollIndicator={false}>
         {!menuArriba && <Text style={estilos.voyage}>Voyage</Text>}
         {!menuArriba && <Text style={estilos.administracion}>ADMINISTRACIÓN VYNTEX</Text>}
 
@@ -87,11 +91,12 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
           <View style={estilos.avatar}>
             <Text style={estilos.textoAvatar}>{iniciales(nombre)}</Text>
           </View>
-          <View>
-            <Text style={estilos.nombreCuenta}>{nombre}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={estilos.nombreCuenta} numberOfLines={1}>{nombre}</Text>
             <Text style={estilos.miCuenta}>Mi cuenta</Text>
           </View>
         </Pressable>
+        </ScrollView>
       </View>
 
       )}
@@ -128,7 +133,8 @@ const estilos = StyleSheet.create({
   },
   voyage: { fontFamily: fuentes.titulo, fontSize: 26, color: colores.bordo, marginLeft: 16 },
   administracion: { fontFamily: fuentes.negrita, fontSize: 9, letterSpacing: 1, color: colores.textoSuave, marginLeft: 16, marginTop: 4 },
-  items: { marginTop: 40, gap: 6, flex: 1 },
+  contenidoMenu: { flexGrow: 1 },
+  items: { marginTop: 40, marginBottom: 16, gap: 6, flexGrow: 1 },
   item: { flexDirection: "row", alignItems: "center", gap: 14, height: 44, paddingHorizontal: 16, borderRadius: 12 },
   itemActivo: { backgroundColor: colores.bordo },
   textoItem: { flex: 1, fontFamily: fuentes.normal, fontSize: 15, color: colores.texto },

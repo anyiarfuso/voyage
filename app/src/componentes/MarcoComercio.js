@@ -35,6 +35,7 @@ export default function MarcoComercio({ nombre, actual, children, onIr, token, o
       {menuArriba && menuAbierto && <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.fondoMenu} onPress={() => setMenuAbierto(false)} />}
       {(!menuArriba || menuAbierto) && (
       <View style={[estilos.menu, menuArriba && estilos.menuArriba]}>
+        <ScrollView contentContainerStyle={estilos.contenidoMenu} showsVerticalScrollIndicator={false}>
         {!menuArriba && <Text style={estilos.voyage}>Voyage</Text>}
         {!menuArriba && <Text style={estilos.panel}>PANEL DE COMERCIO</Text>}
 
@@ -70,8 +71,9 @@ export default function MarcoComercio({ nombre, actual, children, onIr, token, o
           <View style={estilos.avatar}>
             <Text style={estilos.textoAvatar}>{iniciales(nombre)}</Text>
           </View>
-          <Text style={estilos.nombreCuenta}>{nombre}</Text>
+          <Text style={[estilos.nombreCuenta, { flex: 1 }]} numberOfLines={1}>{nombre}</Text>
         </View>
+        </ScrollView>
       </View>
 
       )}
@@ -108,7 +110,8 @@ const estilos = StyleSheet.create({
   },
   voyage: { fontFamily: fuentes.titulo, fontSize: 26, color: colores.bordo, marginLeft: 16 },
   panel: { fontFamily: fuentes.negrita, fontSize: 9, letterSpacing: 1, color: colores.textoSuave, marginLeft: 16, marginTop: 4 },
-  items: { marginTop: 40, gap: 6, flex: 1 },
+  contenidoMenu: { flexGrow: 1 },
+  items: { marginTop: 40, marginBottom: 16, gap: 6, flexGrow: 1 },
   item: { flexDirection: "row", alignItems: "center", gap: 14, height: 44, paddingHorizontal: 16, borderRadius: 12 },
   itemActivo: { backgroundColor: colores.bordo },
   textoItem: { flex: 1, fontFamily: fuentes.normal, fontSize: 15, color: colores.texto },

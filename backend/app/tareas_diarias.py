@@ -3,6 +3,7 @@ import logging
 from datetime import datetime, timedelta
 from app.controladores.controlador_avisos_automaticos import ControladorAvisosAutomaticos
 from app.controladores.controlador_canjear_promocion import VALIDEZ_CODIGO
+from app.controladores.controlador_sospechosas import ControladorSospechosas
 from app.controladores.controlador_registrar_voto import ControladorRegistrarVoto
 from app.controladores.controlador_calidad import ControladorCalidad
 from app.controladores.controlador_servicios import ControladorServicios
@@ -19,6 +20,7 @@ avisos = ControladorAvisosAutomaticos()
 calidad = ControladorCalidad()
 servicios = ControladorServicios()
 respaldos = ControladorRespaldos()
+sospechosas = ControladorSospechosas()
 
 def ejecutar_tareas(ahora=None):
     ahora = ahora or datetime.now()
@@ -30,6 +32,7 @@ def ejecutar_tareas(ahora=None):
     resultado.update(calidad.avisar(ahora))
     resultado.update(servicios.avisar(ahora))
     resultado.update(respaldos.automatico(ahora))
+    resultado.update(sospechosas.avisar(ahora))
     return resultado
 
 

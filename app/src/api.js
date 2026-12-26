@@ -1184,3 +1184,15 @@ export async function cerrarSesionActual(token) {
   }
   return null;
 }
+
+export async function actividadSospechosa(periodo, token) {
+  const consulta = new URLSearchParams({ periodo });
+  const respuesta = await pedir(`${API_URL}/admin/sospechosas?${consulta}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}

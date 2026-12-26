@@ -87,6 +87,28 @@ export const AYUDA = {
       },
     ],
   },
+  sospechosas: {
+    titulo: "Actividad sospechosa",
+    secciones: [
+      {
+        pregunta: "¿Qué es esta pantalla?",
+        respuesta: "Busca patrones raros en las cuentas, los canjes, los inicios de sesión y los reportes. Son señales para revisar, no pruebas: no suspende ni bloquea a nadie.",
+      },
+      {
+        pregunta: "¿Qué revisa?",
+        respuesta: "Que 4 cuentas o más entren por primera vez desde la misma conexión; que una cuenta canjee en 3 comercios distintos en menos de una hora o 5 veces la misma promoción; que desde una conexión se prueben contraseñas en 5 cuentas o más, o que una cuenta tenga 10 intentos fallidos; y que un viajero haga 5 reportes o más.",
+      },
+      {
+        pregunta: "¿Por qué puede haber falsas alarmas?",
+        respuesta: "Varias personas pueden compartir la misma conexión (una facultad, un hotel, un bar con wifi) o alguien puede olvidarse la contraseña. Por eso cada alerta trae un consejo y el detalle para que lo decida una persona.",
+      },
+      {
+        pregunta: "¿Avisa sola?",
+        respuesta: "Sí. Se revisa todos los días y, si aparece algo de prioridad alta, los administradores reciben una notificación como máximo una vez por día.",
+      },
+    ],
+  },
+
   riesgo: {
     titulo: "Suscriptores en riesgo",
     secciones: [

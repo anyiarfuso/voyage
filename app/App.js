@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts, Lora_700Bold } from "@expo-google-fonts/lora";
 import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
 
+import ActividadSospechosa from "./src/pantallas/ActividadSospechosa";
 import Perfil from "./src/pantallas/Perfil";
 import DatosPersonales from "./src/pantallas/DatosPersonales";
 import CambiarContrasenia from "./src/pantallas/CambiarContrasenia";
@@ -233,7 +234,7 @@ export default function App() {
     }
   }
   function irAdmin(destino) {
-    setPantalla({ Panel: "adminPanel", Solicitudes: "adminSolicitudes", "Mapa de actividad": "adminMapa", "Calidad de datos": "adminCalidad", "Servicios externos": "adminServicios" }[destino]);
+    setPantalla({ Panel: "adminPanel", Solicitudes: "adminSolicitudes", "Mapa de actividad": "adminMapa", "Calidad de datos": "adminCalidad", "Servicios externos": "adminServicios", "Actividad sospechosa": "adminSospechosas"  }[destino]);
   }
 
   async function abrirInvitacion() {
@@ -328,7 +329,7 @@ export default function App() {
       setPantalla(sesion ? inicio[sesion.pantalla] || "login" : "login");
     }
   const fondo = pantalla === "generando" ? colores.marca : colores.fondo;
-  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "comercioMetricas","adminPanel", "adminSolicitudes", "adminDetalle", "adminMapa", "adminCalidad", "adminServicios"].includes(pantalla);
+  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "comercioMetricas","adminPanel", "adminSolicitudes", "adminDetalle", "adminMapa", "adminCalidad", "adminServicios", "adminSospechosas"].includes(pantalla);
   const acceso = ["login", "registro", "recuperar", "nuevaContrasenia"].includes(pantalla);
   const conPanel = acceso && ancho >= 768;
   const tarjeta = acceso && ancho >= 600 && !conPanel;
@@ -649,6 +650,15 @@ export default function App() {
         )}
         {pantalla === "adminServicios" && (
           <ServiciosExternos
+            token={sesion.token_sesion}
+            nombre={nombreUsuario}
+            pendientes={pendientesAdmin}
+            onIr={irAdmin}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+        {pantalla === "adminSospechosas" && (
+          <ActividadSospechosa
             token={sesion.token_sesion}
             nombre={nombreUsuario}
             pendientes={pendientesAdmin}
