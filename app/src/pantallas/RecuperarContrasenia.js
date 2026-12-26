@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { solicitarRecuperacion } from "../api";
 import { avisar, avisarExito } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 export default function RecuperarContrasenia({ onVolver }) {
   const [mail, setMail] = useState("");
@@ -129,7 +129,7 @@ const estilos = StyleSheet.create({
   },
   entrada: { flex: 1, fontFamily: fuentes.normal, fontSize: 15, color: colores.texto, outlineStyle: "none" },
   error: {
-    flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#f5d9cf",
+    flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: tono("#f5d9cf"),
     borderRadius: 14, padding: 14, marginBottom: 20,
   },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },

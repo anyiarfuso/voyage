@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { agregarActividad, lugaresParaAgregar } from "../api";
 import { avisar, avisarExito } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -222,7 +222,7 @@ const estilos = StyleSheet.create({
   enlace: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.bordo, textDecorationLine: "underline" },
   vacio: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave, padding: 12 },
   etiqueta: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginBottom: 6 },
-  conflicto: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, marginBottom: 14, gap: 10 },
+  conflicto: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, marginBottom: 14, gap: 10 },
   filaConflicto: { flexDirection: "row", gap: 12 },
   textoConflicto: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.error },
   detalleConflicto: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginTop: 2 },

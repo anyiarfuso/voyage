@@ -5,7 +5,7 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import Etiqueta from "../componentes/Etiqueta";
 import { verItinerarioCompartido } from "../api";
 import { diaCorto, distancia, rangoCorto } from "../formato";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 function precioTexto(precio) {
   if (precio === null || precio === undefined) return null;
@@ -68,7 +68,7 @@ export default function ItinerarioCompartido({ codigo, costos, promociones, onIn
             return (
               <Pressable accessibilityRole="button" key={d.fecha} onPress={() => setIndiceDia(i)} style={[estilos.pestana, datos.dias.length <= 3 && { flex: 1 }, activo && estilos.pestanaActiva]}>
                 <Text style={[estilos.textoPestana, activo && { color: colores.sobreBordo }]}>Día {d.dia}</Text>
-                <Text style={[estilos.fechaPestana, activo && { color: "#d8c3aa" }]}>{diaCorto(d.fecha)}</Text>
+                <Text style={[estilos.fechaPestana, activo && { color: tono("#d8c3aa") }]}>{diaCorto(d.fecha)}</Text>
               </Pressable>
             );
           })}

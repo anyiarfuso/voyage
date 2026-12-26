@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const TONOS = {
-  verde: { fondo: "#dce8d3", texto: "#3f6646" },
-  rojo: { fondo: "#f5d9cf", texto: colores.error },
-  amarillo: { fondo: "#f3e3b5", texto: "#7a5a12" },
+  verde: { fondo: tono("#dce8d3"), texto: tono("#3f6646") },
+  rojo: { fondo: tono("#f5d9cf"), texto: colores.error },
+  amarillo: { fondo: tono("#f3e3b5"), texto: tono("#7a5a12") },
   gris: { fondo: colores.segmento, texto: colores.textoSuave },
 };
 

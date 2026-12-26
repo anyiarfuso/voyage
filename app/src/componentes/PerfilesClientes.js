@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
-const COLORES = ["#5c1a1b", "#c98a1b", "#7d8f5a", "#9c8f7a", "#3f5f7a"];
+const COLORES = [tono("#5c1a1b"), tono("#c98a1b"), tono("#7d8f5a"), tono("#9c8f7a"), tono("#3f5f7a")];
 const ICONOS = { Cultura: "book-open", "Gastronomía": "coffee", "Vida nocturna": "moon", Naturaleza: "sun" };
 
 export default function PerfilesClientes({ datos }) {
@@ -34,7 +34,7 @@ export default function PerfilesClientes({ datos }) {
               <View key={s.nombre}>
                 <View style={estilos.fila}>
                   <View style={[estilos.icono, { backgroundColor: COLORES[i % COLORES.length] }]}>
-                    <Feather name={ICONOS[s.principal] || "compass"} size={13} color="#fff" />
+                    <Feather name={ICONOS[s.principal] || "compass"} size={13} color={tono("#fff")} />
                   </View>
                   <Text style={estilos.nombre} numberOfLines={1}>{s.nombre}</Text>
                   <Text style={estilos.porcentaje}>{s.porcentaje}%</Text>

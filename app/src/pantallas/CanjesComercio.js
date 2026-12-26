@@ -7,7 +7,7 @@ import MarcoComercio from "../componentes/MarcoComercio";
 import Paginador from "../componentes/Paginador";
 import { resumenCanjes } from "../api";
 import { useMedidas } from "../medidas";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const PERIODOS = ["Hoy", "Semana", "Mes"];
 const ESTADOS = ["Todos", "Utilizado", "Pendiente", "Expirado"];
@@ -70,9 +70,9 @@ export default function CanjesComercio({ token, nombre, onSesionVencida, onIr })
         <>
           <View style={[estilos.indicadores, celular && { flexDirection: "column" }]}>
             <View style={[estilos.indicador, estilos.indicadorPrincipal]}>
-              <Text style={[estilos.etiqueta, { color: "#d8c3aa" }]}>{TITULO_CANJES[periodo]}</Text>
+              <Text style={[estilos.etiqueta, { color: tono("#d8c3aa") }]}>{TITULO_CANJES[periodo]}</Text>
               <Text style={[estilos.numero, { color: colores.sobreBordo }]}>{datos.canjes_periodo}</Text>
-              <Text style={[estilos.pie, { color: "#d8c3aa" }]}>
+              <Text style={[estilos.pie, { color: tono("#d8c3aa") }]}>
                 {variacion === null ? `${ANTERIOR[periodo]} no hubo canjes` : `${variacion >= 0 ? "+" : ""}${variacion}% ${datos.comparado_con}`}
               </Text>
             </View>
@@ -149,6 +149,6 @@ const estilos = StyleSheet.create({
   codigo: { fontFamily: fuentes.negrita, fontSize: 13.5, letterSpacing: 0.5, color: colores.texto },
   celda: { fontFamily: fuentes.normal, fontSize: 14, color: colores.texto },
   vacio: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave, padding: 16 },
-  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: "#f5d9cf" },
+  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: tono("#f5d9cf") },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
 });

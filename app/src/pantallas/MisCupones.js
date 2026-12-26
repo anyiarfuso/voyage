@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import Paginador from "../componentes/Paginador";
 import { misCupones } from "../api";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 function fechaCorta(iso) {
   const [, mes, dia] = iso.slice(0, 10).split("-");
@@ -127,12 +127,12 @@ const estilos = StyleSheet.create({
   usado: { opacity: 0.85 },
   talon: { width: 84, alignSelf: "stretch", alignItems: "center", justifyContent: "center", backgroundColor: colores.bordo, paddingVertical: 16 },
   beneficio: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.sobreBordo, textAlign: "center" },
-  off: { fontFamily: fuentes.negrita, fontSize: 11, letterSpacing: 1, color: "#d8c3aa" },
+  off: { fontFamily: fuentes.negrita, fontSize: 11, letterSpacing: 1, color: tono("#d8c3aa") },
   cuerpo: { flex: 1, paddingVertical: 14 },
   nombre: { fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.texto },
   detalle: { fontFamily: fuentes.normal, fontSize: 12.5, color: colores.textoSuave, marginTop: 3 },
   enViaje: { fontFamily: fuentes.negrita, fontSize: 12.5, color: colores.bordo, marginTop: 6 },
-  codigo: { fontFamily: fuentes.negrita, fontSize: 12.5, color: "#7a5a12", marginTop: 6 },
+  codigo: { fontFamily: fuentes.negrita, fontSize: 12.5, color: tono("#7a5a12"), marginTop: 6 },
   vacio: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave, textAlign: "center", paddingVertical: 24 },
   ayuda: { fontFamily: fuentes.normal, fontSize: 12.5, color: colores.textoSuave, textAlign: "center", marginTop: 8 },
   error: { fontFamily: fuentes.normal, fontSize: 14, color: colores.error },

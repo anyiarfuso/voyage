@@ -40,7 +40,7 @@ export default function Generando({ ciudad, fechas }) {
         <View style={[estilos.circulo, estilos.circulo2]}>
           <View style={[estilos.circulo, estilos.circulo3]}>
             <View style={[estilos.circulo, estilos.centro]}>
-              <MaterialCommunityIcons name="star-four-points-outline" size={30} color={colores.bordo} />
+              <MaterialCommunityIcons name="star-four-points-outline" size={30} color={colores.marca} />
             </View>
           </View>
         </View>
@@ -80,13 +80,13 @@ function Indicador({ estado }) {
 }
 
 const estilos = StyleSheet.create({
-  pantalla: { flex: 1, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center", paddingHorizontal: 34 },
+  pantalla: { flex: 1, backgroundColor: colores.marca, alignItems: "center", justifyContent: "center", paddingHorizontal: 34 },
   circulo: { alignItems: "center", justifyContent: "center" },
   circulo1: { width: 236, height: 236, borderRadius: 118, backgroundColor: "rgba(226,213,181,0.10)" },
   circulo2: { width: 176, height: 176, borderRadius: 88, backgroundColor: "rgba(226,213,181,0.18)" },
   circulo3: { width: 116, height: 116, borderRadius: 58, backgroundColor: "rgba(226,213,181,0.35)" },
-  centro: { width: 72, height: 72, borderRadius: 36, backgroundColor: colores.sobreBordo },
-  titulo: { fontFamily: fuentes.titulo, fontSize: 24, color: colores.sobreBordo, marginTop: 56 },
+  centro: { width: 72, height: 72, borderRadius: 36, backgroundColor: colores.sobreMarca },
+  titulo: { fontFamily: fuentes.titulo, fontSize: 24, color: colores.sobreMarca, marginTop: 56 },
   subtitulo: { fontFamily: fuentes.normal, fontSize: 14.5, color: "#d8c3aa", marginTop: 10 },
   lista: { alignSelf: "stretch", marginTop: 36, gap: 26 },
   etapa: { flexDirection: "row", alignItems: "center", gap: 12 },
@@ -94,6 +94,6 @@ const estilos = StyleSheet.create({
     width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: "rgba(226,213,181,0.45)",
     alignItems: "center", justifyContent: "center",
   },
-  indicadorHecho: { backgroundColor: colores.sobreBordo, borderColor: colores.sobreBordo },
-  textoEtapa: { flex: 1, fontFamily: fuentes.normal, fontSize: 14.5, color: colores.sobreBordo },
+  indicadorHecho: { backgroundColor: colores.sobreMarca, borderColor: colores.sobreMarca },
+  textoEtapa: { flex: 1, fontFamily: fuentes.normal, fontSize: 14.5, color: colores.sobreMarca },
 });

@@ -9,7 +9,7 @@ import BotonExcel from "../componentes/BotonExcel";
 
 import {excelAdmin, informeAdmin, panelAdmin } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 import { useMedidas } from "../medidas";
 
 const PERIODOS = [
@@ -22,7 +22,7 @@ const MOSTAZA = colores.mostaza;
 const SERIES = [
   { clave: "suscripciones", texto: "Suscripciones", color: colores.bordo },
   { clave: "comercios", texto: "Comercios", color: MOSTAZA },
-  { clave: "publicidad", texto: "Publicidad", color: "#9c8f7a" },
+  { clave: "publicidad", texto: "Publicidad", color: tono("#9c8f7a") },
 ];
 const ICONOS = { "Usuarios activos": "users", "Suscriptores Premium": "award", "Comercios activos": "shopping-bag", Canjes: "tag" };
 const ALTO_GRAFICO = 150;
@@ -82,8 +82,8 @@ function Variacion({ valor, contra }) {
   }
   const sube = valor >= 0;
   return (
-    <View style={[estilos.pastilla, { backgroundColor: sube ? "#3f6b3a" : "#9b2c2c" }]}>
-      <Feather name={sube ? "trending-up" : "trending-down"} size={12} color="#fff" />
+    <View style={[estilos.pastilla, { backgroundColor: sube ? tono("#3f6b3a") : tono("#9b2c2c") }]}>
+      <Feather name={sube ? "trending-up" : "trending-down"} size={12} color={tono("#fff")} />
       <Text style={estilos.textoPastilla}>{valor > 0 ? "+" : ""}{valor}% vs. {contra}</Text>
     </View>
   );
@@ -296,7 +296,7 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
                     <Text style={estilos.detalle} numberOfLines={f.tipo === "anomalia" ? 2 : 1}>{f.detalle}</Text>
                   </View>
                   <View style={[estilos.cantidad, !f.cantidad && estilos.cantidadCero, f.tipo === "anomalia" && { backgroundColor: MOSTAZA }]}>
-                    <Text style={[estilos.textoCantidad, !f.cantidad && { color: colores.textoSuave }, f.tipo === "anomalia" && { color: "#ffffff" }]}>{f.cantidad}</Text>
+                    <Text style={[estilos.textoCantidad, !f.cantidad && { color: colores.textoSuave }, f.tipo === "anomalia" && { color: tono("#ffffff") }]}>{f.cantidad}</Text>
                   </View>
                   <Feather name="chevron-right" size={18} color={colores.textoSuave} />
                 </Pressable>
@@ -432,7 +432,7 @@ const estilos = StyleSheet.create({
   subtituloTarjeta: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto, marginBottom: 4 },
   grande: { fontFamily: fuentes.titulo, fontSize: 30, color: colores.texto, marginTop: 10, marginBottom: 6 },
   pastilla: { flexDirection: "row", alignSelf: "flex-start", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-  textoPastilla: { fontFamily: fuentes.negrita, fontSize: 12, color: "#fff" },
+  textoPastilla: { fontFamily: fuentes.negrita, fontSize: 12, color: tono("#fff") },
   grafico: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", height: ALTO_GRAFICO + 48, marginTop: 14 },
   columna: { flex: 1, alignItems: "center", justifyContent: "flex-end" },
   valorBarra: { fontFamily: fuentes.negrita, fontSize: 11, color: colores.texto, marginBottom: 4 },

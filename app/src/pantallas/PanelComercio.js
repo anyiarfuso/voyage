@@ -9,7 +9,7 @@ import MarcoComercio from "../componentes/MarcoComercio";
 import { ultimosCanjes, validarCodigoCanje } from "../api";
 import { avisarExito } from "../avisar";
 import { useMedidas } from "../medidas";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 function fechaCanje(iso) {
   const fecha = new Date(iso);
@@ -114,7 +114,7 @@ export default function PanelComercio({ token, nombre, onSesionVencida, onIr }) 
 
             {resultado && (
               <View style={estilos.valido}>
-                <Feather name="check-circle" size={18} color="#3f6646" />
+                <Feather name="check-circle" size={18} color={tono("#3f6646")} />
                 <View style={{ flex: 1 }}>
                   <Text style={estilos.textoValido}>Canje válido · aplicá el descuento</Text>
                   <Text style={estilos.promoValida}>{resultado.beneficio} · {resultado.titulo_promo}</Text>
@@ -183,11 +183,11 @@ const estilos = StyleSheet.create({
   },
   botonValidar: { height: 54, paddingHorizontal: 34, borderRadius: 27, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
   textoValidar: { fontFamily: fuentes.negrita, fontSize: 15.5, color: colores.sobreBordo },
-  valido: { flexDirection: "row", gap: 12, marginTop: 16, padding: 16, borderRadius: 14, backgroundColor: "#dce8d3" },
-  textoValido: { fontFamily: fuentes.negrita, fontSize: 14.5, color: "#3f6646" },
+  valido: { flexDirection: "row", gap: 12, marginTop: 16, padding: 16, borderRadius: 14, backgroundColor: tono("#dce8d3") },
+  textoValido: { fontFamily: fuentes.negrita, fontSize: 14.5, color: tono("#3f6646") },
   promoValida: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto, marginTop: 4 },
   condiciones: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 3 },
-  error: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: "#f5d9cf" },
+  error: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 16, padding: 14, borderRadius: 14, backgroundColor: tono("#f5d9cf") },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   tituloSeccion: { fontFamily: fuentes.titulo, fontSize: 20, color: colores.texto, marginBottom: 12 },
   tabla: { backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde, paddingHorizontal: 16, paddingVertical: 8 },

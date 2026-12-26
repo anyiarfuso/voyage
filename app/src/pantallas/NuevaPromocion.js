@@ -5,7 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import MarcoComercio from "../componentes/MarcoComercio";
 import { obtenerFormularioPromocion, publicarPromocion } from "../api";
 import { avisarExito } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const VACIA = {
   titulo: "", descripcion: "", porcentaje: null, otroPorcentaje: "", dias: [],
@@ -307,7 +307,7 @@ const estilos = StyleSheet.create({
   otro: { flexDirection: "row", alignItems: "center", width: 90, height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: colores.bordo, backgroundColor: colores.fondo },
   nota: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 },
   textoNota: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave },
-  error: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, gap: 8, marginBottom: 14 },
+  error: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, gap: 8, marginBottom: 14 },
   filaError: { flexDirection: "row", alignItems: "center", gap: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   detalleError: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginLeft: 30 },

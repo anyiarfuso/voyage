@@ -1,14 +1,13 @@
 import { createElement, useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useTema, paletaActual } from "../apariencia";
 
 import { colores } from "../tema";
 
 window.L = L;
 require("leaflet.heat");
 
-const MOSTAZA = colores.mostaza;
-const GRADIENTE = { 0.2: "#f0d58c", 0.45: MOSTAZA, 0.75: "#9b2c2c", 1: colores.bordo };
 const ESTILO = `
 .voyage-mapa .leaflet-tile-pane { filter: sepia(0.35) saturate(0.85); }
 .voyage-mapa .leaflet-tooltip { font-family: Inter_400Regular, sans-serif; font-size: 12px; color: ${colores.texto}; background: ${colores.tarjeta}; border: 1px solid ${colores.borde}; border-radius: 8px; box-shadow: 0 2px 8px rgba(60,30,20,0.15); }
@@ -36,6 +35,7 @@ export default function MapaCalor({ centro, puntos, comercios, oportunidades, ca
   const caja = useRef(null);
   const mapa = useRef(null);
   const grupo = useRef(null);
+  const { tema } = useTema();
 
   useEffect(() => {
     agregarEstilo();
@@ -63,21 +63,23 @@ export default function MapaCalor({ centro, puntos, comercios, oportunidades, ca
   useEffect(() => {
     if (!grupo.current) return;
     grupo.current.clearLayers();
+    const paleta = paletaActual();
+    const gradiente = { 0.2: "#f0d58c", 0.45: paleta.mostaza, 0.75: tema === "oscuro" ? "#d9705f" : "#9b2c2c", 1: paleta.bordo };
     const peso = (p) => (capa === "canjes" ? p.canjes : capa === "actividades" ? p.actividades : p.actividades + p.canjes);
     const visibles = puntos.filter((p) => peso(p) > 0);
     const maximo = Math.max(1, ...visibles.map(peso));
     if (visibles.length) {
       L.heatLayer(visibles.map((p) => [p.lat, p.lng, Math.sqrt(peso(p) / maximo)]), {
-        radius: 45, blur: 32, minOpacity: 0.45, max: 0.7, gradient: GRADIENTE,
+        radius: 45, blur: 32, minOpacity: 0.45, max: 0.7, gradient: gradiente,
       }).addTo(grupo.current);
     }
     oportunidades.forEach((o) => {
-      L.circle([o.lat, o.lng], { radius: 330, color: MOSTAZA, weight: 2, dashArray: "6 6", fillColor: MOSTAZA, fillOpacity: 0.06 })
+      L.circle([o.lat, o.lng], { radius: 330, color: paleta.mostaza, weight: 2, dashArray: "6 6", fillColor: paleta.mostaza, fillOpacity: 0.06 })
         .bindTooltip(`<b>Oportunidad: ${escapar(o.nombre)}</b><br>${escapar(o.detalle)}`)
         .addTo(grupo.current);
     });
     visibles.forEach((p) => {
-      L.circleMarker([p.lat, p.lng], { radius: 4, color: colores.bordo, weight: 1.5, fillColor: "#ffffff", fillOpacity: 0.95 })
+      L.circleMarker([p.lat, p.lng], { radius: 4, color: tema === "oscuro" ? paleta.fondo : paleta.bordo, weight: 1.5, fillColor: tema === "oscuro" ? paleta.bordo : "#ffffff", fillOpacity: 0.95 })
         .bindTooltip(`<b>${escapar(p.nombre)}</b><br>${plural(p.actividades, "visita", "visitas")} · ${plural(p.canjes, "canje", "canjes")}`)
         .addTo(grupo.current);
     });
@@ -85,11 +87,11 @@ export default function MapaCalor({ centro, puntos, comercios, oportunidades, ca
       const icono = L.divIcon({
         className: "",
         iconSize: [18, 18],
-        html: `<div style="width:14px;height:14px;border-radius:5px;background:${colores.bordo};border:2px solid ${colores.tarjeta};box-shadow:0 1px 4px rgba(0,0,0,0.35)"></div>`,
+        html: `<div style="width:14px;height:14px;border-radius:5px;background:${paleta.bordo};border:2px solid ${paleta.fondo};box-shadow:0 1px 4px rgba(0,0,0,0.35)"></div>`,
       });
       L.marker([c.lat, c.lng], { icon: icono }).bindTooltip(`<b>${escapar(c.nombre)}</b><br>Comercio aliado`).addTo(grupo.current);
     });
-  }, [puntos, comercios, oportunidades, capa]);
+  }, [puntos, comercios, oportunidades, capa, tema]);
 
   useEffect(() => {
     if (foco && mapa.current) mapa.current.flyTo([foco.lat, foco.lng], 16, { duration: 0.8 });

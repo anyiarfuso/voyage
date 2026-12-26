@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { eliminarFoto, modificarDatosPersonales, obtenerDatosPersonales, subirFoto, urlFoto } from "../api";
 import { avisar,avisarExito  } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 import HojaInferior from "../componentes/HojaInferior";
 import { iniciales } from "./Perfil";
 
@@ -263,7 +263,7 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde, borderRadius: 14,
   },
   textoOpcion: { flex: 1, fontFamily: fuentes.negrita, fontSize: 15, color: colores.texto },
-  error: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, marginBottom: 20, gap: 8 },
+  error: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, marginBottom: 20, gap: 8 },
   filaError: { flexDirection: "row", alignItems: "center", gap: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   detalleError: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginLeft: 30 },

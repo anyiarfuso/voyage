@@ -6,7 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import { enviarConsulta, obtenerFormularioSoporte } from "../api";
 import { avisar,avisarExito } from "../avisar";
 import HojaInferior from "../componentes/HojaInferior";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const LARGO_MAXIMO = 1000;
 
@@ -187,7 +187,7 @@ const estilos = StyleSheet.create({
   },
   miniatura: { width: 48, height: 48, borderRadius: 8 },
   nombreAdjunto: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.texto },
-  error: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, marginTop: 8, gap: 8 },
+  error: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, marginTop: 8, gap: 8 },
   filaError: { flexDirection: "row", alignItems: "center", gap: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   detalleError: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginLeft: 30 },

@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import BuscadorComercio from "./BuscadorComercio";
 import Campanita from "./Campanita";
+import SelectorTema from "./SelectorTema";
 import { iniciales } from "../pantallas/Perfil";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
@@ -55,7 +56,9 @@ export default function MarcoComercio({ nombre, actual, children, onIr, token, o
             );
           })}
         </View>
-
+        <View style={estilos.tema}>
+          <SelectorTema compacto />
+        </View>
         <View style={estilos.cuenta}>
           <View style={estilos.avatar}>
             <Text style={estilos.textoAvatar}>{iniciales(nombre)}</Text>
@@ -103,6 +106,7 @@ const estilos = StyleSheet.create({
   itemActivo: { backgroundColor: colores.bordo },
   textoItem: { flex: 1, fontFamily: fuentes.normal, fontSize: 15, color: colores.texto },
   textoItemActivo: { fontFamily: fuentes.negrita, color: colores.sobreBordo },
+  tema: { marginBottom: 18 },
   cuenta: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16 },
   avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
   textoAvatar: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.sobreBordo },

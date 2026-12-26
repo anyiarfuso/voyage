@@ -13,7 +13,7 @@ import HojaCancelarViaje from "../componentes/HojaCancelarViaje";
 
 import { promocionesDelItinerario, votacionesDelItinerario } from "../api";
 import { diaCorto, distancia, rangoCorto } from "../formato";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 
 export default function Itinerario({ propuesta, viaje, confirmado, confirmando, onConfirmar, onEditar, onTerminar, token, idItinerario, onDiaActualizado, onSesionVencida, onPromocion, onGastos, onInvitar, onClima, onCancelado }) {
@@ -79,7 +79,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
 
         {propuesta.mensaje_error && (
           <View style={estilos.aviso}>
-            <Feather name="wifi-off" size={16} color="#8a5a22" />
+            <Feather name="wifi-off" size={16} color={tono("#8a5a22")} />
             <Text style={estilos.textoAviso}>{propuesta.mensaje_error}. Los tiempos de traslado son estimados.</Text>
           </View>
         )}
@@ -144,7 +144,7 @@ export default function Itinerario({ propuesta, viaje, confirmado, confirmando, 
                 style={[estilos.pestana, propuesta.dias.length <= 3 && { flex: 1 }, activo && estilos.pestanaActiva]}
               >
                 <Text style={[estilos.textoPestana, activo && { color: colores.sobreBordo }]}>Día {d.dia}</Text>
-                <Text style={[estilos.fechaPestana, activo && { color: "#d8c3aa" }]}>{diaCorto(d.fecha)}</Text>
+                <Text style={[estilos.fechaPestana, activo && { color: tono("#d8c3aa") }]}>{diaCorto(d.fecha)}</Text>
               </Pressable>
             );
           })}
@@ -314,9 +314,9 @@ const estilos = StyleSheet.create({
 
   aviso: {
     flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderRadius: 14, marginBottom: 14,
-    backgroundColor: "#f1dfb9", borderWidth: 1, borderColor: "#d9bb85",
+    backgroundColor: tono("#f1dfb9"), borderWidth: 1, borderColor: tono("#d9bb85"),
   },
-  textoAviso: { flex: 1, fontFamily: fuentes.normal, fontSize: 13, color: "#6b4a1c" },
+  textoAviso: { flex: 1, fontFamily: fuentes.normal, fontSize: 13, color: tono("#6b4a1c") },
   exito: {
     flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderRadius: 14, marginBottom: 14,
     backgroundColor: colores.bordo,
@@ -366,7 +366,7 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
   },
   textoGastos: { flex: 1, fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.texto },
-  cancelado: { flexDirection: "row", alignItems: "center", gap: 8, padding: 14, borderRadius: 16, backgroundColor: "#f3dcd6", marginBottom: 14 },
+  cancelado: { flexDirection: "row", alignItems: "center", gap: 8, padding: 14, borderRadius: 16, backgroundColor: tono("#f3dcd6"), marginBottom: 14 },
   textoCancelado: { fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.error },
   promo: {
     flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", maxWidth: "100%",

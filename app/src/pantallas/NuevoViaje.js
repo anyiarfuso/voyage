@@ -8,7 +8,7 @@ import BuscadorCiudad from "../componentes/BuscadorCiudad";
 import HojaInferior from "../componentes/HojaInferior";
 import { avisarInfo } from "../avisar";
 import { crearViajeGrupal, puedeCrearViajeGrupal } from "../api";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 import Campanita from "../componentes/Campanita";
 
 const PRESUPUESTOS = ["Bajo", "Medio", "Alto"];
@@ -87,7 +87,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
           </View>
           <Pressable accessibilityRole="button" style={estilos.opcionSegmento} onPress={tocarGrupal}>
             <Text style={estilos.textoOpcion}>Grupal</Text>
-            <MaterialCommunityIcons name="crown-outline" size={18} color="#b0874a" style={{ marginLeft: 8 }} />
+            <MaterialCommunityIcons name="crown-outline" size={18} color={tono("#b0874a")} style={{ marginLeft: 8 }} />
           </Pressable>
         </View>
 
@@ -124,7 +124,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
 
         {/* nota de la IA */}
         <View style={estilos.nota}>
-          <MaterialCommunityIcons name="star-four-points-outline" size={16} color="#b0874a" />
+          <MaterialCommunityIcons name="star-four-points-outline" size={16} color={tono("#b0874a")} />
           <Text style={estilos.textoNota}>La IA ordena las paradas para que camines y gastes menos.</Text>
         </View>
 
@@ -152,7 +152,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
         <View style={estilos.filaEntre}>
           <Text style={estilos.tituloHoja}>Tu viaje dura {cantidadDeDias(fechaInicio, fechaFin)} días</Text>
           <View style={estilos.corona}>
-            <MaterialCommunityIcons name="crown-outline" size={20} color="#8a5a22" />
+            <MaterialCommunityIcons name="crown-outline" size={20} color={tono("#8a5a22")} />
           </View>
         </View>
         <Text style={estilos.textoHoja}>
@@ -161,7 +161,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
         <View style={estilos.beneficios}>
           {["Itinerarios de cualquier duración", "Viajes grupales y exportar a PDF", "Sin publicidad"].map((b) => (
             <View key={b} style={estilos.beneficio}>
-              <Feather name="check" size={16} color="#4f7a4a" />
+              <Feather name="check" size={16} color={tono("#4f7a4a")} />
               <Text style={estilos.textoBeneficio}>{b}</Text>
             </View>
           ))}
@@ -184,7 +184,7 @@ export default function NuevoViaje({ token, onGenerar, errorCasoDeUso, onCerrarE
         <View style={estilos.filaEntre}>
           <Text style={estilos.tituloHoja}>Viajes grupales</Text>
           <View style={estilos.corona}>
-            <MaterialCommunityIcons name="crown-outline" size={20} color="#8a5a22" />
+            <MaterialCommunityIcons name="crown-outline" size={20} color={tono("#8a5a22")} />
           </View>
         </View>
         <Text style={estilos.textoHoja}>
@@ -356,13 +356,13 @@ const estilos = StyleSheet.create({
   tituloHoja: { fontFamily: fuentes.titulo, fontSize: 20, color: colores.texto, marginBottom: 12 },
   textoHoja: { fontFamily: fuentes.normal, fontSize: 15, lineHeight: 22, color: colores.textoSuave },
   corona: {
-    width: 40, height: 40, borderRadius: 20, backgroundColor: "#ecd9b3",
+    width: 40, height: 40, borderRadius: 20, backgroundColor: tono("#ecd9b3"),
     alignItems: "center", justifyContent: "center", marginBottom: 12,
   },
 
   tarjetaError: {
     flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18, padding: 14, borderRadius: 14,
-    backgroundColor: "#f3dcd5", borderWidth: 1, borderColor: "#e0b3a8",
+    backgroundColor: tono("#f3dcd5"), borderWidth: 1, borderColor: tono("#e0b3a8"),
   },
   textoTarjetaError: { flex: 1, fontFamily: fuentes.negrita, fontSize: 14, color: colores.error },
   beneficios: {
@@ -522,7 +522,7 @@ function FormularioGrupal({ token, onIndividual, onPerfil, onNotificaciones, onC
           <Text style={estilos.textoBotonPrimario}>Crear viaje grupal</Text>
         </Pressable>
         <View style={estilosGrupal.premium}>
-          <MaterialCommunityIcons name="crown-outline" size={14} color="#b0874a" />
+          <MaterialCommunityIcons name="crown-outline" size={14} color={tono("#b0874a")} />
           <Text style={estilosGrupal.textoPremium}>Función Premium</Text>
         </View>
       </View>

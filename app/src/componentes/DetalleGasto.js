@@ -6,7 +6,7 @@ import Etiqueta from "./Etiqueta";
 import { anularGasto, detalleGasto } from "../api";
 import { avisarExito } from "../avisar";
 import { pesos } from "../pantallas/GastosGrupo";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 function fecha(iso) {
   const [anio, mes, dia] = iso.split("-");
@@ -138,12 +138,12 @@ const estilos = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   textoAnular: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.error },
-  confirmar: { padding: 14, borderRadius: 16, backgroundColor: "#f5d9cf", gap: 12 },
+  confirmar: { padding: 14, borderRadius: 16, backgroundColor: tono("#f5d9cf"), gap: 12 },
   textoConfirmar: { fontFamily: fuentes.normal, fontSize: 13.5, lineHeight: 19, color: colores.texto },
   filaBotones: { flexDirection: "row", gap: 10 },
   botonCancelar: { flex: 1, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: colores.borde, alignItems: "center", justifyContent: "center", backgroundColor: colores.fondo },
   textoCancelar: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto },
   botonConfirmar: { flex: 1, height: 44, borderRadius: 22, backgroundColor: colores.error, alignItems: "center", justifyContent: "center" },
-  textoConfirmarBoton: { fontFamily: fuentes.negrita, fontSize: 14, color: "#fff" },
+  textoConfirmarBoton: { fontFamily: fuentes.negrita, fontSize: 14, color: tono("#fff") },
   error: { fontFamily: fuentes.normal, fontSize: 14, color: colores.error, padding: 12 },
 });

@@ -47,18 +47,20 @@ import MapaActividad from "./src/pantallas/MapaActividad";
 import CalidadDatos from "./src/pantallas/CalidadDatos";
 import ServiciosExternos from "./src/pantallas/ServiciosExternos";
 
+
 import { confirmarPropuesta, generarPropuesta, generarPropuestaGrupal, misViajes, noFuiYo, obtenerDatosPersonales, verificarCuenta, verItinerario, verViajeGrupal } from "./src/api";
 import { rangoDeFechas } from "./src/formato";
 import { colores } from "./src/tema";
 import { prepararAccesibilidad } from "./src/accesibilidad";
 import { useMedidas } from "./src/medidas";
 import { avisar, avisarExito, avisarInfo } from "./src/avisar";
+import { prepararTema } from "./src/apariencia";
 import Aviso from "./src/componentes/Aviso";
 import PanelBienvenida from "./src/componentes/PanelBienvenida";
 
 
-// IUGeneracion del DSD: las pantallas del CUU01 y el paso de una a otra
 prepararAccesibilidad();
+prepararTema();
 
 export default function App() {
   const { ancho } = useMedidas();
@@ -325,7 +327,7 @@ export default function App() {
       const inicio = { planificacion: "misViajes", preferencias: "nuevo", registrar_comercio: "comercioLocal", validacion_codigos: "comercioPanel", panel_administracion: "adminPanel" };
       setPantalla(sesion ? inicio[sesion.pantalla] || "login" : "login");
     }
-  const fondo = pantalla === "generando" ? colores.bordo : colores.fondo;
+  const fondo = pantalla === "generando" ? colores.marca : colores.fondo;
   const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "comercioMetricas","adminPanel", "adminSolicitudes", "adminDetalle", "adminMapa", "adminCalidad", "adminServicios"].includes(pantalla);
   const acceso = ["login", "registro", "recuperar", "nuevaContrasenia"].includes(pantalla);
   const conPanel = acceso && ancho >= 768;

@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import DetalleGasto from "../componentes/DetalleGasto";
 import { resumenGastos } from "../api";
 import { iniciales } from "./Perfil";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
@@ -153,12 +153,12 @@ const estilos = StyleSheet.create({
   subtitulo: { fontFamily: fuentes.normal, fontSize: 12.5, color: colores.textoSuave },
   totales: { flexDirection: "row", gap: 10, marginBottom: 24 },
   total: { flex: 1.3, padding: 16, borderRadius: 18, backgroundColor: colores.bordo },
-  etiquetaTotal: { fontFamily: fuentes.negrita, fontSize: 10.5, letterSpacing: 1, color: "#d8c3aa" },
+  etiquetaTotal: { fontFamily: fuentes.negrita, fontSize: 10.5, letterSpacing: 1, color: tono("#d8c3aa") },
   montoTotal: { fontFamily: fuentes.titulo, fontSize: 24, color: colores.sobreBordo, marginTop: 6 },
-  porPersona: { fontFamily: fuentes.normal, fontSize: 12, color: "#d8c3aa", marginTop: 4 },
+  porPersona: { fontFamily: fuentes.normal, fontSize: 12, color: tono("#d8c3aa"), marginTop: 4 },
   saldo: { flex: 1, padding: 16, borderRadius: 18, backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde },
   etiquetaSaldo: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave },
-  montoSaldo: { fontFamily: fuentes.titulo, fontSize: 19, color: "#3f6646", marginTop: 8 },
+  montoSaldo: { fontFamily: fuentes.titulo, fontSize: 19, color: tono("#3f6646"), marginTop: 8 },
   textoSaldo: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 4 },
   filaEntre: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
   tituloSeccion: { fontFamily: fuentes.titulo, fontSize: 17, color: colores.texto },
@@ -183,7 +183,7 @@ const estilos = StyleSheet.create({
     borderWidth: 1.5, borderColor: colores.bordo,
   },
   textoDeudas: { flex: 1, fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.bordo },
-  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: "#f5d9cf" },
+  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: tono("#f5d9cf") },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   pie: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 28, borderTopWidth: 1, borderTopColor: colores.borde },
   botonPrimario: {

@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { detallePromocion, emitirCodigoCanje } from "../api";
 import { avisarInfo } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 function fechaLarga(iso) {
   const [anio, mes, dia] = iso.split("-");
@@ -161,7 +161,7 @@ const estilos = StyleSheet.create({
   ayudaCupon: { fontFamily: fuentes.negrita, fontSize: 13.5, color: colores.texto },
   vence: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 },
   textoVence: { fontFamily: fuentes.normal, fontSize: 12.5, color: colores.textoSuave },
-  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: "#f5d9cf", marginBottom: 16 },
+  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: tono("#f5d9cf"), marginBottom: 16 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   reportar: { alignItems: "center", paddingVertical: 8 },
   textoReportar: { fontFamily: fuentes.negrita, fontSize: 13.5, color: colores.bordo, textDecorationLine: "underline" },

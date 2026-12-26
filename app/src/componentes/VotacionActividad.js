@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { panelVotacion, registrarVoto } from "../api";
 import { avisar, avisarExito } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
@@ -189,7 +189,7 @@ const estilos = StyleSheet.create({
   botonRedondo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colores.tarjeta, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colores.borde },
   titulo: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.texto },
   subtitulo: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 2 },
-  estadoVotacion: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#f0e0b0", borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 14 },
+  estadoVotacion: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: tono("#f0e0b0"), borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 14 },
   estadoCerrada: { backgroundColor: colores.segmento },
   textoEstado: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.texto, flex: 1 },
   tarjeta: { backgroundColor: colores.tarjeta, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colores.borde, marginBottom: 18 },

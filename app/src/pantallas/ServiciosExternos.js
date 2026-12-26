@@ -5,7 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import MarcoAdmin from "../componentes/MarcoAdmin";
 import { serviciosExternos } from "../api";
 import { avisar } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 import { useMedidas } from "../medidas";
 
 const MOSTAZA = colores.mostaza;
@@ -52,7 +52,7 @@ function Servicio({ s }) {
           </View>
         </View>
         <View style={[estilos.estado, { backgroundColor: estado.color }]}>
-          <Feather name={estado.icono} size={12} color="#fff" />
+          <Feather name={estado.icono} size={12} color={tono("#fff")} />
           <Text style={estilos.textoEstado}>{s.estado}</Text>
         </View>
       </View>
@@ -170,7 +170,7 @@ const estilos = StyleSheet.create({
   nombre: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.texto },
   detalle: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 2 },
   estado: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-  textoEstado: { fontFamily: fuentes.negrita, fontSize: 12, color: "#fff" },
+  textoEstado: { fontFamily: fuentes.negrita, fontSize: 12, color: tono("#fff") },
   datos: { flexDirection: "row", gap: 8, marginTop: 14 },
   dato: { flex: 1, padding: 10, borderRadius: 12, backgroundColor: colores.fondo },
   valorDato: { fontFamily: fuentes.titulo, fontSize: 18, color: colores.texto },

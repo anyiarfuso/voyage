@@ -7,7 +7,7 @@ import MapaCalor from "../componentes/MapaCalor";
 import BotonExcel from "../componentes/BotonExcel";
 import { excelMapa, mapaAdmin } from "../api";
 import { avisar } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 import { useMedidas } from "../medidas";
 
 const MOSTAZA = colores.mostaza;
@@ -184,7 +184,7 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
                 <View style={estilos.itemLeyenda}>
                   <Text style={estilos.textoLeyenda}>Menos</Text>
                   <View style={estilos.gradiente}>
-                    {["#f0d58c", MOSTAZA, "#9b2c2c", colores.bordo].map((c) => <View key={c} style={{ flex: 1, backgroundColor: c }} />)}
+                    {[tono("#f0d58c"), MOSTAZA, tono("#9b2c2c"), colores.bordo].map((c) => <View key={c} style={{ flex: 1, backgroundColor: c }} />)}
                   </View>
                   <Text style={estilos.textoLeyenda}>Más actividad</Text>
                 </View>

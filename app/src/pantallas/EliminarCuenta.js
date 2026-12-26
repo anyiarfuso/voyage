@@ -4,9 +4,9 @@ import { Feather } from "@expo/vector-icons";
 
 import { eliminarCuenta, verificarEliminacion } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
-const VERDE = "#3f6646";
+const VERDE = tono("#3f6646");
 
 export default function EliminarCuenta({ token, onVolver, onEliminada }) {
   const [verificacion, setVerificacion] = useState(null);
@@ -130,7 +130,7 @@ export default function EliminarCuenta({ token, onVolver, onEliminada }) {
 
           <Pressable accessibilityRole="button" style={[estilos.botonEliminar, eliminando && { opacity: 0.7 }]} onPress={eliminar} disabled={eliminando}>
             {eliminando ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={tono("#fff")} />
             ) : (
               <Text style={estilos.textoEliminar}>Eliminar mi cuenta</Text>
             )}
@@ -154,7 +154,7 @@ const estilos = StyleSheet.create({
   },
   titulo: { fontFamily: fuentes.titulo, fontSize: 20, color: colores.texto },
   alerta: {
-    flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#f5d9cf",
+    flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: tono("#f5d9cf"),
     borderRadius: 14, padding: 14, marginBottom: 8,
   },
   textoAlerta: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, lineHeight: 20, color: colores.error },
@@ -166,7 +166,7 @@ const estilos = StyleSheet.create({
     borderWidth: 1, borderColor: colores.borde, borderRadius: 14, padding: 14, marginTop: 18, marginBottom: 20,
   },
   textoOk: { flex: 1, fontFamily: fuentes.normal, fontSize: 13, lineHeight: 19, color: colores.textoSuave },
-  impedimento: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, marginTop: 16, gap: 8 },
+  impedimento: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, marginTop: 16, gap: 8 },
   filaError: { flexDirection: "row", alignItems: "center", gap: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   accion: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.bordo, marginLeft: 30 },
@@ -179,7 +179,7 @@ const estilos = StyleSheet.create({
   botonEliminar: {
     height: 52, borderRadius: 26, backgroundColor: colores.error, alignItems: "center", justifyContent: "center", marginTop: 24,
   },
-  textoEliminar: { fontFamily: fuentes.negrita, fontSize: 16, color: "#fff" },
+  textoEliminar: { fontFamily: fuentes.negrita, fontSize: 16, color: tono("#fff") },
   cancelar: { alignItems: "center", marginTop: 18 },
   textoCancelar: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.textoSuave },
 });

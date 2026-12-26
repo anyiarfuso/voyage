@@ -7,7 +7,7 @@ import Etiqueta from "../componentes/Etiqueta";
 import { aprobarSolicitudAlta, rechazarSolicitudAlta, verSolicitudAlta } from "../api";
 import { avisar, avisarExito } from "../avisar";
 import { cuandoRecibida, periodoPlan, precioPlan } from "../formatoAdmin";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 function Mapa({ latitud, longitud }) {
   if (Platform.OS !== "web") {
@@ -222,7 +222,7 @@ const estilos = StyleSheet.create({
     height: 42, borderRadius: 21, borderWidth: 2, borderColor: colores.error, alignItems: "center", justifyContent: "center",
   },
   textoSecundario: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.error },
-  error: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, marginBottom: 14 },
+  error: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, marginBottom: 14 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   resultado: { gap: 10 },
   textoMotivo: { fontFamily: fuentes.normal, fontSize: 14, color: colores.texto },

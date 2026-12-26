@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 export default function ResumenPeriodo({ datos }) {
   const variacion = datos.variacion;
@@ -13,7 +13,7 @@ export default function ResumenPeriodo({ datos }) {
           <Text style={estilos.valor}>{datos.canjes}</Text>
           <Text style={estilos.etiqueta}>Canjes</Text>
           {variacion !== null && (
-            <Text style={[estilos.variacion, { color: variacion >= 0 ? "#3f6646" : colores.error }]}>
+            <Text style={[estilos.variacion, { color: variacion >= 0 ? tono("#3f6646") : colores.error }]}>
               {variacion > 0 ? "+" : ""}{variacion}% vs. período anterior
             </Text>
           )}

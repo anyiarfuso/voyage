@@ -6,12 +6,12 @@ import { iniciales } from "./Perfil";
 import { misViajes, unirseAViaje } from "../api";
 import { avisarExito, avisarInfo } from "../avisar";
 import { rangoCorto } from "../formato";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const COLOR_ESTADO = {
-  "Confirmado": { fondo: "#dce8d3", texto: "#3f6646" },
-  "Votación abierta": { fondo: "#f3e3b5", texto: "#7a5a12" },
-  "Cancelado": { fondo: "#f5d9cf", texto: colores.error },
+  "Confirmado": { fondo: tono("#dce8d3"), texto: tono("#3f6646") },
+  "Votación abierta": { fondo: tono("#f3e3b5"), texto: tono("#7a5a12") },
+  "Cancelado": { fondo: tono("#f5d9cf"), texto: colores.error },
 };
 
 function Viaje({ viaje, onPress }) {

@@ -1,16 +1,18 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { colores, fuentes } from "../tema";
+import { useTema } from "../apariencia";
+import { colores, fuentes, tono } from "../tema";
 
 const ETIQUETAS = ["Mañ", "Med", "Tar", "Noc", "Mad"];
 
-function color(valor, maximo) {
+function color(valor, maximo, oscuro) {
   if (!valor) return colores.segmento;
   const intensidad = 0.2 + 0.8 * (valor / maximo);
-  return `rgba(92, 26, 27, ${intensidad.toFixed(2)})`;
+  return oscuro ? `rgba(226, 213, 181, ${intensidad.toFixed(2)})` : `rgba(92, 26, 27, ${intensidad.toFixed(2)})`;
 }
 
 export default function HorasPico({ datos }) {
+  const { tema } = useTema();
 
   const maximo = datos ? Math.max(1, ...datos.matriz.flat()) : 1;
 
@@ -40,8 +42,8 @@ export default function HorasPico({ datos }) {
               <View key={datos.dias[d]} style={estilos.fila}>
                 <Text style={estilos.dia}>{datos.dias[d].slice(0, 3)}</Text>
                 {fila.map((valor, f) => (
-                  <View key={f} style={[estilos.celda, { backgroundColor: color(valor, maximo) }]}>
-                    {!!valor && <Text style={[estilos.numero, valor / maximo > 0.5 && { color: "#fff" }]}>{valor}</Text>}
+                  <View key={f} style={[estilos.celda, { backgroundColor: color(valor, maximo, tema === "oscuro") }]}>
+                    {!!valor && <Text style={[estilos.numero, valor / maximo > 0.5 && { color: tono("#fff") }]}>{valor}</Text>}
                   </View>
                 ))}
               </View>

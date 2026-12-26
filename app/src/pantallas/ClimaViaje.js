@@ -4,25 +4,25 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 
 import { climaDelViaje } from "../api";
 import { diaCorto, rangoCorto } from "../formato";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const ICONOS = {
-  soleado: { icono: "weather-sunny", color: "#c98a1b" },
-  parcial: { icono: "weather-partly-cloudy", color: "#b0892f" },
-  nublado: { icono: "weather-cloudy", color: "#7d7466" },
-  niebla: { icono: "weather-fog", color: "#7d7466" },
-  llovizna: { icono: "weather-rainy", color: "#4f6f8f" },
-  lluvia: { icono: "weather-pouring", color: "#3e6286" },
-  nieve: { icono: "weather-snowy", color: "#6b8aa6" },
-  tormenta: { icono: "weather-lightning-rainy", color: "#5b4a7a" },
+  soleado: { icono: "weather-sunny", color: tono("#c98a1b") },
+  parcial: { icono: "weather-partly-cloudy", color: tono("#b0892f") },
+  nublado: { icono: "weather-cloudy", color: tono("#7d7466") },
+  niebla: { icono: "weather-fog", color: tono("#7d7466") },
+  llovizna: { icono: "weather-rainy", color: tono("#4f6f8f") },
+  lluvia: { icono: "weather-pouring", color: tono("#3e6286") },
+  nieve: { icono: "weather-snowy", color: tono("#6b8aa6") },
+  tormenta: { icono: "weather-lightning-rainy", color: tono("#5b4a7a") },
 };
 
 const ANCHO_HORA = 58;
 
 function iconoDeHora(estado, hora) {
   const deNoche = hora < 7 || hora >= 20;
-  if (deNoche && estado === "soleado") return { icono: "weather-night", color: "#5b5a7a" };
-  if (deNoche && estado === "parcial") return { icono: "weather-night-partly-cloudy", color: "#5b5a7a" };
+  if (deNoche && estado === "soleado") return { icono: "weather-night", color: tono("#5b5a7a") };
+  if (deNoche && estado === "parcial") return { icono: "weather-night-partly-cloudy", color: tono("#5b5a7a") };
   return ICONOS[estado] || ICONOS.nublado;
 }
 
@@ -133,7 +133,7 @@ export default function ClimaViaje({ idItinerario, token, onVolver, onSesionVenc
                   <Text style={estilos.descripcion}>{d.descripcion}</Text>
                   {d.lluvia !== null && (
                     <View style={estilos.filaLluvia}>
-                      <MaterialCommunityIcons name="water-outline" size={14} color="#3e6286" />
+                      <MaterialCommunityIcons name="water-outline" size={14} color={tono("#3e6286")} />
                       <View style={estilos.barra}>
                         <View style={[estilos.relleno, { width: `${d.lluvia}%` }]} />
                       </View>
@@ -172,7 +172,7 @@ const estilos = StyleSheet.create({
   titulo: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.texto },
   subtitulo: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 2 },
   consejos: { gap: 8, marginBottom: 16 },
-  consejo: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 14, backgroundColor: "#f0e0b0" },
+  consejo: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 14, backgroundColor: tono("#f0e0b0") },
   textoConsejo: { flex: 1, fontFamily: fuentes.negrita, fontSize: 13.5, color: colores.texto },
   tarjeta: { padding: 14, borderRadius: 16, backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde, marginBottom: 10 },
   filaDia: { flexDirection: "row", alignItems: "center", gap: 14 },
@@ -180,7 +180,7 @@ const estilos = StyleSheet.create({
   hora: { width: ANCHO_HORA, alignItems: "center", gap: 5 },
   textoHora: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave },
   temperaturaHora: { fontFamily: fuentes.negrita, fontSize: 14.5, color: colores.texto },
-  lluviaHora: { fontFamily: fuentes.negrita, fontSize: 11, color: "#3e6286" },
+  lluviaHora: { fontFamily: fuentes.negrita, fontSize: 11, color: tono("#3e6286") },
   verHoras: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, marginTop: 10 },
   textoVerHoras: { fontFamily: fuentes.negrita, fontSize: 12.5, color: colores.bordo },
   icono: { width: 52, height: 52, borderRadius: 26, backgroundColor: colores.fondo, alignItems: "center", justifyContent: "center" },
@@ -188,8 +188,8 @@ const estilos = StyleSheet.create({
   descripcion: { fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave, marginTop: 2 },
   filaLluvia: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
   barra: { flex: 1, height: 6, borderRadius: 3, backgroundColor: colores.pista, overflow: "hidden" },
-  relleno: { height: 6, backgroundColor: "#3e6286" },
-  textoLluvia: { fontFamily: fuentes.negrita, fontSize: 12, color: "#3e6286", width: 36, textAlign: "right" },
+  relleno: { height: 6, backgroundColor: tono("#3e6286") },
+  textoLluvia: { fontFamily: fuentes.negrita, fontSize: 12, color: tono("#3e6286"), width: 36, textAlign: "right" },
   temperaturas: { alignItems: "flex-end" },
   maxima: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.texto },
   minima: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave },

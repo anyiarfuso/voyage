@@ -5,7 +5,7 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import HojaInferior from "./HojaInferior";
 import { exportarPdf } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 function nombreDeArchivo(titulo) {
   const limpio = (titulo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -79,7 +79,7 @@ export default function ExportarPdf({ visible, idItinerario, titulo, token, onCe
         <View style={estilos.filaEntre}>
           <Text style={estilos.tituloHoja}>Exportar a PDF</Text>
           <View style={estilos.corona}>
-            <MaterialCommunityIcons name="crown-outline" size={20} color="#8a5a22" />
+            <MaterialCommunityIcons name="crown-outline" size={20} color={tono("#8a5a22")} />
           </View>
         </View>
         <Text style={estilos.textoHoja}>{premium}. Con Premium tenés tu itinerario sin conexión o impreso.</Text>
@@ -138,5 +138,5 @@ const estilos = StyleSheet.create({
   filaEntre: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   tituloHoja: { fontFamily: fuentes.titulo, fontSize: 20, color: colores.texto, marginBottom: 12 },
   textoHoja: { fontFamily: fuentes.normal, fontSize: 15, lineHeight: 22, color: colores.textoSuave },
-  corona: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#f1dfb9", alignItems: "center", justifyContent: "center" },
+  corona: { width: 40, height: 40, borderRadius: 20, backgroundColor: tono("#f1dfb9"), alignItems: "center", justifyContent: "center" },
 });

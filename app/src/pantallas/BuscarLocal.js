@@ -5,7 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import BarraComercio from "../componentes/BarraComercio";
 import { buscarLocales, seleccionarLocal } from "../api";
 import { avisarInfo } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 import { useMedidas } from "../medidas";
 
 function Mapa({ local, chico }) {
@@ -202,7 +202,7 @@ const estilos = StyleSheet.create({
   enlace: { fontFamily: fuentes.negrita, color: colores.bordo, textDecorationLine: "underline" },
   error: {
     flexDirection: "row", alignItems: "center", gap: 12, marginTop: 20,
-    backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14,
+    backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14,
   },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   espacio: { flex: 1, minHeight: 24 },

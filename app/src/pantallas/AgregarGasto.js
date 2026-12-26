@@ -6,7 +6,7 @@ import { formularioGasto, registrarGasto } from "../api";
 import { avisarExito } from "../avisar";
 import { pesos } from "./GastosGrupo";
 import { iniciales } from "./Perfil";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 function aCentavos(texto) {
   const limpio = (texto || "").replace(/\./g, "").replace(",", ".").trim();
@@ -284,7 +284,7 @@ const estilos = StyleSheet.create({
   signoParte: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave },
   entradaParte: { flex: 1, minWidth: 0, fontFamily: fuentes.negrita, fontSize: 14, color: colores.texto, textAlign: "right", outlineStyle: "none" },
   diferencia: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.error, textAlign: "right", marginTop: 2 },
-  error: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, marginTop: 12, gap: 8 },
+  error: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, marginTop: 12, gap: 8 },
   filaError: { flexDirection: "row", alignItems: "center", gap: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   detalleError: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginLeft: 30 },

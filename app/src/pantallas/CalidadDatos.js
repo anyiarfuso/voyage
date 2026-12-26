@@ -5,7 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import MarcoAdmin from "../componentes/MarcoAdmin";
 import { calidadDatos } from "../api";
 import { avisar } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 import { useMedidas } from "../medidas";
 
 const MOSTAZA = colores.mostaza;
@@ -25,7 +25,7 @@ function Chequeo({ c }) {
   return (
     <View style={estilos.chequeo}>
       <View style={estilos.filaChequeo}>
-        <View style={[estilos.icono, { backgroundColor: ok ? "#e3e7d6" : colores.segmento }]}>
+        <View style={[estilos.icono, { backgroundColor: ok ? tono("#e3e7d6") : colores.segmento }]}>
           <Feather name={ok ? "check" : c.severidad === "Alta" ? "x-octagon" : "alert-triangle"} size={16}
             color={ok ? VERDE : COLOR_SEVERIDAD[c.severidad]} />
         </View>

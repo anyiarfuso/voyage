@@ -23,8 +23,8 @@ export default function PanelBienvenida() {
 }
 
 const estilos = StyleSheet.create({
-  panel: { width: "46%", maxWidth: 680, backgroundColor: colores.bordo, paddingHorizontal: 40, paddingVertical: 36, justifyContent: "space-between" },
-  voyage: { fontFamily: fuentes.titulo, fontSize: 30, color: colores.sobreBordo },
+  panel: { width: "46%", maxWidth: 680, backgroundColor: colores.marca, paddingHorizontal: 40, paddingVertical: 36, justifyContent: "space-between" },
+  voyage: { fontFamily: fuentes.titulo, fontSize: 30, color: colores.sobreMarca },
   centro: { alignItems: "center", gap: 28 },
-  lema: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.sobreBordo, textAlign: "center" },
+  lema: { fontFamily: fuentes.titulo, fontSize: 22, color: colores.sobreMarca, textAlign: "center" },
 });

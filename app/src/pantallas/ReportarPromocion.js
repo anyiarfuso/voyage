@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { Feather } from "@expo/vector-icons";
 
 import { enviarReporte, formularioReporte } from "../api";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 export default function ReportarPromocion({ token, promocion, onVolver, onSesionVencida }) {
   const [formulario, setFormulario] = useState(null);
@@ -215,7 +215,7 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde,
   },
   textoAviso: { flex: 1, fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave },
-  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: "#f5d9cf", marginTop: 12 },
+  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: tono("#f5d9cf"), marginTop: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   centro: { alignItems: "center", marginTop: 40, marginBottom: 28 },
   circulo: { width: 72, height: 72, borderRadius: 36, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center", marginBottom: 18 },

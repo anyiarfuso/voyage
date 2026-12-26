@@ -4,9 +4,9 @@ import { Feather } from "@expo/vector-icons";
 
 import { crearContrasenia, verificarRecuperacion } from "../api";
 import { avisar,avisarExito } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
-const VERDE = "#3f6646";
+const VERDE = tono("#3f6646");
 
 const REQUISITOS = [
   { texto: "Al menos 8 caracteres", cumple: (c) => c.length >= 8 },
@@ -176,7 +176,7 @@ const estilos = StyleSheet.create({
   },
   requisito: { flexDirection: "row", alignItems: "center", gap: 10 },
   textoRequisito: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave },
-  error: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, marginBottom: 20, gap: 8 },
+  error: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, marginBottom: 20, gap: 8 },
   filaError: { flexDirection: "row", alignItems: "center", gap: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   detalleError: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginLeft: 30 },

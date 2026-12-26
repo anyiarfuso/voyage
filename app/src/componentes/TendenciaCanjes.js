@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const ALTO = 110;
 
@@ -31,7 +31,7 @@ export default function TendenciaCanjes({ datos }) {
               <Text style={estilos.ayuda}>Canjes esperados para {proy.mes_largo}</Text>
               <View style={estilos.filaValor}>
                 <Text style={estilos.valor}>{proy.valor}</Text>
-                <Text style={[estilos.tendencia, { color: proy.tendencia >= 0 ? "#3f6646" : colores.error }]}>
+                <Text style={[estilos.tendencia, { color: proy.tendencia >= 0 ? tono("#3f6646") : colores.error }]}>
                   <Feather name={proy.tendencia >= 0 ? "trending-up" : "trending-down"} size={14} /> {proy.tendencia > 0 ? "+" : ""}{proy.tendencia}% por mes
                 </Text>
               </View>

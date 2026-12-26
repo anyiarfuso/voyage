@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import Etiqueta from "./Etiqueta";
 import { detallePromocionComercio } from "../api";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 function fecha(iso) {
   const [anio, mes, dia] = iso.slice(0, 10).split("-");
@@ -117,7 +117,7 @@ const estilos = StyleSheet.create({
   portada: { flexDirection: "row", alignItems: "center", gap: 16, padding: 16, borderRadius: 16, backgroundColor: colores.bordo, marginBottom: 14 },
   beneficio: { fontFamily: fuentes.titulo, fontSize: 28, color: colores.sobreBordo },
   nombre: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.sobreBordo },
-  detalle: { fontFamily: fuentes.normal, fontSize: 12.5, color: "#d8c3aa", marginTop: 2 },
+  detalle: { fontFamily: fuentes.normal, fontSize: 12.5, color: tono("#d8c3aa"), marginTop: 2 },
   condicion: { fontFamily: fuentes.normal, fontSize: 14, lineHeight: 20, color: colores.texto, marginBottom: 4 },
   datos: { flexDirection: "row", gap: 10, marginTop: 10, marginBottom: 14 },
   dato: { flex: 1, padding: 12, borderRadius: 14, backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde },

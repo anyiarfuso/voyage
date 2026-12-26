@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-
+import SelectorTema from "./SelectorTema";
 import { iniciales } from "../pantallas/Perfil";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
@@ -73,6 +73,9 @@ export default function MarcoAdmin({ nombre, actual, pendientes, children, token
             );
           })}
         </View>
+        <View style={estilos.tema}>
+          <SelectorTema compacto />
+        </View>
 
         <Pressable accessibilityRole="button" style={estilos.cuenta} onPress={() => noProgramado("Mi cuenta")}>
           <View style={estilos.avatar}>
@@ -127,6 +130,7 @@ const estilos = StyleSheet.create({
   contadorActivo: { backgroundColor: colores.sobreBordo },
   textoContador: { fontFamily: fuentes.negrita, fontSize: 12, color: colores.sobreBordo },
   textoContadorActivo: { color: colores.bordo },
+  tema: { marginBottom: 18 },
   cuenta: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16 },
   avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colores.bordo, alignItems: "center", justifyContent: "center" },
   textoAvatar: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.sobreBordo },

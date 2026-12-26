@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { iniciarSesion } from "../api";
 import { avisarInfo } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 export default function IniciarSesion({ onIngresar, onRegistrarse, onOlvide }) {
   const [mail, setMail] = useState("");
@@ -132,7 +132,7 @@ const estilos = StyleSheet.create({
   entrada: { flex: 1, fontFamily: fuentes.normal, fontSize: 15, color: colores.texto, outlineStyle: "none" },
   olvide: { alignSelf: "flex-end", marginBottom: 20 },
   enlace: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.bordo },
-  error: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, marginBottom: 20, gap: 8 },
+  error: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, marginBottom: 20, gap: 8 },
   filaError: { flexDirection: "row", alignItems: "center", gap: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   accionError: { fontFamily: fuentes.negrita, fontSize: 13, color: colores.bordo, marginLeft: 30 },

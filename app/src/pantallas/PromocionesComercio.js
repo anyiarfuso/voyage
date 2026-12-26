@@ -9,7 +9,7 @@ import MarcoComercio from "../componentes/MarcoComercio";
 import { cambiarVisibilidad, promocionesDelComercio } from "../api";
 import { avisar, avisarExito } from "../avisar";
 import { useMedidas } from "../medidas";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const PESTANIAS = [
   { filtro: "Activas", texto: "Activas" },
@@ -219,6 +219,6 @@ const estilos = StyleSheet.create({
   vacio: { fontFamily: fuentes.normal, fontSize: 14, color: colores.textoSuave, padding: 16 },
   aviso: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 16, maxWidth: 720 },
   textoAviso: { flex: 1, fontFamily: fuentes.normal, fontSize: 13, color: colores.textoSuave },
-  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: "#f5d9cf" },
+  error: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 14, backgroundColor: tono("#f5d9cf") },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
 });

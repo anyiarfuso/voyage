@@ -5,7 +5,7 @@ import { Feather } from "@expo/vector-icons";
 import BarraComercio from "../componentes/BarraComercio";
 import { solicitarAltaComercial } from "../api";
 import { avisarInfo } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const CONDICIONES_IVA = ["Responsable inscripto", "Monotributista", "Exento"];
 const INCLUYE = [
@@ -306,7 +306,7 @@ const estilos = StyleSheet.create({
     flexDirection: "row", gap: 10, padding: 14, borderRadius: 14, backgroundColor: colores.segmento, marginBottom: 14,
   },
   textoNota: { flex: 1, fontFamily: fuentes.normal, fontSize: 13, lineHeight: 18, color: colores.textoSuave },
-  error: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, gap: 8 },
+  error: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, gap: 8 },
   filaError: { flexDirection: "row", alignItems: "center", gap: 12 },
   textoError: { flex: 1, fontFamily: fuentes.normal, fontSize: 14, color: colores.error },
   detalleError: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginLeft: 30 },

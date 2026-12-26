@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { registrarAviso } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const ESTILO_POR_TIPO = {
-  exito: { fondo: "#dce8d3", color: "#3f6646", icono: "check-circle", segundos: 4 },
-  error: { fondo: "#f5d9cf", color: colores.error, icono: "alert-triangle", segundos: 6 },
+  exito: { fondo: tono("#dce8d3"), color: tono("#3f6646"), icono: "check-circle", segundos: 4 },
+  error: { fondo: tono("#f5d9cf"), color: colores.error, icono: "alert-triangle", segundos: 6 },
   info: { fondo: colores.tarjeta, color: colores.bordo, icono: "info", segundos: 4 },
 };
 

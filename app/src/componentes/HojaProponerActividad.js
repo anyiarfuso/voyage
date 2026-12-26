@@ -4,7 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { lugaresParaProponer, proponerActividad } from "../api";
 import { avisar, avisarExito } from "../avisar";
-import { colores, fuentes } from "../tema";
+import { colores, fuentes, tono } from "../tema";
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const FECHA = /^(\d{2})\/(\d{2})\/(\d{4})$/;
@@ -310,7 +310,7 @@ const estilos = StyleSheet.create({
   ayuda: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: -4, marginBottom: 12 },
   info: { flexDirection: "row", gap: 10, padding: 12, borderRadius: 14, backgroundColor: colores.tarjeta, marginBottom: 14 },
   textoInfo: { flex: 1, fontFamily: fuentes.normal, fontSize: 12.5, lineHeight: 18, color: colores.textoSuave },
-  conflicto: { backgroundColor: "#f5d9cf", borderRadius: 14, padding: 14, marginBottom: 14, gap: 10 },
+  conflicto: { backgroundColor: tono("#f5d9cf"), borderRadius: 14, padding: 14, marginBottom: 14, gap: 10 },
   filaConflicto: { flexDirection: "row", gap: 12 },
   textoConflicto: { fontFamily: fuentes.negrita, fontSize: 14, color: colores.error },
   detalleConflicto: { fontFamily: fuentes.normal, fontSize: 13, color: colores.texto, marginTop: 2 },

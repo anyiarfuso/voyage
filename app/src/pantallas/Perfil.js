@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import SelectorTema from "../componentes/SelectorTema";
 
 import { obtenerDatosPersonales, obtenerPreferencias, urlFoto  } from "../api";
 import { avisar,avisarInfo } from "../avisar";
@@ -86,7 +87,10 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
         <Opcion icono="bell" titulo="Notificaciones" onPress={onNotificaciones} />
         <Opcion icono="info" titulo="Ayuda y preguntas frecuentes" onPress={onAyuda} ultima />
       </View>
-
+      <View style={[estilos.tarjeta, estilos.apariencia]}>
+        <Text style={estilos.tituloApariencia}>Apariencia</Text>
+        <SelectorTema />
+      </View>
       <Pressable accessibilityRole="button" style={[estilos.tarjeta, estilos.opcion]} onPress={onCerrarSesion}>
         <View style={estilos.iconoOpcion}>
           <Feather name="chevron-left" size={18} color={colores.error} />
@@ -126,4 +130,6 @@ const estilos = StyleSheet.create({
   },
   tituloOpcion: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.texto },
   detalleOpcion: { fontFamily: fuentes.normal, fontSize: 12, color: colores.textoSuave, marginTop: 2 },
+  apariencia: { paddingVertical: 14, gap: 10 },
+  tituloApariencia: { fontFamily: fuentes.negrita, fontSize: 15, color: colores.texto },
 });
