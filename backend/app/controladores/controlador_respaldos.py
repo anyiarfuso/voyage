@@ -1,5 +1,6 @@
 import os
 import re
+import hashlib
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -39,6 +40,25 @@ def hace(fecha, ahora):
     dias = horas // 24
     return f"hace {dias} {'día' if dias == 1 else 'días'}"
 
+def huella(archivo):
+    resumen = hashlib.sha256()
+    with open(archivo, "rb") as entrada:
+        for bloque in iter(lambda: entrada.read(1024 * 1024), b""):
+            resumen.update(bloque)
+    return resumen.hexdigest()
+
+
+def archivo_huella(archivo):
+    return archivo.with_name(archivo.name + ".sha256")
+
+
+def integridad(archivo):
+    guardada = archivo_huella(archivo)
+    if not guardada.is_file():
+        return "Sin huella"
+    partes = guardada.read_text(encoding="utf-8").split()
+    esperada = partes[0] if partes else ""
+    return "Íntegro" if esperada == huella(archivo) else "Modificado"
 
 class ControladorRespaldos:
 
@@ -64,7 +84,7 @@ class ControladorRespaldos:
         ahora = ahora or datetime.now()
         respaldos = [
             {"archivo": archivo.name, "fecha": fecha.strftime("%d/%m/%Y %H:%M"), "hace": hace(fecha, ahora),
-             "tamanio": tamanio(archivo.stat().st_size)}
+             "tamanio": tamanio(archivo.stat().st_size), "integridad": integridad(archivo)}
             for fecha, archivo in self.archivos()
         ]
         ultimo = self.archivos()[0][0] if respaldos else None
@@ -74,6 +94,7 @@ class ControladorRespaldos:
             "respaldos": respaldos,
             "conservados": CONSERVAR,
             "carpeta": f"backend/{self.carpeta().name}",
+            "modificados": sum(1 for r in respaldos if r["integridad"] == "Modificado"),
         }
 
     def crear(self, ahora=None, manual=False):
@@ -93,6 +114,7 @@ class ControladorRespaldos:
                 tablas, filas = self.dao.volcar(salida.write)
                 salida.write("\nSET FOREIGN_KEY_CHECKS = 1;\n")
             os.replace(parcial, final)
+            archivo_huella(final).write_text(f"{huella(final)}  {final.name}\n", encoding="utf-8")
         finally:
             if parcial.exists():
                 parcial.unlink()
@@ -102,12 +124,18 @@ class ControladorRespaldos:
     def limpiar(self):
         for _, archivo in self.archivos()[CONSERVAR:]:
             archivo.unlink()
+            if archivo_huella(archivo).exists():
+                archivo_huella(archivo).unlink()
 
     def automatico(self, ahora):
         if any(fecha.date() == ahora.date() for fecha, _ in self.archivos()):
             return {"respaldos_hechos": 0}
         try:
-            self.crear(ahora)
+            datos = self.crear(ahora)
+            if datos["modificados"]:
+                self.servicios_dao.avisar_admins("Integridad", "Un respaldo fue modificado",
+                                                 f"{datos['modificados']} respaldo(s) de la base no coinciden con su huella SHA-256. "
+                                                 "Puede que se hayan dañado o editado: no los uses para restaurar.", ahora)
             return {"respaldos_hechos": 1}
         except Exception as e:
             self.servicios_dao.avisar_admins("Respaldo", "Falló el respaldo de la base",

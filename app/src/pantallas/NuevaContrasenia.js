@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-
+import FortalezaContrasenia from "../componentes/FortalezaContrasenia";
 import { crearContrasenia, verificarRecuperacion } from "../api";
 import { avisar,avisarExito } from "../avisar";
 import { colores, fuentes, tono } from "../tema";
@@ -101,6 +101,8 @@ export default function NuevaContrasenia({ token, onListo, onPedirOtro }) {
           <Feather name={ver ? "eye-off" : "eye"} size={18} color={colores.textoSuave} />
         </Pressable>
       </View>
+
+      <FortalezaContrasenia contrasenia={contrasenia} />
 
       <Text style={estilos.etiqueta}>Repetila</Text>
       <View style={estilos.campo}>

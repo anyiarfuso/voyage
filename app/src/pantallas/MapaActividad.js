@@ -5,6 +5,8 @@ import { Feather } from "@expo/vector-icons";
 import MarcoAdmin from "../componentes/MarcoAdmin";
 import MapaCalor from "../componentes/MapaCalor";
 import BotonExcel from "../componentes/BotonExcel";
+import AyudaPantalla from "../componentes/AyudaPantalla";
+
 import { excelMapa, mapaAdmin } from "../api";
 import { avisar } from "../avisar";
 import { colores, fuentes, tono } from "../tema";
@@ -99,7 +101,10 @@ export default function MapaActividad({ token, nombre, pendientes, onIr, onSesio
     <MarcoAdmin nombre={nombre} actual="Mapa de actividad" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
       <View style={[estilos.cabecera, celular && { flexDirection: "column", alignItems: "flex-start", gap: 12 }]}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo} accessibilityRole="header">Mapa de actividad</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Text style={estilos.titulo} accessibilityRole="header">Mapa de actividad</Text>
+            <AyudaPantalla tema="mapa" />
+          </View>
           <Text style={estilos.subtitulo}>
             {datos ? (datos.ciudad ? `${datos.ciudad.nombre} · ${datos.texto_periodo}` : datos.texto_periodo) : " "}
           </Text>

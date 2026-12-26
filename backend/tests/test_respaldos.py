@@ -83,3 +83,28 @@ def test_avisa_a_los_admins_si_falla(carpeta_limpia, bd, monkeypatch):
     assert controlador.archivos() == [] and not list(carpeta_limpia.glob("*.parcial"))
     avisos = bd("SELECT titulo, destino FROM NOTIFICACIONES WHERE titulo = 'Falló el respaldo de la base'")
     assert avisos and avisos[0]["destino"].startswith("admin:servicios:Respaldo")
+
+
+
+def test_la_huella_detecta_cambios(cliente, entrar, carpeta_limpia):
+    cabecera = entrar("andres@voyage.test")
+    datos = cliente.post("/admin/respaldos", headers=cabecera).json()
+    assert datos["respaldos"][0]["integridad"] == "Íntegro" and datos["modificados"] == 0
+    archivo = next(carpeta_limpia.glob("voyage-*.sql"))
+    huella = archivo.with_name(archivo.name + ".sha256")
+    assert huella.read_text(encoding="utf-8").split()[1] == archivo.name
+    with open(archivo, "a", encoding="utf-8") as salida:
+        salida.write("-- cambio\n")
+    datos = cliente.get("/admin/respaldos", headers=cabecera).json()
+    assert datos["respaldos"][0]["integridad"] == "Modificado" and datos["modificados"] == 1
+    huella.unlink()
+    assert cliente.get("/admin/respaldos", headers=cabecera).json()["respaldos"][0]["integridad"] == "Sin huella"
+
+
+def test_al_limpiar_borra_tambien_las_huellas(carpeta_limpia):
+    carpeta_limpia.mkdir(parents=True)
+    for dia in range(1, 10):
+        (carpeta_limpia / f"voyage-2026-12-{dia:02d}_03-00-00.sql").write_text("-- viejo")
+        (carpeta_limpia / f"voyage-2026-12-{dia:02d}_03-00-00.sql.sha256").write_text("x")
+    ControladorRespaldos().limpiar()
+    assert len(list(carpeta_limpia.glob("*.sha256"))) == CONSERVAR

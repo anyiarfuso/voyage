@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-
+import FortalezaContrasenia from "../componentes/FortalezaContrasenia";
 import { registrarUsuario } from "../api";
 import { avisarInfo } from "../avisar";
 import { colores, fuentes, tono } from "../tema";
@@ -160,7 +160,8 @@ export default function RegistrarUsuario({ onVolver }) {
         ))}
       </View>
       <Text style={[estilos.fortaleza, cumplidos === 3 && { color: VERDE }]}>
-        {cumplidos === 3 ? "Contraseña segura" : "Mínimo 8 caracteres, una mayúscula y un número"}
+        {cumplidos === 3 ? "Cumple los requisitos" : "Mínimo 8 caracteres, una mayúscula y un número"}
+      <FortalezaContrasenia contrasenia={contrasenia} datosPersonales={[nombre, apellido, mail]} />
       </Text>
 
       <Pressable accessibilityRole="button" style={estilos.terminos} onPress={() => setAceptaTerminos(!aceptaTerminos)}>

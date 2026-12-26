@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons";
 
 import { riesgoSuscriptores } from "../api";
 import { colores, fuentes } from "../tema";
+import AyudaPantalla from "./AyudaPantalla";
 
 const MOSTAZA = colores.mostaza;
 const VERDE = colores.verde;
@@ -44,7 +45,10 @@ export default function RiesgoSuscriptores({ token, onSesionVencida }) {
     <View style={estilos.tarjeta}>
       <View style={estilos.cabecera}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo} accessibilityRole="header">Suscriptores en riesgo</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Text style={estilos.titulo} accessibilityRole="header">Suscriptores en riesgo</Text>
+            <AyudaPantalla tema="riesgo" />
+          </View>
           <Text style={estilos.detalle}>Probabilidad de que un suscriptor Premium no renueve, según cómo usa Voyage</Text>
         </View>
         <View style={estilos.insignia}>

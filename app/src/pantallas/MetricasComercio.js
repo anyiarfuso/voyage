@@ -8,6 +8,8 @@ import PerfilesClientes from "../componentes/PerfilesClientes";
 import ResumenPeriodo from "../componentes/ResumenPeriodo";
 import TendenciaCanjes from "../componentes/TendenciaCanjes";
 import BotonExcel from "../componentes/BotonExcel";
+import AyudaPantalla from "../componentes/AyudaPantalla";
+
 import { excelComercio, informeComercio, metricasComercio } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
 import { useMedidas } from "../medidas";
@@ -123,7 +125,10 @@ export default function MetricasComercio({ token, nombre, onSesionVencida, onIr 
     <MarcoComercio nombre={nombre} actual="Métricas" onIr={onIr} token={token} onSesionVencida={onSesionVencida}>
       <View style={[estilos.encabezado, celular && { flexDirection: "column", alignItems: "flex-start" }]}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo} accessibilityRole="header">Métricas</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Text style={estilos.titulo} accessibilityRole="header">Métricas</Text>
+            <AyudaPantalla tema="metricas" />
+          </View>
           <Text style={estilos.subtitulo}>{datos ? `${datos.nombre_local} · ${datos.texto_periodo}` : " "}</Text>
         </View>
         <View style={estilos.acciones}>

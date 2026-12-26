@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
-
+import FortalezaContrasenia from "../componentes/FortalezaContrasenia";
 import { cambiarContrasenia } from "../api";
 import { avisar, avisarExito } from "../avisar";
 import { colores, fuentes, tono } from "../tema";
@@ -87,7 +87,8 @@ export default function CambiarContrasenia({ token, onVolver, onNuevoToken }) {
           <View key={r.texto} style={[estilos.barra, i < cumplidos && { backgroundColor: cumplidos === REQUISITOS.length ? VERDE : colores.bordo }]} />
         ))}
       </View>
-      {cumplidos === REQUISITOS.length && <Text style={estilos.segura}>Contraseña segura</Text>}
+      {cumplidos === REQUISITOS.length && <Text style={estilos.segura}>Cumple los requisitos</Text>}
+      <FortalezaContrasenia contrasenia={nueva} />
 
       <CampoClave
         etiqueta="Repetí la contraseña nueva"

@@ -7,6 +7,7 @@ import PerfilesViajeros from "../componentes/PerfilesViajeros";
 import RiesgoSuscriptores from "../componentes/RiesgoSuscriptores";
 import BotonExcel from "../componentes/BotonExcel";
 import DetalleAnomalia from "../componentes/DetalleAnomalia";
+import AyudaPantalla from "../componentes/AyudaPantalla";
 
 import {excelAdmin, informeAdmin, panelAdmin } from "../api";
 import { avisar, avisarExito, avisarInfo } from "../avisar";
@@ -197,7 +198,10 @@ export default function PanelAdmin({ token, nombre, pendientes, onIr, onSesionVe
     <MarcoAdmin nombre={nombre} actual="Panel" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
       <View style={[estilos.cabecera, celular && { flexDirection: "column", alignItems: "flex-start", gap: 12 }]}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo} accessibilityRole="header">Panel general</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Text style={estilos.titulo} accessibilityRole="header">Panel general</Text>
+            <AyudaPantalla tema="panel" />
+          </View>
           <Text style={estilos.subtitulo}>{datos ? datos.texto_periodo : " "}</Text>
         </View>
         <View style={estilos.acciones}>

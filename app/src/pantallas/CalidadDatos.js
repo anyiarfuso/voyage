@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-nati
 import { Feather } from "@expo/vector-icons";
 
 import MarcoAdmin from "../componentes/MarcoAdmin";
+import AyudaPantalla from "../componentes/AyudaPantalla";
 import { calidadDatos } from "../api";
 import { avisar } from "../avisar";
 import { colores, fuentes, tono } from "../tema";
@@ -94,7 +95,10 @@ export default function CalidadDatos({ token, nombre, pendientes, onIr, onSesion
     <MarcoAdmin nombre={nombre} actual="Calidad de datos" pendientes={pendientes} token={token} onSesionVencida={onSesionVencida} onIr={onIr}>
       <View style={[estilos.cabecera, celular && { flexDirection: "column", alignItems: "flex-start", gap: 12 }]}>
         <View style={{ flexShrink: 1 }}>
-          <Text style={estilos.titulo} accessibilityRole="header">Calidad de datos</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Text style={estilos.titulo} accessibilityRole="header">Calidad de datos</Text>
+            <AyudaPantalla tema="calidad" />
+          </View>
           <Text style={estilos.subtitulo}>
             {datos ? `Revisado el ${datos.revisado} · se revisa sola todos los días` : " "}
           </Text>
