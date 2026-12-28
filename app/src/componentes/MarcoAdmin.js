@@ -15,6 +15,8 @@ const MENU = [
   { titulo: "Calidad de datos", icono: "shield" },
   { titulo: "Servicios externos", icono: "activity" },
   { titulo: "Actividad sospechosa", icono: "alert-octagon" },
+  { titulo: "Registro de auditoría", icono: "file-text" },
+  { titulo: "Mantenimiento", icono: "tool" },
   { titulo: "Comercios", icono: "shopping-bag" },
   { titulo: "Publicidad", icono: "volume-2" },
   { titulo: "Precios de planes", icono: "dollar-sign" },
@@ -26,7 +28,7 @@ function noProgramado(nombre) {
   avisarInfo(nombre, "Es otro caso de uso y todavía no está programado.");
 }
 
-const NAVEGABLES = ["Panel", "Solicitudes", "Mapa de actividad", "Calidad de datos", "Servicios externos", "Actividad sospechosa"];
+const NAVEGABLES = ["Panel", "Solicitudes", "Mapa de actividad", "Calidad de datos", "Servicios externos", "Actividad sospechosa", "Registro de auditoría", "Mantenimiento"];
 
 function abrirDestino(destino, onIr) {
   if (destino === "admin:panel" && onIr) {

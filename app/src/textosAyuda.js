@@ -151,4 +151,38 @@ export const AYUDA = {
       },
     ],
   },
+    auditoria: {
+    titulo: "Registro de auditoría",
+    secciones: [
+      {
+        pregunta: "¿Qué se registra?",
+        respuesta: "Lo que hacen los administradores: inicios de sesión, altas de comercios aprobadas o rechazadas, respaldos manuales, descargas de informes y Excel, avisos de mantenimiento, cambios en su propia cuenta y cierres de sesión. Lo que hacen viajeros y comercios no se registra acá.",
+      },
+      {
+        pregunta: "¿Se puede borrar o editar?",
+        respuesta: "No. Voyage no tiene ninguna opción para hacerlo. Además, cada registro guarda una huella SHA-256 calculada con sus datos y con la huella del anterior, como una cadena: si alguien cambia o borra un registro directamente en la base, la cadena se rompe y aparece el aviso en rojo.",
+      },
+      {
+        pregunta: "¿Por qué la IP aparece con una x?",
+        respuesta: "Para cuidar la privacidad se guarda la IP sin el último número. Alcanza para ver desde qué red se hizo algo sin identificar el equipo exacto.",
+      },
+    ],
+  },
+  mantenimiento: {
+    titulo: "Aviso de mantenimiento",
+    secciones: [
+      {
+        pregunta: "¿Quién lo ve?",
+        respuesta: "Todos: viajeros, comercios y administradores, en cualquier pantalla, incluso en la de inicio de sesión. Aparece como una franja arriba y cada persona la puede ocultar tocando la x.",
+      },
+      {
+        pregunta: "¿Hasta cuándo se muestra?",
+        respuesta: "Hasta la fecha y hora que elijas (entre 10 minutos y 30 días desde ahora). Después desaparece sola. Si lo querés sacar antes, tocá “Quitar aviso”. Solo puede haber uno publicado a la vez.",
+      },
+      {
+        pregunta: "¿Se borra cuando se quita?",
+        respuesta: "No. Queda en “Últimos avisos” con quién lo publicó y quién lo quitó, y también en el Registro de auditoría.",
+      },
+    ],
+  },
 };

@@ -6,6 +6,9 @@ import { useFonts, Lora_700Bold } from "@expo-google-fonts/lora";
 import { Inter_400Regular, Inter_700Bold } from "@expo-google-fonts/inter";
 
 import ActividadSospechosa from "./src/pantallas/ActividadSospechosa";
+import RegistroAuditoria from "./src/pantallas/RegistroAuditoria";
+import Mantenimiento from "./src/pantallas/Mantenimiento";
+import FranjaMantenimiento from "./src/componentes/FranjaMantenimiento";
 import Perfil from "./src/pantallas/Perfil";
 import DatosPersonales from "./src/pantallas/DatosPersonales";
 import CambiarContrasenia from "./src/pantallas/CambiarContrasenia";
@@ -234,7 +237,7 @@ export default function App() {
     }
   }
   function irAdmin(destino) {
-    setPantalla({ Panel: "adminPanel", Solicitudes: "adminSolicitudes", "Mapa de actividad": "adminMapa", "Calidad de datos": "adminCalidad", "Servicios externos": "adminServicios", "Actividad sospechosa": "adminSospechosas"  }[destino]);
+    setPantalla({ Panel: "adminPanel", Solicitudes: "adminSolicitudes", "Mapa de actividad": "adminMapa", "Calidad de datos": "adminCalidad", "Servicios externos": "adminServicios", "Actividad sospechosa": "adminSospechosas", "Registro de auditoría": "adminAuditoria", Mantenimiento: "adminMantenimiento"  }[destino]);
   }
 
   async function abrirInvitacion() {
@@ -329,7 +332,7 @@ export default function App() {
       setPantalla(sesion ? inicio[sesion.pantalla] || "login" : "login");
     }
   const fondo = pantalla === "generando" ? colores.marca : colores.fondo;
-  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "comercioMetricas","adminPanel", "adminSolicitudes", "adminDetalle", "adminMapa", "adminCalidad", "adminServicios", "adminSospechosas"].includes(pantalla);
+  const escritorio = ["comercioLocal", "comercioAlta", "comercioEnviada", "comercioPromocion", "comercioPromociones", "comercioCanjes", "comercioPanel", "comercioMetricas","adminPanel", "adminSolicitudes", "adminDetalle", "adminMapa", "adminCalidad", "adminServicios", "adminSospechosas", "adminAuditoria", "adminMantenimiento"].includes(pantalla);
   const acceso = ["login", "registro", "recuperar", "nuevaContrasenia"].includes(pantalla);
   const conPanel = acceso && ancho >= 768;
   const tarjeta = acceso && ancho >= 600 && !conPanel;
@@ -340,6 +343,7 @@ export default function App() {
         <StatusBar style={pantalla === "generando" ? "light" : "dark"} />
         {conPanel && <PanelBienvenida />}
         <View style={[{ flex: 1, width: "100%", maxWidth: escritorio ? "100%" : 480, alignSelf: "center", backgroundColor: fondo }, conPanel && { maxHeight: 760, marginHorizontal: "auto" }, tarjeta && { maxHeight: 780, marginVertical: "auto", borderRadius: 24, borderWidth: 1, borderColor: colores.borde, overflow: "hidden", shadowColor: "#3c1e14", shadowOpacity: 0.12, shadowRadius: 30, shadowOffset: { width: 0, height: 12 } }]}>
+                <FranjaMantenimiento />
                 <PantallaError clave={pantalla} onInicio={irAlInicio}>
                 {pantalla === "login" && (
           <IniciarSesion
@@ -659,6 +663,25 @@ export default function App() {
         )}
         {pantalla === "adminSospechosas" && (
           <ActividadSospechosa
+            token={sesion.token_sesion}
+            nombre={nombreUsuario}
+            pendientes={pendientesAdmin}
+            onIr={irAdmin}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+
+        {pantalla === "adminAuditoria" && (
+          <RegistroAuditoria
+            token={sesion.token_sesion}
+            nombre={nombreUsuario}
+            pendientes={pendientesAdmin}
+            onIr={irAdmin}
+            onSesionVencida={volverAlLogin}
+          />
+        )}
+        {pantalla === "adminMantenimiento" && (
+          <Mantenimiento
             token={sesion.token_sesion}
             nombre={nombreUsuario}
             pendientes={pendientesAdmin}

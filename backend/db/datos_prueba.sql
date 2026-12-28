@@ -80,9 +80,9 @@ INSERT INTO TIPOS_NOTIFICACION (nombre, descripcion, destinatario, configurable)
     ('Pagos de comercios vencidos', 'Comercios que no renovaron su plan', 'Administrador', TRUE),
     ('Mensajes de soporte', 'Consultas de viajeros desde «Escribinos»', 'Administrador', TRUE),
     ('Pagos de campañas', 'Cuando un anunciante paga', 'Administrador', TRUE),
-    ('Resumen diario por correo', 'Métricas del día a las 8:00', 'Administrador', TRUE);
-    ('Calidad de datos', 'Problemas importantes en la base de datos', 'Administrador', TRUE);
-    ('Servicios externos', 'Cuando una API externa falla seguido', 'Administrador', TRUE);
+    ('Resumen diario por correo', 'Métricas del día a las 8:00', 'Administrador', TRUE),
+    ('Calidad de datos', 'Problemas importantes en la base de datos', 'Administrador', TRUE),
+    ('Servicios externos', 'Cuando una API externa falla seguido', 'Administrador', TRUE),
     ('Actividad sospechosa', 'Patrones raros de cuentas, canjes o accesos', 'Administrador', TRUE);
 
 

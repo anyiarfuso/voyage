@@ -1209,3 +1209,62 @@ export async function descargarMisDatos(contrasenia, token) {
   const nombre = `mis-datos-voyage-${new Date().toISOString().slice(0, 10)}.zip`;
   return { blob: await respuesta.blob(), nombre };
 }
+export async function registroAuditoria(filtro, token) {
+  const consulta = new URLSearchParams({ periodo: filtro.periodo, pagina: String(filtro.pagina) });
+  if (filtro.categoria) consulta.set("categoria", filtro.categoria);
+  if (filtro.administrador) consulta.set("administrador", String(filtro.administrador));
+  const respuesta = await pedir(`${API_URL}/admin/auditoria?${consulta}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function avisoMantenimiento() {
+  try {
+    const respuesta = await fetch(`${API_URL}/mantenimiento`);
+    if (!respuesta.ok) return null;
+    return (await respuesta.json()).aviso;
+  } catch {
+    return null;
+  }
+}
+
+export async function verMantenimiento(token) {
+  const respuesta = await pedir(`${API_URL}/admin/mantenimiento`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function publicarMantenimiento(mensaje, hasta, token) {
+  const respuesta = await pedir(`${API_URL}/admin/mantenimiento`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ mensaje, hasta }),
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}
+
+export async function quitarMantenimiento(idAviso, token) {
+  const respuesta = await pedir(`${API_URL}/admin/mantenimiento/${idAviso}/quitar`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const datos = await respuesta.json();
+  if (!respuesta.ok) {
+    throw errorDelBackend(datos);
+  }
+  return datos;
+}

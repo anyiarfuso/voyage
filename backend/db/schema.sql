@@ -623,3 +623,28 @@ CREATE TABLE IF NOT EXISTS SESIONES_ABIERTAS (
     FOREIGN KEY (id_usuario) REFERENCES USUARIOS(id_usuario),
     INDEX idx_sesiones_usuario (id_usuario, cerrada)
 );
+CREATE TABLE IF NOT EXISTS AUDITORIA_ADMIN (
+    id_registro  INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario   INT NOT NULL,
+    fecha_hora   DATETIME NOT NULL,
+    categoria    VARCHAR(20) NOT NULL,
+    detalle      VARCHAR(200) NOT NULL,
+    ip           VARCHAR(45),
+    huella       CHAR(64) NOT NULL,
+    FOREIGN KEY (id_usuario) REFERENCES USUARIOS(id_usuario),
+    INDEX idx_auditoria_fecha (fecha_hora),
+    INDEX idx_auditoria_categoria (categoria, fecha_hora)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS AVISOS_MANTENIMIENTO (
+    id_aviso        INT AUTO_INCREMENT PRIMARY KEY,
+    mensaje         VARCHAR(200) NOT NULL,
+    hasta           DATETIME NOT NULL,
+    id_admin        INT NOT NULL,
+    creado          DATETIME NOT NULL,
+    quitado         DATETIME NULL,
+    id_admin_quita  INT NULL,
+    FOREIGN KEY (id_admin) REFERENCES USUARIOS(id_usuario),
+    FOREIGN KEY (id_admin_quita) REFERENCES USUARIOS(id_usuario),
+    INDEX idx_avisos_vigentes (quitado, hasta)
+) ENGINE=InnoDB;
