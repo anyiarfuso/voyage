@@ -20,7 +20,7 @@ def es_ia(metodo, ruta):
 
 
 def es_formulario(metodo, ruta):
-    return metodo == "POST" and ruta in ("/soporte/consultas", "/cuenta/contrasenia", "/cuenta/eliminacion")
+    return metodo == "POST" and ruta in ("/soporte/consultas", "/cuenta/contrasenia", "/cuenta/eliminacion", "/mis-datos")
 
 
 REGLAS = [

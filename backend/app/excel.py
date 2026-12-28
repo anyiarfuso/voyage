@@ -196,9 +196,11 @@ def tarjeta(hoja, fila, columna, titulo, valor, detalle, formato):
     hoja.cell(row=fila, column=columna).alignment = Alignment(vertical="bottom", indent=1)
     hoja.cell(row=fila + 1, column=columna).alignment = Alignment(horizontal="left", vertical="center", indent=1)
     hoja.cell(row=fila + 2, column=columna).alignment = Alignment(vertical="top", wrap_text=True, indent=1)
+AVISO_DATOS = ("Una fila por registro, como Tabla de Excel: listas para tablas dinámicas, Power BI o pandas. "
+               "Los viajeros aparecen con un código anónimo.")
 
-
-def armar_libro(titulo, periodo, generado, tarjetas, hojas, notas=None, datos=None):
+def armar_libro(titulo, periodo, generado, tarjetas, hojas, notas=None, datos=None, titulo_datos="Datos para analizar",
+                aviso_datos=AVISO_DATOS):
     libro = Workbook()
     portada = libro.active
     portada.title = "Resumen"
@@ -230,8 +232,10 @@ def armar_libro(titulo, periodo, generado, tarjetas, hojas, notas=None, datos=No
         portada.row_dimensions[fila].height = 20
         portada.row_dimensions[fila + 1].height = 32
         portada.row_dimensions[fila + 2].height = 30
-    fila += 5
-    escribir(portada, fila, 1, "Contenido del libro").font = Font(name=LETRA, bold=True, size=12, color=BORDO)
+    fila += 3
+    if hojas:
+        fila += 2
+        escribir(portada, fila, 1, "Contenido del libro").font = Font(name=LETRA, bold=True, size=12, color=BORDO)
     for hoja in hojas:
         fila += 1
         celda = escribir(portada, fila, 1, f"→  {hoja['titulo']}")
@@ -242,11 +246,10 @@ def armar_libro(titulo, periodo, generado, tarjetas, hojas, notas=None, datos=No
             escribir(portada, fila, 4, hoja["subtitulo"]).font = Font(name=LETRA, size=10, color=SUAVE)
     if datos:
         fila += 2
-        escribir(portada, fila, 1, "Datos para analizar").font = Font(name=LETRA, bold=True, size=12, color=BORDO)
+        escribir(portada, fila, 1, titulo_datos).font = Font(name=LETRA, bold=True, size=12, color=BORDO)
         fila += 1
         portada.merge_cells(start_row=fila, start_column=1, end_row=fila, end_column=8)
-        aviso = escribir(portada, fila, 1, "Una fila por registro, como Tabla de Excel: listas para tablas dinámicas, Power BI o pandas. "
-                                           "Los viajeros aparecen con un código anónimo.")
+        aviso = escribir(portada, fila, 1, aviso_datos)
         aviso.font = Font(name=LETRA, size=10, color=SUAVE)
         aviso.alignment = Alignment(wrap_text=True, vertical="top")
         portada.row_dimensions[fila].height = 28

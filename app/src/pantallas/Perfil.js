@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View
 import { Feather } from "@expo/vector-icons";
 import SelectorTema from "../componentes/SelectorTema";
 import SesionesAbiertas from "../componentes/SesionesAbiertas";
+import DescargarMisDatos from "../componentes/DescargarMisDatos";
 import {cerrarSesionActual, obtenerDatosPersonales, obtenerPreferencias, urlFoto  } from "../api";
 import { avisar,avisarInfo } from "../avisar";
 import { colores, fuentes } from "../tema";
@@ -35,6 +36,7 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
   const [datos, setDatos] = useState(null);
   const [intereses, setIntereses] = useState("");
   const [verSesiones, setVerSesiones] = useState(false);
+  const [verDescarga, setVerDescarga] = useState(false);
 
   useEffect(() => {
     obtenerDatosPersonales(token)
@@ -87,6 +89,7 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
         <Opcion icono="tag" titulo="Mis cupones" onPress={onCupones} />
         <Opcion icono="bell" titulo="Notificaciones" onPress={onNotificaciones} />
         <Opcion icono="monitor" titulo="Sesiones abiertas" detalle="Dispositivos donde iniciaste sesión" onPress={() => setVerSesiones(true)} />
+        <Opcion icono="download" titulo="Descargar mis datos" detalle="Una copia de todo lo que Voyage guarda sobre vos" onPress={() => setVerDescarga(true)} />
         <Opcion icono="info" titulo="Ayuda y preguntas frecuentes" onPress={onAyuda} ultima />
       </View>
       <View style={[estilos.tarjeta, estilos.apariencia]}>
@@ -100,6 +103,7 @@ export default function Perfil({ token, onVolver, onPreferencias, onDatosPersona
         <Text style={[estilos.tituloOpcion, { color: colores.error, fontFamily: fuentes.normal }]} accessibilityRole="header">Cerrar sesión</Text>
       </Pressable>
       {verSesiones && <SesionesAbiertas token={token} onCerrar={() => setVerSesiones(false)} onSesionVencida={onCerrarSesion} />}
+      {verDescarga && <DescargarMisDatos token={token} onCerrar={() => setVerDescarga(false)} onSesionVencida={onCerrarSesion} />}
     </ScrollView>
   );
 }

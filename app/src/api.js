@@ -1196,3 +1196,16 @@ export async function actividadSospechosa(periodo, token) {
   }
   return datos;
 }
+
+export async function descargarMisDatos(contrasenia, token) {
+  const respuesta = await pedir(`${API_URL}/mis-datos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ contrasenia }),
+  });
+  if (!respuesta.ok) {
+    throw errorDelBackend(await respuesta.json());
+  }
+  const nombre = `mis-datos-voyage-${new Date().toISOString().slice(0, 10)}.zip`;
+  return { blob: await respuesta.blob(), nombre };
+}
